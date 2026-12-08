@@ -22,3 +22,7 @@ opencode.jsonc
 
 # Logs
 *.log
+
+# Local screenshots and research copies
+/*.png
+.research/

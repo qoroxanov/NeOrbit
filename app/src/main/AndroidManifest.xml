@@ -2,22 +2,23 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <permission
-        android:name="com.nefanizzz.neorigin.permission.START_CTS"
+        android:name="com.neorbit.permission.START_CTS"
         android:protectionLevel="normal" />
-    <uses-permission android:name="com.nefanizzz.neorigin.permission.START_CTS" />
+    <uses-permission android:name="com.neorbit.permission.START_CTS" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.SET_WALLPAPER_HINTS" />
 
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />
+        <provider android:authorities="com.nefanizzz.neorigin.provider" />
     </queries>
 
     <application
-        android:label="NeOrigin"
+        android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/Theme.NeOrigin"
+        android:theme="@style/Theme.NeOrbit"
         android:allowBackup="true"
         android:supportsRtl="true">
 
@@ -27,7 +28,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="OriginOS 6 All-in-One Tweaks &amp; Customization (NeOrigin)" />
+            android:value="OriginOS 7 All-in-One Tweaks &amp; Customization (NeOrbit)" />
         <meta-data
             android:name="xposedminversion"
             android:value="82" />
@@ -53,7 +54,7 @@
 
         <provider
             android:name=".ConfigProvider"
-            android:authorities="com.nefanizzz.neorigin.provider"
+            android:authorities="com.neorbit.provider"
             android:directBootAware="true"
             android:exported="true" />
 

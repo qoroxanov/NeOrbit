@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NeOrigin</string>
-    <string name="app_subtitle">OriginOS 6 Suite</string>
+    <string name="all_modules">All modules  →</string>
+    <string name="app_name">NeOrbit</string>
+    <string name="app_subtitle">OriginOS 7 Suite</string>
     <string name="nav_home">Home</string>
     <string name="nav_modules">Modules</string>
     <string name="nav_settings">Settings</string>
@@ -13,20 +14,23 @@
     <string name="nav_actions">Root Actions</string>
     <string name="nav_google">Google Search</string>
     <string name="nav_font">System Font</string>
-    <string name="author_label">Author: TG - NeFaniZzz</string>
+    <string name="author_label">Author: TG - Qoroxanov</string>
 
     <string name="core_not_installed">Inactive</string>
     <string name="status_offline_title">Module Inactive</string>
     <string name="status_offline_sub">LSPosed activation required</string>
-    <string name="status_offline_desc">The module is not active in LSPosed. Please activate NeOrigin in LSPosed manager and restart SystemUI.</string>
+    <string name="status_offline_desc">The module is not active in LSPosed. Please activate NeOrbit in LSPosed manager and restart SystemUI.</string>
     <string name="status_step1">Open LSPosed Manager</string>
-    <string name="status_step2">Enable NeOrigin (ensure System UI is checked)</string>
+    <string name="status_step2">Enable NeOrbit (ensure System UI is checked)</string>
     <string name="status_step3">Restart SystemUI</string>
     <string name="link_about">About  ›</string>
-    <string name="status_online_title">NeOrigin</string>
-    <string name="status_online_sub">Module active</string>
+    <string name="status_online_title">Module active</string>
+    <string name="status_online_sub">Running through LSPosed</string>
+    <string name="status_chip_lsposed">✓  LSPosed</string>
+    <string name="status_chip_origin">OriginOS 7</string>
+    <string name="status_chip_modules">NeOrbit</string>
 
-    <string name="section_available_modules">AVAILABLE MODULES</string>
+    <string name="section_available_modules">Quick access</string>
     <string name="section_active_tweaks">ACTIVE TWEAKS</string>
     <string name="section_modules">MODULES</string>
 

@@ -14,11 +14,11 @@
         android:orientation="vertical"
         android:background="@color/bg_main">
 
-        <!-- TOP BAR (MATCHING REFERENCE) -->
+        <!-- Compact orbital header shared by every screen -->
         <LinearLayout
             android:id="@+id/top_bar"
             android:layout_width="match_parent"
-            android:layout_height="60dp"
+            android:layout_height="68dp"
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingHorizontal="16dp"
@@ -40,6 +40,16 @@
                     android:src="@drawable/ic_menu" />
             </FrameLayout>
 
+            <ImageView
+                android:id="@+id/iv_brand_logo"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_brand_logo"
+                android:clipToOutline="true"
+                android:src="@drawable/ic_neorbit_badge"
+                android:contentDescription="@string/app_name"
+                android:visibility="gone" />
+
             <!-- Screen Title -->
             <TextView
                 android:id="@+id/tv_toolbar_title"
@@ -47,9 +57,9 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="14dp"
-                android:text="NeOrigin"
+                android:text="NeOrbit"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <!-- Status Pill Badge (Top Right) -->
@@ -72,7 +82,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="Не установлено"
+                    android:text="@string/core_not_installed"
                     android:textColor="@color/accent_red"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -91,7 +101,8 @@
             android:id="@+id/content_frame"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_weight="1"
+            android:background="@drawable/bg_orbit_canvas">
 
             <!-- ============================================== -->
             <!-- 1. HOME SCREEN (STATUS / DASHBOARD)            -->
@@ -114,7 +125,7 @@
                         android:id="@+id/card_offline_status"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_card"
+                        android:background="@drawable/bg_orbit_hero"
                         android:orientation="vertical"
                         android:padding="20dp"
                         android:visibility="visible">
@@ -283,52 +294,93 @@
                         android:clickable="true"
                         android:focusable="true" />
 
-                    <!-- ACTIVE HERO CARD (MATCHING REFERENCE IMAGE 2) -->
+                    <!-- Active orbital dashboard -->
                     <LinearLayout
                         android:id="@+id/card_online_status"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_card"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:padding="20dp"
+                        android:background="@drawable/bg_orbit_hero"
+                        android:orientation="vertical"
                         android:visibility="gone">
 
                         <FrameLayout
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/bg_circle_badge">
+                            android:layout_width="match_parent"
+                            android:layout_height="140dp">
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_gravity="center"
-                                android:src="@drawable/ic_shield_check" />
+                                android:layout_width="154dp"
+                                android:layout_height="154dp"
+                                android:layout_gravity="end|center_vertical"
+                                android:alpha="0.9"
+                                android:src="@drawable/ic_orbit_planet"
+                                android:contentDescription="@null" />
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:gravity="center_vertical"
+                                android:paddingStart="22dp"
+                                android:paddingEnd="105dp">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="NEORBIT / LSPOSED"
+                                    android:textColor="@color/accent_mint"
+                                    android:textSize="10sp"
+                                    android:textStyle="bold"
+                                    android:letterSpacing="0.14" />
+                                <TextView
+                                    android:id="@+id/tv_online_title"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="10dp"
+                                    android:text="@string/status_online_title"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="21sp"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/tv_online_sub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="4dp"
+                                    android:text="@string/status_online_sub"
+                                    android:textColor="@color/text_secondary"
+                                    android:textSize="12sp" />
+                            </LinearLayout>
                         </FrameLayout>
 
                         <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="16dp"
-                            android:orientation="vertical">
-
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="10dp"
+                            android:background="@drawable/bg_card_inset">
                             <TextView
-                                android:id="@+id/tv_online_title"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:text="@string/status_online_title"
-                                android:textColor="@color/text_primary"
-                                android:textSize="18sp"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="@string/status_chip_lsposed"
+                                android:textColor="@color/accent_green"
+                                android:textSize="11sp"
                                 android:textStyle="bold" />
-
                             <TextView
-                                android:id="@+id/tv_online_sub"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/status_online_sub"
-                                android:textColor="@color/accent_mint"
-                                android:textSize="13sp" />
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="@string/status_chip_origin"
+                                android:textColor="@color/text_primary"
+                                android:textSize="11sp" />
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="@string/status_chip_modules"
+                                android:textColor="@color/text_primary"
+                                android:textSize="11sp" />
                         </LinearLayout>
 
                     </LinearLayout>
@@ -347,17 +399,27 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/section_available_modules"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="12sp"
+                            android:textColor="@color/text_primary"
+                            android:textSize="19sp"
                             android:textStyle="bold"
-                            android:letterSpacing="0.05"
-                            android:layout_marginBottom="8dp" />
+                            android:letterSpacing="0"
+                            android:layout_marginBottom="14dp" />
 
                         <LinearLayout
                             android:id="@+id/container_quick_modules"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical" />
+
+                        <com.neorbit.ui.glass.LiquidTextButton
+                            android:id="@+id/tv_all_modules"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/all_modules"
+                            android:textColor="@color/accent_mint"
+                            android:clickable="true"
+                            android:focusable="true" />
 
                     </LinearLayout>
 
@@ -386,10 +448,10 @@
                         android:layout_height="wrap_content"
                         android:text="@string/section_modules"
                         android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
+                        android:textSize="13sp"
                         android:textStyle="bold"
-                        android:letterSpacing="0.05"
-                        android:layout_marginBottom="12dp" />
+                        android:letterSpacing="0.04"
+                        android:layout_marginBottom="16dp" />
 
                     <LinearLayout
                         android:id="@+id/container_modules_list"
@@ -616,94 +678,15 @@
                     android:padding="20dp" />
             </ScrollView>
 
-        </FrameLayout>
-
-        <!-- BOTTOM NAVIGATION BAR (MATCHING REFERENCE MOCKUP) -->
-        <LinearLayout
+        <!-- Floating glass navigation over the screen content -->
+        <com.neorbit.ui.glass.LiquidNavBar
             android:id="@+id/bottom_nav_bar"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:background="@color/bg_nav_bar"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:layout_width="292dp"
+            android:layout_height="88dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="2dp" />
 
-            <!-- Bottom Item 1: Главная -->
-            <LinearLayout
-                android:id="@+id/tab_bottom_home"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:id="@+id/iv_bottom_home"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_home" />
-                <TextView
-                    android:id="@+id/tv_bottom_home"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/nav_home"
-                    android:textColor="@color/accent_mint"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Bottom Item 2: Модули -->
-            <LinearLayout
-                android:id="@+id/tab_bottom_modules"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:id="@+id/iv_bottom_modules"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_grid" />
-                <TextView
-                    android:id="@+id/tv_bottom_modules"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/nav_modules"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Bottom Item 3: Настройки -->
-            <LinearLayout
-                android:id="@+id/tab_bottom_settings"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:id="@+id/iv_bottom_settings"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_settings" />
-                <TextView
-                    android:id="@+id/tv_bottom_settings"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="@string/nav_settings"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-        </LinearLayout>
+        </FrameLayout>
 
     </LinearLayout>
 

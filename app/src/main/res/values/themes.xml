@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.NeOrigin" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.NeOrbit" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/bg_main</item>
         <item name="android:statusBarColor">@color/bg_main</item>
         <item name="android:navigationBarColor">@color/bg_nav_bar</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="colorPrimary">@color/accent_mint</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorOnPrimary">#061321</item>
         <item name="colorPrimaryContainer">@color/accent_mint_dim</item>
         <item name="colorOnPrimaryContainer">@color/accent_mint</item>
         <item name="colorSurface">@color/bg_surface_card</item>
@@ -17,3 +17,4 @@
         <item name="colorOutlineVariant">@color/divider_color</item>
     </style>
 </resources>
+

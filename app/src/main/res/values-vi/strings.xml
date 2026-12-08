@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NeOrigin</string>
-    <string name="app_subtitle">Bộ công cụ OriginOS 6</string>
+    <string name="all_modules">Tất cả mô-đun  →</string>
+    <string name="app_name">NeOrbit</string>
+    <string name="app_subtitle">Bộ công cụ OriginOS 7</string>
     <string name="nav_home">Trang chủ</string>
     <string name="nav_modules">Mô-đun</string>
     <string name="nav_settings">Cài đặt</string>
@@ -13,20 +14,23 @@
     <string name="nav_actions">Thao tác Root</string>
     <string name="nav_google">Google Search</string>
     <string name="nav_font">Phông chữ hệ thống</string>
-    <string name="author_label">Tác giả: TG - NeFaniZzz</string>
+    <string name="author_label">Tác giả: TG - Qoroxanov</string>
 
     <string name="core_not_installed">Chưa kích hoạt</string>
     <string name="status_offline_title">Mô-đun chưa kích hoạt</string>
     <string name="status_offline_sub">Yêu cầu kích hoạt trong LSPosed</string>
-    <string name="status_offline_desc">Mô-đun chưa được kích hoạt trong LSPosed. Bật NeOrigin trong trình quản lý LSPosed và khởi động lại SystemUI.</string>
+    <string name="status_offline_desc">Mô-đun chưa được kích hoạt trong LSPosed. Bật NeOrbit trong trình quản lý LSPosed và khởi động lại SystemUI.</string>
     <string name="status_step1">Mở Trình quản lý LSPosed</string>
-    <string name="status_step2">Bật mô-đun NeOrigin (chọn System UI)</string>
+    <string name="status_step2">Bật mô-đun NeOrbit (chọn System UI)</string>
     <string name="status_step3">Khởi động lại SystemUI</string>
     <string name="link_about">Giới thiệu  ›</string>
-    <string name="status_online_title">NeOrigin</string>
-    <string name="status_online_sub">Mô-đun đang hoạt động</string>
+    <string name="status_online_title">Mô-đun đang hoạt động</string>
+    <string name="status_online_sub">Đang chạy qua LSPosed</string>
+    <string name="status_chip_lsposed">✓  LSPosed</string>
+    <string name="status_chip_origin">OriginOS 7</string>
+    <string name="status_chip_modules">NeOrbit</string>
 
-    <string name="section_available_modules">MÔ-ĐUN KHẢ DỤNG</string>
+    <string name="section_available_modules">Truy cập nhanh</string>
     <string name="section_active_tweaks">TINH CHỈNH ĐANG HOẠT ĐỘNG</string>
     <string name="section_modules">MÔ-ĐUN</string>
 

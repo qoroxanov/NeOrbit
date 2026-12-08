@@ -1,28 +1,43 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
-    namespace 'com.nefanizzz.neorigin'
-    compileSdk 34
+    namespace 'com.neorbit'
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
 
     defaultConfig {
-        applicationId 'com.nefanizzz.neorigin'
+        applicationId 'com.neorbit'
         minSdk 28
         targetSdk 34
-        versionCode 66
-        versionName '0.6.6 beta'
+        versionCode 67
+        versionName '1.0.0 alpha'
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11
     }
 }
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.compose.foundation:foundation:1.11.0'
+    implementation 'io.github.kyant0:backdrop:2.0.0'
+    implementation 'io.github.kyant0:shapes:1.2.0'
     compileOnly 'de.robv.android.xposed:api:82'
 }
 
