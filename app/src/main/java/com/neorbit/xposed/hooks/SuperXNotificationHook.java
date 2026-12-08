@@ -767,10 +767,19 @@ public class SuperXNotificationHook {
         // The large icon here is only the 2GIS pin; the walker is the app's own progress indicator.
         Icon walker = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
         try {
-            int id = ctx.getPackageManager().getResourcesForApplication("ru.dublgis.dgismobile")
-                    .getIdentifier("icon_pedestrian_navigation_indicator", "drawable", "ru.dublgis.dgismobile");
-            if (id != 0) walker = Icon.createWithResource("ru.dublgis.dgismobile", id);
-        } catch (PackageManager.NameNotFoundException ignored) {}
+            android.content.res.Resources res =
+                    ctx.getPackageManager().getResourcesForApplication("ru.dublgis.dgismobile");
+            int id = res.getIdentifier("icon_pedestrian_navigation_indicator", "drawable", "ru.dublgis.dgismobile");
+            FileDiag.log("Dgis-walker", "id=" + id);
+            // Drawn into a bitmap, so the card cannot swap a resource icon of another app.
+            Bitmap bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+            android.graphics.drawable.Drawable drawable = res.getDrawable(id, null);
+            drawable.setBounds(0, 0, 96, 96);
+            drawable.draw(new android.graphics.Canvas(bitmap));
+            walker = Icon.createWithBitmap(bitmap);
+        } catch (Throwable t) {
+            FileDiag.log("Dgis-walker", "failed: " + t);
+        }
 
         Bundle leftInfo = new Bundle();
         leftInfo.putParcelable("island.superx.leftInfo.icon", walker);
