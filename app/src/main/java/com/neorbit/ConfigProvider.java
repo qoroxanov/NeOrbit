@@ -73,7 +73,7 @@ public class ConfigProvider extends ContentProvider {
 
         if ("get".equals(method)) {
             if ("core_ping".equals(arg) || (extras != null && extras.containsKey("core_version"))) {
-                String ver = extras != null ? extras.getString("core_version", "1.0.1 alpha") : "1.0.1 alpha";
+                String ver = extras != null ? extras.getString("core_version", BuildConfig.VERSION_NAME) : BuildConfig.VERSION_NAME;
                 prefs.edit()
                         .putBoolean("core_system_active", true)
                         .putLong("core_last_seen", System.currentTimeMillis())
@@ -317,7 +317,7 @@ public class ConfigProvider extends ContentProvider {
             return Bundle.EMPTY;
         } else if ("ping_core".equals(method)) {
             String ver = (arg != null && !arg.isEmpty()) ? arg :
-                    (extras != null ? extras.getString("core_version", "1.0.1 alpha") : "1.0.1 alpha");
+                    (extras != null ? extras.getString("core_version", BuildConfig.VERSION_NAME) : BuildConfig.VERSION_NAME);
             prefs.edit()
                     .putBoolean("core_system_active", true)
                     .putLong("core_last_seen", System.currentTimeMillis())

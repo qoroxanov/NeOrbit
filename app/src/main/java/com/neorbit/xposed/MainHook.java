@@ -16,7 +16,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public class MainHook implements IXposedHookLoadPackage {
 
     private static final String TAG = "NeOrigin";
-    public static final String CORE_VERSION = "1.0.1 alpha";
+    public static final String CORE_VERSION = com.neorbit.BuildConfig.VERSION_NAME;
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
