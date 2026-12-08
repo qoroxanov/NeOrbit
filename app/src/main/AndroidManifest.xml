@@ -52,6 +52,16 @@
             android:taskAffinity=""
             android:excludeFromRecents="true" />
 
+        <!-- Quick reply window opened from the island. The permission keeps other apps out; SystemUI holds it. -->
+        <activity
+            android:name=".ui.ReplyActivity"
+            android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
         <provider
             android:name=".ConfigProvider"
             android:authorities="com.neorbit.provider"

@@ -244,6 +244,10 @@ public class Localization {
         ru.put("island_cat_charging_sub", "FlashCharge и процент батареи");
         ru.put("island_cat_sms", "СМС-коды (OTP / 2FA)");
         ru.put("island_cat_sms_sub", "Быстрое копирование кодов из SMS");
+        ru.put("island_messages_title", "Сообщения Telegram и WhatsApp");
+        ru.put("island_messages_sub", "Плашка с последним сообщением, по нажатию быстрый ответ. На заблокированном экране не показывается");
+        ru.put("island_lyrics_title", "Тексты песен (Яндекс Музыка)");
+        ru.put("island_lyrics_sub", "Строка текста в развёрнутом острове. Название и исполнитель трека отправляются в lrclib.net");
         ru.put("island_lsposed_title", "Уведомления LSPosed");
         ru.put("island_lsposed_sub", "Показывать островок при установке/обновлении модуля");
         ru.put("island_privacy_title", "Индикатор приватности");
@@ -847,6 +851,10 @@ public class Localization {
         en.put("island_cat_charging_sub", "FlashCharge status & battery percentage");
         en.put("island_cat_sms", "SMS Verification Codes (OTP / 2FA)");
         en.put("island_cat_sms_sub", "Quick 1-tap clipboard copy from incoming SMS");
+        en.put("island_messages_title", "Telegram and WhatsApp messages");
+        en.put("island_messages_sub", "Last message in the island, tap to reply. Hidden on the lock screen");
+        en.put("island_lyrics_title", "Song lyrics (Yandex Music)");
+        en.put("island_lyrics_sub", "Lyric line in the expanded island. Track and artist names are sent to lrclib.net");
         en.put("island_lsposed_title", "LSPosed notifications");
         en.put("island_lsposed_sub", "Show island when a module is installed/updated");
         en.put("island_privacy_title", "Privacy indicator");
@@ -1439,6 +1447,10 @@ public class Localization {
         vi.put("island_cat_charging_sub", "Trạng thái sạc FlashCharge & phần trăm pin");
         vi.put("island_cat_sms", "Mã xác thực SMS (OTP / 2FA)");
         vi.put("island_cat_sms_sub", "Sao chép nhanh mã OTP từ SMS vào khay nhớ tạm");
+        vi.put("island_messages_title", "Tin nhắn Telegram và WhatsApp");
+        vi.put("island_messages_sub", "Hiện tin nhắn mới nhất trên đảo, nhấn để trả lời. Không hiện trên màn hình khóa");
+        vi.put("island_lyrics_title", "Lời bài hát (Yandex Music)");
+        vi.put("island_lyrics_sub", "Một dòng lời trong đảo mở rộng. Tên bài hát và ca sĩ được gửi đến lrclib.net");
         vi.put("island_lsposed_title", "Thông báo LSPosed");
         vi.put("island_lsposed_desc", "Bắt thông báo từ trình quản lý LSPosed vào đảo");
         vi.put("island_lsposed_sub", "Hiển thị thẻ đảo khi cài đặt hoặc cập nhật mô-đun");

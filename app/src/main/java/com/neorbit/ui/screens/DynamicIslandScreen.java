@@ -341,6 +341,26 @@ public class DynamicIslandScreen {
 
         UiHelper.addDivider(context, cardSystem);
 
+        UiHelper.createSwitchRow(context, cardSystem, Localization.get("island_messages_title"),
+                Localization.get("island_messages_sub"),
+                prefs.getBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+
+        UiHelper.addDivider(context, cardSystem);
+
+        UiHelper.createSwitchRow(context, cardSystem, Localization.get("island_lyrics_title"),
+                Localization.get("island_lyrics_sub"),
+                prefs.getBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+
+        UiHelper.addDivider(context, cardSystem);
+
         boolean lsposedOn = prefs.getBoolean(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true);
         UiHelper.createSwitchRow(context, cardSystem, Localization.get("island_lsposed_title"),
                 Localization.get("island_lsposed_sub"), lsposedOn,

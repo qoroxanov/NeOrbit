@@ -216,6 +216,10 @@ public class ConfigProvider extends ContentProvider {
                 bundle.putBoolean(ConfigConstants.KEY_ISLAND_TAXI_ENABLED, true);
             if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED))
                 bundle.putBoolean(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED, true);
+            if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED))
+                bundle.putBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true);
+            if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED))
+                bundle.putBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false);
             if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED))
                 bundle.putBoolean(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true);
             if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_PRIVACY_ENABLED))

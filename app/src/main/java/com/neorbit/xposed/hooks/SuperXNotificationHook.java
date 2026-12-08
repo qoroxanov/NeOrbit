@@ -2,15 +2,20 @@ package com.neorbit.xposed.hooks;
 
 import android.app.AndroidAppHelper;
 import android.app.Application;
+import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.PendingIntent;
+import android.app.Person;
+import android.app.RemoteInput;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.Icon;
 import android.os.Bundle;
+import android.os.Parcelable;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
@@ -19,6 +24,7 @@ import com.neorbit.xposed.ConfigReader;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
@@ -215,6 +221,16 @@ public class SuperXNotificationHook {
 
             Bundle extras = notif.extras;
             String key = sbn.getKey();
+
+            // Messengers go first: a message that says "таймер" must not turn into a timer.
+            if (isMessenger(pkg) && !sbn.isOngoing()
+                    && extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0) == 0
+                    && !extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)) {
+                if (!handleSmsOtp(ctx, config, sbn, notif, extras, key)) {
+                    handleMessage(ctx, config, sbn, notif, extras, key);
+                }
+                return;
+            }
 
             // 1. Try Download Handler
             if (handleDownload(ctx, config, sbn, notif, extras, key)) {
@@ -572,7 +588,7 @@ public class SuperXNotificationHook {
         boolean isTaxi = "ru.yandex.taxi".equals(pkg) || "com.ubercab".equals(pkg) ||
                          "com.didi.global".equals(pkg) || "ru.citymobile.citystar".equals(pkg) ||
                          "uz.wildberries.taxi.client".equals(pkg) || "ua.com.uklontaxi".equals(pkg) ||
-                         "ru.yandex.uber".equals(pkg); // Fasten Russia, ex Uber Russia
+                         "com.fasten.rider".equals(pkg) || "ru.yandex.uber".equals(pkg); // Fasten, Fasten Russia
 
         // Only the active navigation foreground notification becomes an island.
         boolean isMapsNavigation = "ru.yandex.yandexmaps".equals(pkg) &&
@@ -723,6 +739,93 @@ public class SuperXNotificationHook {
         extras.putInt("notification.superx.displays", 256 | 16);
         extras.putBoolean("neorigin.synthetic.island", true);
         return true;
+    }
+
+    // 6. MESSENGER HANDLER (Telegram, WhatsApp)
+    private static final Map<String, long[]> sShownMessages = new ConcurrentHashMap<>(); // key -> {message time, first shown}
+
+    private static boolean isMessenger(String pkg) {
+        return "org.telegram.messenger".equals(pkg) || "org.telegram.messenger.web".equals(pkg)
+                || "com.whatsapp".equals(pkg) || "com.whatsapp.w4b".equals(pkg);
+    }
+
+    private static void handleMessage(Context ctx, Bundle config, StatusBarNotification sbn,
+                                      Notification notif, Bundle extras, String key) {
+        if (ctx == null || (config != null && !config.getBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true))) return;
+        if ((notif.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
+        // Message text must not appear on a locked phone.
+        KeyguardManager keyguard = ctx.getSystemService(KeyguardManager.class);
+        if (keyguard == null || keyguard.isKeyguardLocked()) return;
+
+        // Only what the messenger itself posted: the last MessagingStyle entry.
+        Parcelable[] messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES);
+        if (messages == null || messages.length == 0 || !(messages[messages.length - 1] instanceof Bundle)) return;
+        Bundle last = (Bundle) messages[messages.length - 1];
+        CharSequence text = last.getCharSequence("text");
+        CharSequence sender = last.getCharSequence("sender");
+        Object person = last.get("sender_person");
+        if (person instanceof Person) sender = ((Person) person).getName();
+        // No sender means the user's own message (e.g. the update after a reply).
+        if (text == null || text.length() == 0 || sender == null || sender.length() == 0) return;
+
+        // The same notification arrives from two hooks and is re-posted on updates:
+        // keep showing it for 5 s, then ignore re-posts of the same message.
+        long time = last.getLong("time");
+        long now = System.currentTimeMillis();
+        long[] shown = sShownMessages.get(key);
+        if (shown == null || shown[0] != time) sShownMessages.put(key, new long[]{time, now});
+        else if (now - shown[1] > 5000) return;
+        sActiveTrackers.add(key);
+
+        String line = sender + ": " + text.toString().replace('\n', ' ');
+        if (line.length() > 22) line = line.substring(0, 20) + "…";
+
+        Bundle leftInfo = new Bundle();
+        leftInfo.putParcelable("island.superx.leftInfo.icon", resolveNotificationIcon(ctx, sbn.getPackageName(), notif, extras));
+        Bundle rightInfo = new Bundle();
+        rightInfo.putCharSequence("island.superx.rightInfo.content", line);
+
+        Bundle islandBundle = new Bundle();
+        islandBundle.putInt("island.superx.leftTemplate", 101);
+        islandBundle.putInt("island.superx.rightTemplate", 102);
+        islandBundle.putParcelable("island.superx.leftInfo", leftInfo);
+        islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
+        PendingIntent click = replyWindowIntent(ctx, key, notif, sender, text);
+        if (click == null) click = notif.contentIntent;
+        if (click != null) islandBundle.putParcelable("island.superx.clickResp", click);
+        islandBundle.putInt("island.superx.islandClick", 1);
+        islandBundle.putBoolean("island.superx.permanent", false);
+        islandBundle.putInt("island.superx.showTime", 5);
+        islandBundle.putString("island.superx.business", "MESSAGE");
+
+        extras.putParcelable("notification.superx.island", islandBundle);
+        extras.putInt("notification.superx.displays", 256 | 16);
+        extras.putBoolean("neorigin.synthetic.island", true);
+    }
+
+    /** Opens our reply window; null if the notification has no free-text reply action. */
+    private static PendingIntent replyWindowIntent(Context ctx, String key, Notification notif,
+                                                   CharSequence sender, CharSequence text) {
+        ArrayList<Notification.Action> actions = new ArrayList<>();
+        if (notif.actions != null) Collections.addAll(actions, notif.actions);
+        actions.addAll(new Notification.WearableExtender(notif).getActions()); // Telegram may put it only here
+        for (Notification.Action action : actions) {
+            if (action == null || action.actionIntent == null || action.getRemoteInputs() == null) continue;
+            for (RemoteInput input : action.getRemoteInputs()) {
+                if (!input.getAllowFreeFormInput()) continue;
+                Intent intent = new Intent()
+                        .setClassName("com.neorbit", "com.neorbit.ui.ReplyActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra("sender", sender)
+                        .putExtra("text", text)
+                        .putExtra("reply", action.actionIntent)
+                        .putExtra("input", input)
+                        .putExtra("open", notif.contentIntent);
+                return PendingIntent.getActivity(ctx, key.hashCode(), intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            }
+        }
+        return null;
     }
 
     // HELPER METHODS

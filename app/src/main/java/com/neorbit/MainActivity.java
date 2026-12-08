@@ -837,6 +837,8 @@ public class MainActivity extends AppCompatActivity {
         map.put(ConfigConstants.KEY_ISLAND_CALLS_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_TAXI_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED, true);
+        map.put(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true);
+        map.put(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false);
         map.put(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_PRIVACY_ENABLED, true);
 
