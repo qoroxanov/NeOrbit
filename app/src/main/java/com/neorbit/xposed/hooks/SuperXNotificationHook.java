@@ -586,6 +586,21 @@ public class SuperXNotificationHook {
         return true;
     }
 
+    // "car, plate" or "car plate" with a CIS plate; unknown formats stay on the car line.
+    // In the formats: L = capital letter, _ = optional space or hyphen.
+    private static final Pattern CAR_PLATE = Pattern.compile(("(.+?)(?:, | (?=(?:"
+            + "\\d\\d_L_\\d{3}_LL"            // Uzbekistan, private
+            + "|\\d\\d_\\d{3}_LLL"            // Uzbekistan, company; Kyrgyzstan, old
+            + "|\\d\\d_KG_\\d{3}_LLL"         // Kyrgyzstan
+            + "|L_\\d{3}_LL_\\d{2,3}"         // Russia
+            + "|LL_\\d{3}_\\d{2,3}"           // Russia, taxi
+            + "|\\d{3}_LL{1,2}_\\d\\d"        // Kazakhstan
+            + "|\\d{4}_LL_\\d{1,2}"           // Belarus, Tajikistan
+            + "|\\d\\d_LL_\\d{3}"             // Armenia, Azerbaijan
+            + "|LL_\\d{3,4}_LL"               // Georgia, Ukraine, Turkmenistan
+            + "|LLL_\\d{3}"                   // Moldova
+            + ")$))(.+)").replace("_", "[ -]?").replace("L", "\\p{Lu}"));
+
     // 4. NAVIGATION, TAXI & DELIVERY HANDLER
     private static boolean handleTaxiDelivery(Context ctx, Bundle config, StatusBarNotification sbn,
                                               Notification notif, Bundle extras, String key) {
@@ -672,11 +687,8 @@ public class SuperXNotificationHook {
                 infos.putString("notification.superx.infos.dirAssistText", "🚦 " + light);
             }
             if (isRideCard && text != null) {
-                // The plate gets its own line: "…Lacetti, 01389QMA" (Fasten), "…Cobalt 60 V 120 HA" (WB).
-                // shortcut: without a comma only Uzbek plates are split off; other formats stay on the car line.
-                Matcher car = Pattern.compile(
-                        "(.+?)(?:, | (?=\\d{2} ?(?:\\p{Lu} ?\\d{3} ?\\p{Lu}{2}|\\d{3} ?\\p{Lu}{3})$))(.+)")
-                        .matcher(text.toString());
+                // The plate gets its own line.
+                Matcher car = CAR_PLATE.matcher(text.toString());
                 if (car.matches()) {
                     infos.putString("notification.superx.infos.mainNormalText", car.group(1));
                     infos.putString("notification.superx.infos.dirSubText", car.group(2));
