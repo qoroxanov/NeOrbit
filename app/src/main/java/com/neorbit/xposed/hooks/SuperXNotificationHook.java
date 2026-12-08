@@ -737,6 +737,22 @@ public class SuperXNotificationHook {
             }
             // No island clickResp: a tap expands the system card, as for Amap.
             extras.putInt("notification.superx.displays", 256 | 16 | 1);
+            if (isRideCard) {
+                // Ride card: the plain card (template 4) with the car and plate in full and a car picture
+                // on the right.
+                String car = infos.getString("notification.superx.infos.mainNormalText", "");
+                String plate = infos.getString("notification.superx.infos.dirSubText");
+                Bundle base = new Bundle();
+                base.putCharSequence("notification.superx.baseInfos.title", title == null ? "" : title);
+                base.putCharSequence("notification.superx.baseInfos.content",
+                        plate == null ? car : car + " · " + plate);
+                base.putParcelable("notification.superx.baseInfos.icon", icon);
+                base.putInt("notification.superx.baseInfos.subInfo", 3); // 3 = picture beside the title
+                base.putParcelable("notification.superx.baseInfos.subImage", carPicture(car));
+                extras.putBundle("notification.superx.baseInfos", base);
+                extras.remove("notification.superx.infos");
+                extras.putInt("notification.superx.template", 4);
+            }
             if (isDgis) {
                 String[] rest = dgisRest.split(" · ", 2);
                 String head = String.valueOf(title);
@@ -794,6 +810,62 @@ public class SuperXNotificationHook {
         extras.putInt("notification.superx.displays", 256 | 16 | 1);
         notif.flags &= ~Notification.FLAG_GROUP_SUMMARY;
         return true;
+    }
+
+    /** A side view of a car, painted in the colour the ride text names; light grey if it names none. */
+    private static Icon carPicture(String car) {
+        String name = car.toLowerCase(java.util.Locale.ROOT).replace('ё', 'е');
+        String[] words = {"бел", "черн", "сер", "красн", "син", "голуб", "зелен", "желт", "оранж", "корич", "беж", "фиолет"};
+        int[] colors = {0xFFFFFFFF, 0xFF1C1C1E, 0xFF9E9E9E, 0xFFE53935, 0xFF1E5BD6, 0xFF4FC3F7,
+                0xFF2E9E4F, 0xFFFFD21E, 0xFFFB8C00, 0xFF795548, 0xFFD7C4A3, 0xFF8E44AD};
+        int color = 0xFFCFD3D8;
+        for (int i = 0; i < words.length; i++) {
+            if (name.startsWith(words[i])) {
+                color = colors[i];
+                break;
+            }
+        }
+
+        Bitmap bitmap = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        android.graphics.Path body = new android.graphics.Path();
+        body.moveTo(6, 100);
+        body.lineTo(6, 78);
+        body.quadTo(8, 68, 24, 66);
+        body.lineTo(46, 44);
+        body.quadTo(50, 40, 58, 40);
+        body.lineTo(94, 40);
+        body.quadTo(102, 40, 108, 48);
+        body.lineTo(122, 66);
+        body.quadTo(138, 70, 138, 82);
+        body.lineTo(138, 100);
+        body.close();
+        paint.setColor(color);
+        canvas.drawPath(body, paint);
+        // A light outline keeps a black car visible on the black island.
+        paint.setStyle(android.graphics.Paint.Style.STROKE);
+        paint.setStrokeWidth(3);
+        paint.setColor(0xFF8A8F96);
+        canvas.drawPath(body, paint);
+        paint.setStyle(android.graphics.Paint.Style.FILL);
+        paint.setColor(0xFF33414F); // windows
+        android.graphics.Path windows = new android.graphics.Path();
+        windows.moveTo(36, 66);
+        windows.lineTo(54, 47);
+        windows.lineTo(97, 47);
+        windows.lineTo(111, 66);
+        windows.close();
+        canvas.drawPath(windows, paint);
+        paint.setColor(color);
+        canvas.drawRect(72, 47, 77, 66, paint); // door pillar
+        for (int x : new int[]{38, 106}) {
+            paint.setColor(0xFF101012);
+            canvas.drawCircle(x, 100, 16, paint);
+            paint.setColor(0xFFB0B4BA);
+            canvas.drawCircle(x, 100, 7, paint);
+        }
+        return Icon.createWithBitmap(bitmap);
     }
 
     /** One card for every 2GIS route: buttons card (template 8) with the app's own actions. */
