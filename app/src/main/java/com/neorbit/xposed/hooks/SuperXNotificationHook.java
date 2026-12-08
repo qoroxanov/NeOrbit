@@ -643,14 +643,20 @@ public class SuperXNotificationHook {
         }
         if (title == null && text == null) return false;
 
-        // 2GIS posts the step as title and "distance · time · …" as text; lay it out like Yandex,
-        // with the distance as the headline and the step under it.
+        // 2GIS posts the step as title and "distance or stops · time · …" as text, plus a direction line
+        // on transit steps. Lay it out like Yandex: the number is the headline, the step goes under it.
         String dgisRest = "";
-        if (isDgis && title != null && text != null) {
-            String[] parts = text.toString().split(" · ", 2);
-            text = title.toString().replace('\n', ' ');
-            title = parts[0];
-            if (parts.length > 1) dgisRest = parts[1];
+        if (isDgis && title != null) {
+            String step = title.toString().replace('\n', ' ');
+            title = step;
+            String[] lines = text == null ? new String[]{""} : text.toString().split("\n", 2);
+            String[] parts = lines[0].split(" · ", 2);
+            if (parts.length > 1) {
+                title = parts[0];
+                text = step;
+                // The direction matters more than the trailing "1 маршрут".
+                dgisRest = lines.length > 1 ? parts[1].split(" · ")[0] + " · " + lines[1] : parts[1];
+            }
         }
 
         CharSequence instruction = text != null && text.length() > 0 ? text : title;
