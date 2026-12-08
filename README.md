@@ -42,7 +42,7 @@ LSPosed-модуль для устройств на базе **OriginOS 5 / Orig
 
 ## Требования
 
-- Устройство Vivo / iQOO на **OriginOS 5** или **OriginOS 6** (Android 9+ / `minSdk 28`, целевой SDK 34).
+- Устройство Vivo / iQOO на **OriginOS 5**, **OriginOS 6**, **OriginOS 7** (Android 9+ / `minSdk 28`, целевой SDK 34).
 - **LSPosed** (Zygisk / Riru) или совместимый Xposed-фреймворк.
 - **Root** (Magisk / KernelSU / APatch) для части функций: темы, 144 Гц, перезапуск системных сервисов.
 
