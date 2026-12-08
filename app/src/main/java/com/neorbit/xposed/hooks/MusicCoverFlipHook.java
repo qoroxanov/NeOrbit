@@ -74,6 +74,7 @@ public class MusicCoverFlipHook {
 
         try {
             hookImageViewSetters(ImageView.class);
+            LyricsIsland.watchPlayerCards();
 
             Class<?> widgetCls = XposedHelpers.findClassIfExists(CLASS_ISLAND_MUSIC_WIDGET, classLoader);
             if (widgetCls != null) {

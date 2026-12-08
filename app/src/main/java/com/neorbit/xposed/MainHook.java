@@ -22,6 +22,12 @@ public class MainHook implements IXposedHookLoadPackage {
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         FileDiag.log("MainHook", "loaded pkg=" + lpparam.packageName + " proc=" + lpparam.processName);
 
+        // Yandex Music gets only the lyrics hook, none of the system-wide ones below.
+        if ("ru.yandex.music".equals(lpparam.packageName)) {
+            com.neorbit.xposed.hooks.YandexLyricsHook.hook(lpparam.classLoader);
+            return;
+        }
+
         // Preload config on Application.onCreate
         try {
             XposedHelpers.findAndHookMethod(android.app.Application.class, "onCreate", new XC_MethodHook() {
