@@ -590,6 +590,10 @@ public class SuperXNotificationHook {
                          "uz.wildberries.taxi.client".equals(pkg) || "ua.com.uklontaxi".equals(pkg) ||
                          "com.fasten.rider".equals(pkg) || "ru.yandex.uber".equals(pkg); // Fasten, Fasten Russia
 
+        // Fasten posts the live ride as its ongoing notification; its alerts would make a second capsule.
+        boolean isFasten = "com.fasten.rider".equals(pkg) || "ru.yandex.uber".equals(pkg);
+        if (isFasten && (notif.flags & Notification.FLAG_ONGOING_EVENT) == 0) return false;
+
         // Only the active navigation foreground notification becomes an island.
         boolean isMapsNavigation = "ru.yandex.yandexmaps".equals(pkg) &&
                 "navigation".equals(notif.category) &&
@@ -613,7 +617,7 @@ public class SuperXNotificationHook {
         if (title == null && text == null) return false;
 
         CharSequence instruction = text != null && text.length() > 0 ? text : title;
-        CharSequence display = isMapsNavigation && title != null && title.length() > 0
+        CharSequence display = (isMapsNavigation || isFasten) && title != null && title.length() > 0
                 ? title : instruction;
         String status = display.toString();
         if (status.length() > 22) status = status.substring(0, 20) + "…";
@@ -639,7 +643,7 @@ public class SuperXNotificationHook {
         extras.putParcelable("notification.superx.island", islandBundle);
         extras.putBoolean("neorigin.synthetic.island", true);
 
-        if (isMapsNavigation) {
+        if (isMapsNavigation || isFasten) {
             // Native OriginOS navigation card (template 9, DrivingNaviSuperXTemplate), same keys as Amap.
             // Only data Yandex really posts: distance (title), maneuver/street (text) and the ETA block
             // of its own expanded view. Template 9 has no progress bar, so the ETA goes in dirSubText.
@@ -657,6 +661,15 @@ public class SuperXNotificationHook {
             if (!light.isEmpty() && !Integer.valueOf(android.view.View.GONE).equals(live[4])) {
                 infos.putInt("notification.superx.infos.dirAssistType", 1); // 1 = text in the right block
                 infos.putString("notification.superx.infos.dirAssistText", "🚦 " + light);
+            }
+            if (isFasten && text != null) {
+                // "Белый Chevrolet Lacetti, 01389QMA": the plate gets its own line.
+                String car = text.toString();
+                int comma = car.lastIndexOf(", ");
+                if (comma > 0) {
+                    infos.putString("notification.superx.infos.mainNormalText", car.substring(0, comma));
+                    infos.putString("notification.superx.infos.dirSubText", car.substring(comma + 2));
+                }
             }
             extras.putParcelable("notification.superx.infos", infos);
             extras.putString("notification.superx.scene", "NAVIGATION");
