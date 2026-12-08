@@ -573,7 +573,7 @@ public class MainActivity extends AppCompatActivity {
                 CenterMenuScreen.build(this, mContainerCenterDetail, mPrefs);
                 break;
             case 6: // AboutPhone Detail
-                mTvToolbarTitle.setText(Localization.get("about_phone_title"));
+                mTvToolbarTitle.setText(Localization.get("banner_title"));
                 AboutPhoneScreen.build(this, mContainerBannerDetail);
                 break;
             case 7: // Root Actions Detail
