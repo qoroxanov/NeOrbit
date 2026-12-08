@@ -81,7 +81,7 @@ public class AboutScreen {
         textContent.addView(titleTv);
 
         TextView versionTv = new TextView(context);
-        String versionName = "1.0.0 alpha";
+        String versionName = "1.0.1 alpha";
         try {
             versionName = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
         } catch (Throwable ignored) {}
@@ -126,8 +126,8 @@ public class AboutScreen {
         UiHelper.addDivider(context, detailsCard);
 
         // GitHub
-        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_github"), "github.com/NeFaniZzz/NeOrigin", context.getResources().getColor(R.color.text_secondary, null), () -> {
-            openUrl(context, "https://github.com/NeFaniZzz/NeOrigin");
+        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_github"), "github.com/qoroxanov/NeOrbit", context.getResources().getColor(R.color.text_secondary, null), () -> {
+            openUrl(context, "https://github.com/qoroxanov/NeOrbit");
         });
         UiHelper.addDivider(context, detailsCard);
 

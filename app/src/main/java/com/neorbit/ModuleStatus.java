@@ -85,6 +85,6 @@ public class ModuleStatus {
                 return installedVer;
             }
         }
-        return "1.0.0 alpha";
+        return "1.0.1 alpha";
     }
 }
