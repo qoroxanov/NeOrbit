@@ -542,6 +542,7 @@ public class Localization {
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
         ru.put("about_telegram", "Telegram");
+        ru.put("about_telegram_channel", "Telegram-канал");
         ru.put("about_core_status", "Статус в LSPosed");
         ru.put("about_core_active_val", "Активен (v%s)");
 
@@ -1149,6 +1150,7 @@ public class Localization {
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
         en.put("about_telegram", "Telegram");
+        en.put("about_telegram_channel", "Telegram channel");
         en.put("about_core_status", "LSPosed Status");
         en.put("about_core_active_val", "Active (v%s)");
 
@@ -1958,6 +1960,7 @@ public class Localization {
         vi.put("about_motto", "Mở rộng giới hạn trải nghiệm OriginOS 7.");
         vi.put("about_github", "GitHub");
         vi.put("about_telegram", "Telegram");
+        vi.put("about_telegram_channel", "Kênh Telegram");
         vi.put("about_core_status", "Trạng thái trong LSPosed");
         vi.put("tile_144hz_label", "Tần số quét 144 Hz");
         vi.put("tile_on_toast", "Đã kích hoạt 144 Hz");

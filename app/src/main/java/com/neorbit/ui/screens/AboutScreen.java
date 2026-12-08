@@ -81,7 +81,7 @@ public class AboutScreen {
         textContent.addView(titleTv);
 
         TextView versionTv = new TextView(context);
-        String versionName = "1.0.1 alpha";
+        String versionName = "1.2 Beta";
         try {
             versionName = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
         } catch (Throwable ignored) {}
@@ -134,6 +134,11 @@ public class AboutScreen {
         // Telegram
         createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_telegram"), "t.me/qoroxanov", context.getResources().getColor(R.color.text_secondary, null), () -> {
             openUrl(context, "https://t.me/qoroxanov");
+        });
+        UiHelper.addDivider(context, detailsCard);
+
+        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_telegram_channel"), "t.me/neorbitos", context.getResources().getColor(R.color.text_secondary, null), () -> {
+            openUrl(context, "https://t.me/neorbitos");
         });
         UiHelper.addDivider(context, detailsCard);
 
