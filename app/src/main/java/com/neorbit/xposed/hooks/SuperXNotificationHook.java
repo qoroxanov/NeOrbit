@@ -570,7 +570,9 @@ public class SuperXNotificationHook {
 
         String pkg = sbn.getPackageName();
         boolean isTaxi = "ru.yandex.taxi".equals(pkg) || "com.ubercab".equals(pkg) ||
-                         "com.didi.global".equals(pkg) || "ru.citymobile.citystar".equals(pkg);
+                         "com.didi.global".equals(pkg) || "ru.citymobile.citystar".equals(pkg) ||
+                         "uz.wildberries.taxi.client".equals(pkg) || "ua.com.uklontaxi".equals(pkg) ||
+                         "ru.yandex.uber".equals(pkg); // Fasten Russia, ex Uber Russia
 
         // Only the active navigation foreground notification becomes an island.
         boolean isMapsNavigation = "ru.yandex.yandexmaps".equals(pkg) &&

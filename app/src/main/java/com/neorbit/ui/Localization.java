@@ -235,7 +235,7 @@ public class Localization {
         ru.put("island_cat_calls", "Звонки и вызовы");
         ru.put("island_cat_calls_sub", "Telegram, WhatsApp, звонилка");
         ru.put("island_cat_taxi", "Такси и Доставка");
-        ru.put("island_cat_taxi_sub", "Яндекс Go, Uber, Еда, Самокат, Купер");
+        ru.put("island_cat_taxi_sub", "Яндекс Go, Fasten, WB Taxi, Uklon, Uber, Еда, Самокат, Купер");
         ru.put("island_cat_bluetooth", "Bluetooth и Наушники");
         ru.put("island_cat_bluetooth_sub", "Заряд батареи TWS при подключении");
         ru.put("island_cat_flashlight", "Фонарик");
@@ -429,7 +429,7 @@ public class Localization {
         // Dynamic Island: Taxi
         ru.put("taxi_sec_params", "ТАКСИ И ДОСТАВКА");
         ru.put("taxi_enable", "Статус поездки и курьера");
-        ru.put("taxi_enable_desc", "Капсула для Яндекс Go, Uber, Яндекс Еда, Самокат, Купер");
+        ru.put("taxi_enable_desc", "Капсула для Яндекс Go, Fasten, WB Taxi, Uklon, Uber, Яндекс Еда, Самокат, Купер");
 
         // Dynamic Island: SMS OTP
         ru.put("sms_sec_params", "СМС-КОДЫ ПОДТВЕРЖДЕНИЯ");
@@ -838,7 +838,7 @@ public class Localization {
         en.put("island_cat_calls", "Phone & VoIP Calls");
         en.put("island_cat_calls_sub", "Telegram, WhatsApp & dialer status");
         en.put("island_cat_taxi", "Taxi & Food Delivery");
-        en.put("island_cat_taxi_sub", "Yandex Go, Uber, Food Delivery, Samokat");
+        en.put("island_cat_taxi_sub", "Yandex Go, Fasten, WB Taxi, Uklon, Uber, Food Delivery, Samokat");
         en.put("island_cat_bluetooth", "Bluetooth & Earphones");
         en.put("island_cat_bluetooth_sub", "TWS battery status popup on connect");
         en.put("island_cat_flashlight", "Flashlight");
@@ -1032,7 +1032,7 @@ public class Localization {
         // Dynamic Island: Taxi
         en.put("taxi_sec_params", "TAXI & FOOD DELIVERY");
         en.put("taxi_enable", "Trip & Delivery Status");
-        en.put("taxi_enable_desc", "Live order capsule for Yandex Go, Uber, Food Delivery");
+        en.put("taxi_enable_desc", "Live order capsule for Yandex Go, Fasten, WB Taxi, Uklon, Uber, Food Delivery");
 
         // Dynamic Island: SMS OTP
         en.put("sms_sec_params", "SMS VERIFICATION CODES");
