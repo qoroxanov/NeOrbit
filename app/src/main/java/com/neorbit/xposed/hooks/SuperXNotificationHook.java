@@ -738,20 +738,21 @@ public class SuperXNotificationHook {
             // No island clickResp: a tap expands the system card, as for Amap.
             extras.putInt("notification.superx.displays", 256 | 16 | 1);
             if (isRideCard) {
-                // Ride card: the plain card (template 4) with the car and plate in full and a car picture
-                // on the right.
+                // Ride card: the big card (template 8) with no buttons, because its text may take two lines
+                // (the plain card cuts it to one); a car picture on the right.
                 String car = infos.getString("notification.superx.infos.mainNormalText", "");
                 String plate = infos.getString("notification.superx.infos.dirSubText");
                 Bundle base = new Bundle();
                 base.putCharSequence("notification.superx.baseInfos.title", title == null ? "" : title);
                 base.putCharSequence("notification.superx.baseInfos.content",
-                        plate == null ? car : car + " · " + plate);
+                        plate == null ? car : car + "\n" + plate);
                 base.putParcelable("notification.superx.baseInfos.icon", icon);
                 base.putInt("notification.superx.baseInfos.subInfo", 3); // 3 = picture beside the title
                 base.putParcelable("notification.superx.baseInfos.subImage", carPicture(car));
                 extras.putBundle("notification.superx.baseInfos", base);
-                extras.remove("notification.superx.infos");
-                extras.putInt("notification.superx.template", 4);
+                extras.putBundle("notification.superx.infos",
+                        buttonInfos(new ArrayList<>(), new ArrayList<>(), 0));
+                extras.putInt("notification.superx.template", 8);
             }
             if (isDgis) {
                 String[] rest = dgisRest.split(" · ", 2);
