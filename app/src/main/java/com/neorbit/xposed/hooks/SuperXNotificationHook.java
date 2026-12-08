@@ -737,6 +737,30 @@ public class SuperXNotificationHook {
             }
             // No island clickResp: a tap expands the system card, as for Amap.
             extras.putInt("notification.superx.displays", 256 | 16 | 1);
+            if (isDgis && notif.actions != null) {
+                // Template 9 has no buttons, so 2GIS steps use the buttons card with the app's own actions.
+                ArrayList<String> labels = new ArrayList<>();
+                ArrayList<PendingIntent> clicks = new ArrayList<>();
+                for (Notification.Action action : notif.actions) {
+                    if (action == null || action.actionIntent == null || action.title == null) continue;
+                    labels.add(action.title.toString());
+                    clicks.add(action.actionIntent);
+                }
+                if (!labels.isEmpty()) {
+                    String[] rest = dgisRest.split(" · ", 2);
+                    String head = String.valueOf(title);
+                    String step = instruction == title || instruction == null ? "" : instruction.toString();
+                    Bundle base = new Bundle();
+                    base.putCharSequence("notification.superx.baseInfos.title",
+                            rest[0].isEmpty() ? head : head + " · " + rest[0]);
+                    base.putCharSequence("notification.superx.baseInfos.content",
+                            rest.length > 1 ? step + " · " + rest[1] : step);
+                    base.putParcelable("notification.superx.baseInfos.icon", icon);
+                    extras.putBundle("notification.superx.baseInfos", base);
+                    extras.putBundle("notification.superx.infos", buttonInfos(labels, clicks, labels.size() - 1));
+                    extras.putInt("notification.superx.template", 8);
+                }
+            }
             if (isDgis) {
                 // 2GIS marks its only notification as a group summary, which Yandex Maps does not.
                 notif.flags &= ~Notification.FLAG_GROUP_SUMMARY;
@@ -797,6 +821,15 @@ public class SuperXNotificationHook {
                 parts.length > 1 ? parts[0] + " · " + parts[1] : parts[0]);
         base.putCharSequence("notification.superx.baseInfos.content", parts.length > 2 ? parts[2] : "");
         base.putParcelable("notification.superx.baseInfos.icon", walker);
+        if (notif.actions != null && notif.actions.length > 0 && notif.actions[0].actionIntent != null) {
+            base.putInt("notification.superx.baseInfos.subInfo", 2); // 2 = text button beside the title
+            base.putString("notification.superx.baseInfos.subText",
+                    "ru".equals(ctx.getResources().getConfiguration().getLocales().get(0).getLanguage())
+                            ? "Завершить" : "Finish");
+            base.putInt("notification.superx.baseInfos.subTextColor", Color.WHITE);
+            base.putInt("notification.superx.baseInfos.subCapsuleBgColor", 0xFFD93025);
+            base.putParcelable("notification.superx.baseInfos.subInfoClickResp", notif.actions[0].actionIntent);
+        }
         // OriginOS card with a progress bar (template 2, ProgressSuperXTemplate): start and finish
         // nodes, with the walker as the indicator.
         ArrayList<Icon> nodes = new ArrayList<>();
@@ -995,18 +1028,7 @@ public class SuperXNotificationHook {
             base.putCharSequence("notification.superx.baseInfos.content", text);
             base.putParcelable("notification.superx.baseInfos.icon",
                     resolveNotificationIcon(ctx, sbn.getPackageName(), notif, extras));
-            ArrayList<Integer> background = new ArrayList<>();
-            ArrayList<Integer> foreground = new ArrayList<>();
-            for (int i = 0; i < labels.size(); i++) {
-                background.add(i == 0 ? 0xFF24A1DE : 0xFF3A3A3C);
-                foreground.add(Color.WHITE);
-            }
-            Bundle infos = new Bundle();
-            infos.putInt("notification.superx.infos.btnType", 1); // 1 = rounded text buttons
-            infos.putStringArrayList("notification.superx.infos.btnTextList", labels);
-            infos.putIntegerArrayList("notification.superx.infos.btnTextColorList", foreground);
-            infos.putIntegerArrayList("notification.superx.infos.btnColorList", background);
-            infos.putParcelableArrayList("notification.superx.infos.btnClickRespList", clicks);
+            Bundle infos = buttonInfos(labels, clicks, 0);
             extras.putBundle("notification.superx.baseInfos", base);
             extras.putBundle("notification.superx.infos", infos);
             extras.putString("notification.superx.scene", "MESSAGE");
@@ -1021,6 +1043,23 @@ public class SuperXNotificationHook {
         }
         FileDiag.log("Msg-buttons", "reply=" + (reply != null) + " read=" + (read != null));
         FileDiag.log("Msg-island", "island data added, " + sbn.getPackageName());
+    }
+
+    /** Rounded text buttons of template 8; the one at index primary is blue. */
+    private static Bundle buttonInfos(ArrayList<String> labels, ArrayList<PendingIntent> clicks, int primary) {
+        ArrayList<Integer> background = new ArrayList<>();
+        ArrayList<Integer> foreground = new ArrayList<>();
+        for (int i = 0; i < labels.size(); i++) {
+            background.add(i == primary ? 0xFF24A1DE : 0xFF3A3A3C);
+            foreground.add(Color.WHITE);
+        }
+        Bundle infos = new Bundle();
+        infos.putInt("notification.superx.infos.btnType", 1); // 1 = rounded text buttons
+        infos.putStringArrayList("notification.superx.infos.btnTextList", labels);
+        infos.putIntegerArrayList("notification.superx.infos.btnTextColorList", foreground);
+        infos.putIntegerArrayList("notification.superx.infos.btnColorList", background);
+        infos.putParcelableArrayList("notification.superx.infos.btnClickRespList", clicks);
+        return infos;
     }
 
     private static ArrayList<Notification.Action> allActions(Notification notif) {
