@@ -380,6 +380,7 @@ public class SuperXNotificationHook {
         if (!downloadsEnabled) return false;
 
         String pkg = sbn.getPackageName();
+        if (isDgisNavigation(pkg, notif)) return false; // its route progress is not a download
         if (isDownloadBlacklisted(config, pkg)) {
             return false;
         }
@@ -638,6 +639,11 @@ public class SuperXNotificationHook {
 
         if (!isTaxi && !isDelivery && !isMapsNavigation) return false;
 
+        // 2GIS pedestrian guidance draws its own view with a progress bar.
+        if (isDgis && extras.getBoolean("android.contains.customView")) {
+            return showDgisProgress(ctx, notif, extras, key);
+        }
+
         CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
         if (text == null || text.length() == 0) {
@@ -702,7 +708,7 @@ public class SuperXNotificationHook {
             infos.putString("notification.superx.infos.mainHighlightText", title == null ? "" : title.toString());
             infos.putString("notification.superx.infos.mainNormalText",
                     instruction == title || instruction == null ? "" : instruction.toString());
-            Object[] live = yandexViewValues(ctx, notif.bigContentView, "remainingDistanceView",
+            Object[] live = viewValues(ctx, "ru.yandex.yandexmaps", notif.bigContentView, "remainingDistanceView",
                     "remainingTimeView", "timeOfArrivalView", "traffic_light_data", "traffic_light_view");
             String eta = isDgis ? dgisRest : joinTexts(live, 0, 3);
             if (!eta.isEmpty()) infos.putString("notification.superx.infos.dirSubText", eta);
@@ -744,6 +750,72 @@ public class SuperXNotificationHook {
         islandBundle.putString("island.superx.business", isTaxi ? "BUSINESS_TAXI" : "BUSINESS_EXPRESS");
         extras.putInt("notification.superx.displays", 256 | 16);
         return true;
+    }
+
+    private static boolean showDgisProgress(Context ctx, Notification notif, Bundle extras, String key) {
+        // The visible line, e.g. "10 мин · 800 м · Анхор".
+        Object line = viewValues(ctx, "ru.dublgis.dgismobile", notif.bigContentView, "notification_text")[0];
+        FileDiag.log("Dgis-progress", "line=" + (line != null) + " progress=" + extras.getInt(Notification.EXTRA_PROGRESS));
+        if (!(line instanceof String) || ((String) line).isEmpty()) return false;
+        String[] parts = ((String) line).split(" · ", 3);
+        String distance = parts.length > 1 ? parts[1] : parts[0];
+        int max = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
+        int progress = max > 0
+                ? Math.min(100, Math.max(0, extras.getInt(Notification.EXTRA_PROGRESS) * 100 / max)) : 0;
+
+        sActiveTrackers.add(key);
+        Icon walker = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
+
+        Bundle leftInfo = new Bundle();
+        leftInfo.putParcelable("island.superx.leftInfo.icon", walker);
+        Bundle rightInfo = new Bundle();
+        rightInfo.putCharSequence("island.superx.rightInfo.content", distance);
+        Bundle islandBundle = new Bundle();
+        islandBundle.putInt("island.superx.leftTemplate", 101);
+        islandBundle.putInt("island.superx.rightTemplate", 102);
+        islandBundle.putParcelable("island.superx.leftInfo", leftInfo);
+        islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
+        islandBundle.putBoolean("island.superx.permanent", true);
+
+        Bundle base = new Bundle();
+        base.putCharSequence("notification.superx.baseInfos.title",
+                parts.length > 1 ? parts[0] + " · " + parts[1] : parts[0]);
+        base.putCharSequence("notification.superx.baseInfos.content", parts.length > 2 ? parts[2] : "");
+        base.putParcelable("notification.superx.baseInfos.icon", walker);
+        // OriginOS card with a progress bar (template 2, ProgressSuperXTemplate): start and finish
+        // nodes, with the walker as the indicator.
+        ArrayList<Icon> nodes = new ArrayList<>();
+        nodes.add(dot(Color.WHITE));
+        nodes.add(dot(0xFF30B300));
+        Bundle infos = new Bundle();
+        infos.putParcelableArrayList("notification.superx.infos.nodeIcon", nodes);
+        infos.putParcelable("notification.superx.infos.indicatorIcon", walker);
+        infos.putInt("notification.superx.infos.progress", progress);
+        infos.putInt("notification.superx.infos.progressColor", 0xFF1A73E8);
+
+        extras.putParcelable("notification.superx.island", islandBundle);
+        extras.putBoolean("neorigin.synthetic.island", true);
+        extras.putBundle("notification.superx.baseInfos", base);
+        extras.putBundle("notification.superx.infos", infos);
+        extras.putString("notification.superx.scene", "NAVIGATION");
+        extras.putInt("notification.superx.template", 2);
+        extras.putInt("notification.superx.operation", 1);
+        extras.putBoolean("notification.superx.showNotify", true);
+        extras.putString("SUPERX_VALUE", "true");
+        if (notif.contentIntent != null) {
+            extras.putParcelable("notification.superx.clickResp", notif.contentIntent);
+        }
+        extras.putInt("notification.superx.displays", 256 | 16 | 1);
+        notif.flags &= ~Notification.FLAG_GROUP_SUMMARY;
+        return true;
+    }
+
+    private static Icon dot(int color) {
+        Bitmap bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+        new android.graphics.Canvas(bitmap).drawCircle(24, 24, 20, paint);
+        return Icon.createWithBitmap(bitmap);
     }
 
     /** 2GIS route guidance; it has no category, only its own channel (a second one for alerts). */
@@ -985,18 +1057,18 @@ public class SuperXNotificationHook {
     // HELPER METHODS
 
     /**
-     * Values Yandex Maps set on views of its own notification, by view id name: a TextView's text,
-     * or the visibility Integer of a view; null where Yandex set nothing.
+     * Values an app (pkg) set on views of its own notification, by view id name: a TextView's text,
+     * or the visibility Integer of a view; null where it set nothing.
      */
-    private static Object[] yandexViewValues(Context ctx, android.widget.RemoteViews views, String... names) {
+    private static Object[] viewValues(Context ctx, String pkg, android.widget.RemoteViews views, String... names) {
         Object[] values = new Object[names.length];
         if (ctx == null || views == null) return values;
         try {
             android.content.res.Resources res = ctx.getPackageManager()
-                    .getResourcesForApplication("ru.yandex.yandexmaps");
+                    .getResourcesForApplication(pkg);
             int[] ids = new int[names.length];
             for (int i = 0; i < names.length; i++) {
-                ids[i] = res.getIdentifier(names[i], "id", "ru.yandex.yandexmaps");
+                ids[i] = res.getIdentifier(names[i], "id", pkg);
             }
             Object actions = XposedHelpers.getObjectField(views, "mActions");
             if (actions == null) {
@@ -1015,7 +1087,7 @@ public class SuperXNotificationHook {
                 }
             }
         } catch (Throwable t) {
-            XposedBridge.log(TAG + ": Yandex view read failed: " + t);
+            XposedBridge.log(TAG + ": notification view read failed: " + t);
         }
         return values;
     }
