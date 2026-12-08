@@ -1,6 +1,7 @@
 package com.neorbit.ui;
 
 import com.neorbit.ui.glass.GlassSlider;
+import com.neorbit.ui.glass.LiquidCard;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -26,6 +27,7 @@ public class UiHelper {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.bg_card);
+        LiquidCard.apply(card, 26);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(context, 14));
@@ -122,7 +124,7 @@ public class UiHelper {
         card.setRadius(dp(context, 18));
         card.setCardElevation(dp(context, 3));
         card.setStrokeWidth(dp(context, 1));
-        card.setStrokeColor(Color.parseColor("#8A7CBED5"));
+        card.setStrokeColor(Color.TRANSPARENT);
         card.setCardBackgroundColor(Color.TRANSPARENT);
         card.setClipToOutline(true);
         if (onRowClick != null) {
@@ -137,6 +139,7 @@ public class UiHelper {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(context, 16), dp(context, 15), dp(context, 16), dp(context, 15));
         row.setBackgroundResource(R.drawable.bg_glass_module);
+        LiquidCard.apply(row, 18);
 
         android.widget.FrameLayout iconFrame = new android.widget.FrameLayout(context);
         iconFrame.setBackgroundResource(R.drawable.bg_glass_orb);

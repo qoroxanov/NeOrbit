@@ -203,6 +203,7 @@ public class DynamicIslandScreen {
 
         FrameLayout preview = new FrameLayout(context);
         preview.setBackgroundResource(R.drawable.bg_orbit_hero);
+        com.neorbit.ui.glass.LiquidCard.apply(preview, 26);
         LinearLayout pill = new LinearLayout(context);
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
