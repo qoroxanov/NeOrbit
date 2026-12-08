@@ -639,7 +639,7 @@ public class SuperXNotificationHook {
 
         if (!isTaxi && !isDelivery && !isMapsNavigation) return false;
 
-        // 2GIS pedestrian guidance draws its own view with a progress bar.
+        // 2GIS turn-by-turn guidance (walking, car) draws its own view with a progress bar.
         if (isDgis && extras.getBoolean("android.contains.customView")) {
             return showDgisProgress(ctx, notif, extras, key);
         }
@@ -779,46 +779,24 @@ public class SuperXNotificationHook {
     private static boolean showDgisProgress(Context ctx, Notification notif, Bundle extras, String key) {
         // The visible line, e.g. "10 мин · 800 м · Анхор".
         Object line = viewValues(ctx, "ru.dublgis.dgismobile", notif.bigContentView, "notification_text")[0];
-        FileDiag.log("Dgis-progress", "line=" + (line != null) + " progress=" + extras.getInt(Notification.EXTRA_PROGRESS));
         if (!(line instanceof String) || ((String) line).isEmpty()) return false;
         String[] parts = ((String) line).split(" · ", 3);
-        String distance = parts.length > 1 ? parts[1] : parts[0];
+        // The notification text is "40 м\nplace": the distance (or street) of the next maneuver comes first.
+        CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
+        String next = text == null ? "" : text.toString().split("\n", 2)[0];
+        if (next.isEmpty()) next = parts.length > 1 ? parts[1] : parts[0];
         int max = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
         int progress = max > 0
                 ? Math.min(100, Math.max(0, extras.getInt(Notification.EXTRA_PROGRESS) * 100 / max)) : 0;
 
         sActiveTrackers.add(key);
-        // Temporary probe: save the notification's large icon, to see whether it is the maneuver.
-        try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(ctx.getFilesDir(), "dgis_large.png"))) {
-            android.graphics.drawable.Drawable large = notif.getLargeIcon().loadDrawable(ctx);
-            Bitmap shot = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888);
-            large.setBounds(0, 0, 144, 144);
-            large.draw(new android.graphics.Canvas(shot));
-            shot.compress(Bitmap.CompressFormat.PNG, 100, out);
-        } catch (Throwable t) {
-            FileDiag.log("Dgis-large", "failed: " + t);
-        }
-        // The large icon here is only the 2GIS pin; the walker is the app's own progress indicator.
-        Icon walker = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
-        try {
-            android.content.res.Resources res =
-                    ctx.getPackageManager().getResourcesForApplication("ru.dublgis.dgismobile");
-            int id = res.getIdentifier("icon_pedestrian_navigation_indicator", "drawable", "ru.dublgis.dgismobile");
-            FileDiag.log("Dgis-walker", "id=" + id);
-            // Drawn into a bitmap, so the card cannot swap a resource icon of another app.
-            Bitmap bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
-            android.graphics.drawable.Drawable drawable = res.getDrawable(id, null);
-            drawable.setBounds(0, 0, 96, 96);
-            drawable.draw(new android.graphics.Canvas(bitmap));
-            walker = Icon.createWithBitmap(bitmap);
-        } catch (Throwable t) {
-            FileDiag.log("Dgis-walker", "failed: " + t);
-        }
+        // 2GIS draws the next maneuver in the large icon.
+        Icon maneuver = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
 
         Bundle leftInfo = new Bundle();
-        leftInfo.putParcelable("island.superx.leftInfo.icon", walker);
+        leftInfo.putParcelable("island.superx.leftInfo.icon", maneuver);
         Bundle rightInfo = new Bundle();
-        rightInfo.putCharSequence("island.superx.rightInfo.content", distance);
+        rightInfo.putCharSequence("island.superx.rightInfo.content", next);
         Bundle islandBundle = new Bundle();
         islandBundle.putInt("island.superx.leftTemplate", 101);
         islandBundle.putInt("island.superx.rightTemplate", 102);
@@ -827,10 +805,9 @@ public class SuperXNotificationHook {
         islandBundle.putBoolean("island.superx.permanent", true);
 
         Bundle base = new Bundle();
-        base.putCharSequence("notification.superx.baseInfos.title",
-                parts.length > 1 ? parts[0] + " · " + parts[1] : parts[0]);
-        base.putCharSequence("notification.superx.baseInfos.content", parts.length > 2 ? parts[2] : "");
-        base.putParcelable("notification.superx.baseInfos.icon", walker);
+        base.putCharSequence("notification.superx.baseInfos.title", next);
+        base.putCharSequence("notification.superx.baseInfos.content", line.toString());
+        base.putParcelable("notification.superx.baseInfos.icon", maneuver);
         if (notif.actions != null && notif.actions.length > 0 && notif.actions[0].actionIntent != null) {
             base.putInt("notification.superx.baseInfos.subInfo", 2); // 2 = text button beside the title
             base.putString("notification.superx.baseInfos.subText",
@@ -841,13 +818,13 @@ public class SuperXNotificationHook {
             base.putParcelable("notification.superx.baseInfos.subInfoClickResp", notif.actions[0].actionIntent);
         }
         // OriginOS card with a progress bar (template 2, ProgressSuperXTemplate): start and finish
-        // nodes, with the walker as the indicator.
+        // nodes, and a dot as the indicator (the notification does not say walking or driving).
         ArrayList<Icon> nodes = new ArrayList<>();
         nodes.add(dot(Color.WHITE));
         nodes.add(dot(0xFF30B300));
         Bundle infos = new Bundle();
         infos.putParcelableArrayList("notification.superx.infos.nodeIcon", nodes);
-        infos.putParcelable("notification.superx.infos.indicatorIcon", walker);
+        infos.putParcelable("notification.superx.infos.indicatorIcon", dot(0xFF1A73E8));
         infos.putInt("notification.superx.infos.progress", progress);
         infos.putInt("notification.superx.infos.progressColor", 0xFF1A73E8);
 
