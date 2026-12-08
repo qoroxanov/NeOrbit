@@ -21,6 +21,7 @@ import android.service.notification.StatusBarNotification;
 
 import com.neorbit.ConfigConstants;
 import com.neorbit.xposed.ConfigReader;
+import com.neorbit.xposed.FileDiag;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -154,6 +155,7 @@ public class SuperXNotificationHook {
                         }
                     });
 
+            FileDiag.log("Msg-hook-listener", "notification listener hooked");
             XposedBridge.log(TAG + ": Hooked PluginNotificationListenerImpl successfully!");
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Failed hooking PluginNotificationListenerImpl: " + t);
@@ -178,6 +180,7 @@ public class SuperXNotificationHook {
                         }
                     });
 
+            FileDiag.log("Msg-hook-capsule", "capsule controller hooked");
             XposedBridge.log(TAG + ": Hooked SuperXCapsuleDataController successfully!");
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Failed hooking SuperXCapsuleDataController: " + t);
@@ -192,6 +195,11 @@ public class SuperXNotificationHook {
 
             String pkg = sbn.getPackageName();
             if (pkg == null || pkg.isEmpty()) return;
+            if (isMessenger(pkg)) {
+                FileDiag.log("Msg-posted", pkg + " ongoing=" + sbn.isOngoing()
+                        + " media=" + isMediaNotification(sbn, notif)
+                        + " vivoIsland=" + notif.extras.containsKey("notification.superx.island"));
+            }
 
 
             // If genuine OriginOS island already exists, don't overwrite
@@ -759,35 +767,46 @@ public class SuperXNotificationHook {
 
     private static boolean isMessenger(String pkg) {
         return "org.telegram.messenger".equals(pkg) || "org.telegram.messenger.web".equals(pkg)
+                || "com.radolyn.ayugram".equals(pkg) || "com.exteragram.messenger".equals(pkg)
                 || "com.whatsapp".equals(pkg) || "com.whatsapp.w4b".equals(pkg);
     }
 
     private static void handleMessage(Context ctx, Bundle config, StatusBarNotification sbn,
                                       Notification notif, Bundle extras, String key) {
         if (ctx == null || (config != null && !config.getBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true))) return;
+        FileDiag.log("Msg-seen", sbn.getPackageName());
         if ((notif.flags & Notification.FLAG_GROUP_SUMMARY) != 0) return;
         // Message text must not appear on a locked phone.
         KeyguardManager keyguard = ctx.getSystemService(KeyguardManager.class);
-        if (keyguard == null || keyguard.isKeyguardLocked()) return;
+        if (keyguard == null || keyguard.isKeyguardLocked()) {
+            FileDiag.log("Msg-skip", "phone locked");
+            return;
+        }
 
         // Only what the messenger itself posted: the last MessagingStyle entry.
         Parcelable[] messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES);
-        if (messages == null || messages.length == 0 || !(messages[messages.length - 1] instanceof Bundle)) return;
+        if (messages == null || messages.length == 0 || !(messages[messages.length - 1] instanceof Bundle)) {
+            FileDiag.log("Msg-skip", "notification has no message list");
+            return;
+        }
         Bundle last = (Bundle) messages[messages.length - 1];
         CharSequence text = last.getCharSequence("text");
         CharSequence sender = last.getCharSequence("sender");
         Object person = last.get("sender_person");
         if (person instanceof Person) sender = ((Person) person).getName();
         // No sender means the user's own message (e.g. the update after a reply).
-        if (text == null || text.length() == 0 || sender == null || sender.length() == 0) return;
+        if (text == null || text.length() == 0 || sender == null || sender.length() == 0) {
+            FileDiag.log("Msg-skip", "no sender or text (own message?)");
+            return;
+        }
 
         // The same notification arrives from two hooks and is re-posted on updates:
-        // keep showing it for 5 s, then ignore re-posts of the same message.
+        // keep showing it for 8 s, then ignore re-posts of the same message.
         long time = last.getLong("time");
         long now = System.currentTimeMillis();
         long[] shown = sShownMessages.get(key);
         if (shown == null || shown[0] != time) sShownMessages.put(key, new long[]{time, now});
-        else if (now - shown[1] > 5000) return;
+        else if (now - shown[1] > 8000) return;
         sActiveTrackers.add(key);
 
         String line = sender + ": " + text.toString().replace('\n', ' ');
@@ -803,26 +822,92 @@ public class SuperXNotificationHook {
         islandBundle.putInt("island.superx.rightTemplate", 102);
         islandBundle.putParcelable("island.superx.leftInfo", leftInfo);
         islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
-        PendingIntent click = replyWindowIntent(ctx, key, notif, sender, text);
-        if (click == null) click = notif.contentIntent;
-        if (click != null) islandBundle.putParcelable("island.superx.clickResp", click);
-        islandBundle.putInt("island.superx.islandClick", 1);
+        // No island clickResp: a tap expands the card with the two buttons, as for navigation.
         islandBundle.putBoolean("island.superx.permanent", false);
-        islandBundle.putInt("island.superx.showTime", 5);
+        islandBundle.putInt("island.superx.showTime", 8);
         islandBundle.putString("island.superx.business", "MESSAGE");
 
         extras.putParcelable("notification.superx.island", islandBundle);
-        extras.putInt("notification.superx.displays", 256 | 16);
         extras.putBoolean("neorigin.synthetic.island", true);
+
+        ArrayList<String> labels = new ArrayList<>();
+        ArrayList<PendingIntent> clicks = new ArrayList<>();
+        PendingIntent reply = replyWindowIntent(ctx, key, notif, sender, text,
+                resolveNotificationIcon(ctx, sbn.getPackageName(), notif, extras));
+        PendingIntent read = markReadIntent(notif);
+        boolean russian = "ru".equals(ctx.getResources().getConfiguration().getLocales().get(0).getLanguage());
+        if (reply != null) {
+            labels.add(russian ? "Ответить" : "Reply");
+            clicks.add(reply);
+        }
+        if (read != null) {
+            labels.add(russian ? "Прочитано" : "Mark as read");
+            clicks.add(read);
+        }
+        if (labels.isEmpty()) {
+            extras.putInt("notification.superx.displays", 256 | 16);
+        } else {
+            // OriginOS card with buttons (template 8, ButtonsSuperXTemplate).
+            Bundle base = new Bundle();
+            base.putCharSequence("notification.superx.baseInfos.title", sender);
+            base.putCharSequence("notification.superx.baseInfos.content", text);
+            base.putParcelable("notification.superx.baseInfos.icon",
+                    resolveNotificationIcon(ctx, sbn.getPackageName(), notif, extras));
+            ArrayList<Integer> background = new ArrayList<>();
+            ArrayList<Integer> foreground = new ArrayList<>();
+            for (int i = 0; i < labels.size(); i++) {
+                background.add(i == 0 ? 0xFF24A1DE : 0xFF3A3A3C);
+                foreground.add(Color.WHITE);
+            }
+            Bundle infos = new Bundle();
+            infos.putInt("notification.superx.infos.btnType", 1); // 1 = rounded text buttons
+            infos.putStringArrayList("notification.superx.infos.btnTextList", labels);
+            infos.putIntegerArrayList("notification.superx.infos.btnTextColorList", foreground);
+            infos.putIntegerArrayList("notification.superx.infos.btnColorList", background);
+            infos.putParcelableArrayList("notification.superx.infos.btnClickRespList", clicks);
+            extras.putBundle("notification.superx.baseInfos", base);
+            extras.putBundle("notification.superx.infos", infos);
+            extras.putString("notification.superx.scene", "MESSAGE");
+            extras.putInt("notification.superx.template", 8);
+            extras.putInt("notification.superx.operation", 1);
+            extras.putBoolean("notification.superx.showNotify", true);
+            extras.putString("SUPERX_VALUE", "true");
+            if (notif.contentIntent != null) {
+                extras.putParcelable("notification.superx.clickResp", notif.contentIntent);
+            }
+            extras.putInt("notification.superx.displays", 256 | 16 | 1);
+        }
+        FileDiag.log("Msg-buttons", "reply=" + (reply != null) + " read=" + (read != null));
+        FileDiag.log("Msg-island", "island data added, " + sbn.getPackageName());
+    }
+
+    private static ArrayList<Notification.Action> allActions(Notification notif) {
+        ArrayList<Notification.Action> actions = new ArrayList<>();
+        if (notif.actions != null) Collections.addAll(actions, notif.actions);
+        actions.addAll(new Notification.WearableExtender(notif).getActions()); // Telegram may put them only here
+        return actions;
+    }
+
+    /** The messenger's own "mark as read", or null if it offers none. */
+    @SuppressWarnings("deprecation")
+    private static PendingIntent markReadIntent(Notification notif) {
+        for (Notification.Action action : allActions(notif)) {
+            if (action == null || action.actionIntent == null || action.getRemoteInputs() != null) continue;
+            String title = String.valueOf(action.title).toLowerCase(java.util.Locale.ROOT);
+            FileDiag.log("Msg-action-" + title, "semantic=" + action.getSemanticAction(), 1);
+            if (action.getSemanticAction() == Notification.Action.SEMANTIC_ACTION_MARK_AS_READ
+                    || title.contains("прочит") || title.contains("read")) {
+                return action.actionIntent;
+            }
+        }
+        Notification.CarExtender.UnreadConversation car = new Notification.CarExtender(notif).getUnreadConversation();
+        return car == null ? null : car.getReadPendingIntent();
     }
 
     /** Opens our reply window; null if the notification has no free-text reply action. */
     private static PendingIntent replyWindowIntent(Context ctx, String key, Notification notif,
-                                                   CharSequence sender, CharSequence text) {
-        ArrayList<Notification.Action> actions = new ArrayList<>();
-        if (notif.actions != null) Collections.addAll(actions, notif.actions);
-        actions.addAll(new Notification.WearableExtender(notif).getActions()); // Telegram may put it only here
-        for (Notification.Action action : actions) {
+                                                   CharSequence sender, CharSequence text, Icon avatar) {
+        for (Notification.Action action : allActions(notif)) {
             if (action == null || action.actionIntent == null || action.getRemoteInputs() == null) continue;
             for (RemoteInput input : action.getRemoteInputs()) {
                 if (!input.getAllowFreeFormInput()) continue;
@@ -833,6 +918,7 @@ public class SuperXNotificationHook {
                         .putExtra("text", text)
                         .putExtra("reply", action.actionIntent)
                         .putExtra("input", input)
+                        .putExtra("avatar", avatar)
                         .putExtra("open", notif.contentIntent);
                 return PendingIntent.getActivity(ctx, key.hashCode(), intent,
                         PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
