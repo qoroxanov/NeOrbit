@@ -639,9 +639,9 @@ public class SuperXNotificationHook {
 
         if (!isTaxi && !isDelivery && !isMapsNavigation) return false;
 
-        // 2GIS turn-by-turn guidance (walking, car) draws its own view with a progress bar.
+        // 2GIS turn-by-turn guidance (walking, car) draws its own view instead of title and text.
         if (isDgis && extras.getBoolean("android.contains.customView")) {
-            return showDgisProgress(ctx, notif, extras, key);
+            return showDgisTurnByTurn(ctx, notif, extras, key);
         }
 
         CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
@@ -737,31 +737,12 @@ public class SuperXNotificationHook {
             }
             // No island clickResp: a tap expands the system card, as for Amap.
             extras.putInt("notification.superx.displays", 256 | 16 | 1);
-            if (isDgis && notif.actions != null) {
-                // Template 9 has no buttons, so 2GIS steps use the buttons card with the app's own actions.
-                ArrayList<String> labels = new ArrayList<>();
-                ArrayList<PendingIntent> clicks = new ArrayList<>();
-                for (Notification.Action action : notif.actions) {
-                    if (action == null || action.actionIntent == null || action.title == null) continue;
-                    labels.add(action.title.toString());
-                    clicks.add(action.actionIntent);
-                }
-                if (!labels.isEmpty()) {
-                    String[] rest = dgisRest.split(" · ", 2);
-                    String head = String.valueOf(title);
-                    String step = instruction == title || instruction == null ? "" : instruction.toString();
-                    Bundle base = new Bundle();
-                    base.putCharSequence("notification.superx.baseInfos.title",
-                            rest[0].isEmpty() ? head : head + " · " + rest[0]);
-                    base.putCharSequence("notification.superx.baseInfos.content",
-                            rest.length > 1 ? step + " · " + rest[1] : step);
-                    base.putParcelable("notification.superx.baseInfos.icon", icon);
-                    extras.putBundle("notification.superx.baseInfos", base);
-                    extras.putBundle("notification.superx.infos", buttonInfos(labels, clicks, labels.size() - 1));
-                    extras.putInt("notification.superx.template", 8);
-                }
-            }
             if (isDgis) {
+                String[] rest = dgisRest.split(" · ", 2);
+                String head = String.valueOf(title);
+                String step = instruction == title || instruction == null ? "" : instruction.toString();
+                dgisButtonsCard(extras, notif, rest[0].isEmpty() ? head : head + " · " + rest[0],
+                        rest.length > 1 ? step + " · " + rest[1] : step, icon);
                 // 2GIS marks its only notification as a group summary, which Yandex Maps does not.
                 notif.flags &= ~Notification.FLAG_GROUP_SUMMARY;
                 FileDiag.log("Dgis-island", "island data added");
@@ -776,7 +757,7 @@ public class SuperXNotificationHook {
         return true;
     }
 
-    private static boolean showDgisProgress(Context ctx, Notification notif, Bundle extras, String key) {
+    private static boolean showDgisTurnByTurn(Context ctx, Notification notif, Bundle extras, String key) {
         // The visible line, e.g. "10 мин · 800 м · Анхор".
         Object line = viewValues(ctx, "ru.dublgis.dgismobile", notif.bigContentView, "notification_text")[0];
         if (!(line instanceof String) || ((String) line).isEmpty()) return false;
@@ -785,10 +766,6 @@ public class SuperXNotificationHook {
         CharSequence text = extras.getCharSequence(Notification.EXTRA_TEXT);
         String next = text == null ? "" : text.toString().split("\n", 2)[0];
         if (next.isEmpty()) next = parts.length > 1 ? parts[1] : parts[0];
-        int max = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
-        int progress = max > 0
-                ? Math.min(100, Math.max(0, extras.getInt(Notification.EXTRA_PROGRESS) * 100 / max)) : 0;
-
         sActiveTrackers.add(key);
         // 2GIS draws the next maneuver in the large icon.
         Icon maneuver = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
@@ -804,36 +781,10 @@ public class SuperXNotificationHook {
         islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
         islandBundle.putBoolean("island.superx.permanent", true);
 
-        Bundle base = new Bundle();
-        base.putCharSequence("notification.superx.baseInfos.title", next);
-        base.putCharSequence("notification.superx.baseInfos.content", line.toString());
-        base.putParcelable("notification.superx.baseInfos.icon", maneuver);
-        if (notif.actions != null && notif.actions.length > 0 && notif.actions[0].actionIntent != null) {
-            base.putInt("notification.superx.baseInfos.subInfo", 2); // 2 = text button beside the title
-            base.putString("notification.superx.baseInfos.subText",
-                    "ru".equals(ctx.getResources().getConfiguration().getLocales().get(0).getLanguage())
-                            ? "Завершить" : "Finish");
-            base.putInt("notification.superx.baseInfos.subTextColor", Color.WHITE);
-            base.putInt("notification.superx.baseInfos.subCapsuleBgColor", 0xFFD93025);
-            base.putParcelable("notification.superx.baseInfos.subInfoClickResp", notif.actions[0].actionIntent);
-        }
-        // OriginOS card with a progress bar (template 2, ProgressSuperXTemplate): start and finish
-        // nodes, and a dot as the indicator (the notification does not say walking or driving).
-        ArrayList<Icon> nodes = new ArrayList<>();
-        nodes.add(dot(Color.WHITE));
-        nodes.add(dot(0xFF30B300));
-        Bundle infos = new Bundle();
-        infos.putParcelableArrayList("notification.superx.infos.nodeIcon", nodes);
-        infos.putParcelable("notification.superx.infos.indicatorIcon", dot(0xFF1A73E8));
-        infos.putInt("notification.superx.infos.progress", progress);
-        infos.putInt("notification.superx.infos.progressColor", 0xFF1A73E8);
-
         extras.putParcelable("notification.superx.island", islandBundle);
         extras.putBoolean("neorigin.synthetic.island", true);
-        extras.putBundle("notification.superx.baseInfos", base);
-        extras.putBundle("notification.superx.infos", infos);
+        dgisButtonsCard(extras, notif, next, line.toString(), maneuver);
         extras.putString("notification.superx.scene", "NAVIGATION");
-        extras.putInt("notification.superx.template", 2);
         extras.putInt("notification.superx.operation", 1);
         extras.putBoolean("notification.superx.showNotify", true);
         extras.putString("SUPERX_VALUE", "true");
@@ -845,12 +796,26 @@ public class SuperXNotificationHook {
         return true;
     }
 
-    private static Icon dot(int color) {
-        Bitmap bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
-        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(color);
-        new android.graphics.Canvas(bitmap).drawCircle(24, 24, 20, paint);
-        return Icon.createWithBitmap(bitmap);
+    /** One card for every 2GIS route: buttons card (template 8) with the app's own actions. */
+    private static void dgisButtonsCard(Bundle extras, Notification notif, CharSequence title,
+                                        CharSequence content, Icon icon) {
+        ArrayList<String> labels = new ArrayList<>();
+        ArrayList<PendingIntent> clicks = new ArrayList<>();
+        if (notif.actions != null) {
+            for (Notification.Action action : notif.actions) {
+                if (action == null || action.actionIntent == null || action.title == null) continue;
+                labels.add(action.title.toString());
+                clicks.add(action.actionIntent);
+            }
+        }
+        if (labels.isEmpty()) return;
+        Bundle base = new Bundle();
+        base.putCharSequence("notification.superx.baseInfos.title", title);
+        base.putCharSequence("notification.superx.baseInfos.content", content);
+        base.putParcelable("notification.superx.baseInfos.icon", icon);
+        extras.putBundle("notification.superx.baseInfos", base);
+        extras.putBundle("notification.superx.infos", buttonInfos(labels, clicks, labels.size() - 1));
+        extras.putInt("notification.superx.template", 8);
     }
 
     /** 2GIS route guidance; it has no category, only its own channel (a second one for alerts). */
