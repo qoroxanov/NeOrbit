@@ -9,7 +9,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.neorbit.R;
 import com.neorbit.SoftRebootExecutor;
@@ -68,7 +67,7 @@ public class RootActionsScreen {
         btnLp1.topMargin = UiHelper.dp(context, 14);
         btnReboot.setLayoutParams(btnLp1);
         btnReboot.setOnClickListener(v -> {
-            new AlertDialog.Builder(context)
+            new com.neorbit.ui.glass.GlassDialog(context)
                     .setTitle(Localization.get("actions_reboot_confirm_title"))
                     .setMessage(Localization.get("actions_reboot_confirm_msg"))
                     .setPositiveButton(Localization.get("actions_reboot_btn"), (dialog, which) -> SoftRebootExecutor.softReboot(context))

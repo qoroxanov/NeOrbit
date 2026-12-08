@@ -29,7 +29,7 @@
                 android:id="@+id/btn_nav_action"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_drawer_item"
+                android:background="@drawable/bg_glass_orb"
                 android:clickable="true"
                 android:focusable="true">
                 <ImageView
@@ -677,6 +677,11 @@
                     android:orientation="vertical"
                     android:padding="20dp" />
             </ScrollView>
+
+        <com.neorbit.ui.glass.GlassTopBlur
+            android:id="@+id/top_blur"
+            android:layout_width="match_parent"
+            android:layout_height="28dp" />
 
         <!-- Floating glass navigation over the screen content -->
         <com.neorbit.ui.glass.LiquidNavBar

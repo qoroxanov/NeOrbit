@@ -47,6 +47,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.kyant.backdrop.Backdrop
 import com.neorbit.R
+import com.kyant.backdrop.effects.runtimeShaderEffect
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.drawPlainBackdrop
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.foundation.layout.fillMaxSize
+import android.os.Build
 import kotlin.math.roundToInt
 import kotlin.math.abs
 import androidx.compose.ui.text.style.TextAlign
@@ -68,7 +74,7 @@ fun interface OnTab {
 
 /** Backdrop painted by Android code; [paint] gets a canvas in window coordinates. */
 // shortcut: ignores the glass element's own press scaling, invert layerBlock if the sample visibly swims
-private class WindowBackdrop(private val paint: (Canvas) -> Unit) : Backdrop {
+internal class WindowBackdrop(private val paint: (Canvas) -> Unit) : Backdrop {
     override val isCoordinatesDependent = true
 
     override fun DrawScope.drawBackdrop(
@@ -95,6 +101,28 @@ private fun orbitBackdrop(context: Context): Backdrop {
         background.setBounds(0, 0, metrics.widthPixels, metrics.heightPixels)
         background.draw(canvas)
     }
+}
+
+/** The visible screen of [root], in window coordinates. */
+internal fun paintScreens(canvas: Canvas, root: FrameLayout) {
+    val location = IntArray(2)
+    root.getLocationInWindow(location)
+    canvas.save()
+    canvas.translate(location[0].toFloat(), location[1].toFloat())
+    root.background?.draw(canvas)
+    // only the screens: drawing the glass views into their own backdrop would recurse
+    for (i in 0 until root.childCount) {
+        val screen = root.getChildAt(i)
+        if (screen !is ScrollView || screen.visibility != View.VISIBLE) continue
+        // Only the content: ScrollView.draw() also applies the stretch overscroll effect, and on a
+        // recording canvas that stretches the glass layer being recorded, tabs inside it included.
+        val content = screen.getChildAt(0) ?: continue
+        canvas.save()
+        canvas.translate(screen.x + content.x - screen.scrollX, screen.y + content.y - screen.scrollY)
+        content.draw(canvas)
+        canvas.restore()
+    }
+    canvas.restore()
 }
 
 private fun Context.accent() = Color(getColor(R.color.accent_mint))
@@ -348,23 +376,7 @@ class LiquidNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     private fun paintSource(canvas: Canvas) {
         frame // state read: redraws the glass after refreshBackdrop()
-        val root = source ?: return
-        val location = IntArray(2)
-        root.getLocationInWindow(location)
-        canvas.translate(location[0].toFloat(), location[1].toFloat())
-        root.background?.draw(canvas)
-        // only the screens: drawing the nav bars into their own backdrop would recurse
-        for (i in 0 until root.childCount) {
-            val screen = root.getChildAt(i)
-            if (screen !is ScrollView || screen.visibility != View.VISIBLE) continue
-            // Only the content: ScrollView.draw() also applies the stretch overscroll effect, and on a
-            // recording canvas that stretches the glass layer being recorded, tabs inside it included.
-            val content = screen.getChildAt(0) ?: continue
-            canvas.save()
-            canvas.translate(screen.x + content.x - screen.scrollX, screen.y + content.y - screen.scrollY)
-            content.draw(canvas)
-            canvas.restore()
-        }
+        source?.let { paintScreens(canvas, it) }
     }
 
     private fun userSelect(index: Int) {
@@ -396,5 +408,75 @@ class LiquidNavBar @JvmOverloads constructor(context: Context, attrs: AttributeS
                 }
             }
         }
+    }
+}
+
+/** Progressive blur under the header, after the Backdrop Catalog demo. Android 13+. */
+class GlassTopBlur @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
+    AbstractComposeView(context, attrs) {
+
+    private var frame by mutableIntStateOf(0)
+    private var source: FrameLayout? = null
+    private val onScroll = ViewTreeObserver.OnScrollChangedListener { refreshBackdrop() }
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+
+    fun setSource(value: FrameLayout) {
+        source = value
+    }
+
+    fun refreshBackdrop() {
+        frame++
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnScrollChangedListener(onScroll)
+    }
+
+    override fun onDetachedFromWindow() {
+        viewTreeObserver.removeOnScrollChangedListener(onScroll)
+        super.onDetachedFromWindow()
+    }
+
+    @Composable
+    override fun Content() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val backdrop = remember {
+            WindowBackdrop { canvas ->
+                frame // state read: redraws after a scroll
+                source?.let { paintScreens(canvas, it) }
+            }
+        }
+        val tint = Color(context.getColor(R.color.bg_main))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawPlainBackdrop(
+                    backdrop = backdrop,
+                    shape = { RectangleShape },
+                    effects = {
+                        blur(6.dp.toPx())
+                        runtimeShaderEffect("AlphaMask", ALPHA_MASK, "content") {
+                            setFloatUniform("size", size.width, size.height)
+                            setColorUniform("tint", tint)
+                        }
+                    }
+                )
+        )
+    }
+
+    private companion object {
+        const val ALPHA_MASK = """
+uniform shader content;
+uniform float2 size;
+layout(color) uniform half4 tint;
+
+half4 main(float2 coord) {
+    float a = smoothstep(size.y, size.y * 0.3, coord.y);
+    return mix(content.eval(coord) * a, tint * a, 0.6);
+}"""
     }
 }

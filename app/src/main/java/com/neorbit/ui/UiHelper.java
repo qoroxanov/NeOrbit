@@ -286,11 +286,12 @@ public class UiHelper {
             iv.setImageResource(iconRes);
             iv.setColorFilter(context.getResources().getColor(R.color.text_primary, null));
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22));
             LinearLayout iconWrap = new LinearLayout(context);
             iconWrap.setGravity(Gravity.CENTER);
+            iconWrap.setBackgroundResource(R.drawable.bg_glass_orb);
             iconWrap.addView(iv, ilp);
-            row.addView(iconWrap, new LinearLayout.LayoutParams(dp(context, 34), dp(context, 34)));
+            row.addView(iconWrap, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
         }
 
         LinearLayout textLayout = new LinearLayout(context);
@@ -379,32 +380,17 @@ public class UiHelper {
         return row;
     }
 
-    public static LinearLayout createBackButton(Context context, String label, Runnable onClick) {
-        LinearLayout btn = new LinearLayout(context);
-        btn.setOrientation(LinearLayout.HORIZONTAL);
-        btn.setGravity(Gravity.CENTER_VERTICAL);
-        btn.setPadding(0, 0, 0, dp(context, 14));
-        btn.setClickable(true);
-        btn.setFocusable(true);
-
-        TextView tvArrow = new TextView(context);
-        tvArrow.setText("‹");
-        tvArrow.setTextSize(24);
-        tvArrow.setTypeface(Typeface.DEFAULT_BOLD);
-        tvArrow.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        btn.addView(tvArrow);
-
-        TextView tv = new TextView(context);
-        tv.setText(" " + label);
-        tv.setTextSize(15);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        btn.addView(tv);
-
+    public static View createBackButton(Context context, String label, Runnable onClick) {
+        LiquidTextButton button = createGlassButton(context, "‹  " + label);
+        button.setTextColor(context.getColor(R.color.accent_mint));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(context, 8);
+        button.setLayoutParams(lp);
         if (onClick != null) {
-            btn.setOnClickListener(v -> onClick.run());
+            button.setOnClickListener(v -> onClick.run());
         }
-        return btn;
+        return button;
     }
 
     public interface OnSliderChangeListener {

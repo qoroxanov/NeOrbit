@@ -18,7 +18,6 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.neorbit.R;
 import com.neorbit.ShellUtils;
@@ -106,7 +105,7 @@ public class CenterMenuScreen {
                     return;
                 }
             }
-            new AlertDialog.Builder(context)
+            new com.neorbit.ui.glass.GlassDialog(context)
                     .setTitle("144 Hz")
                     .setMessage(Localization.get("cm_tile_desc"))
                     .setPositiveButton("OK", null)

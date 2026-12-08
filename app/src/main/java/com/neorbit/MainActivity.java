@@ -70,6 +70,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Bottom Navigation
     private LiquidNavBar mBottomNavBar;
+    private com.neorbit.ui.glass.GlassTopBlur mTopBlur;
     private LinearLayout mPlainNavBar;
     private final TextView[] mPlainNavTabs = new TextView[3];
 
@@ -222,6 +223,8 @@ public class MainActivity extends AppCompatActivity {
         // Bottom nav
         mBottomNavBar = findViewById(R.id.bottom_nav_bar);
         mBottomNavBar.setSource(findViewById(R.id.content_frame));
+        mTopBlur = findViewById(R.id.top_blur);
+        mTopBlur.setSource(findViewById(R.id.content_frame));
         configureBottomNavTabs();
         createPlainNavBar();
         updateNavigationVisibility();
@@ -626,7 +629,10 @@ public class MainActivity extends AppCompatActivity {
                     .translationX(0f)
                     .translationY(0f)
                     .setDuration(230)
-                    .setUpdateListener(a -> mBottomNavBar.refreshBackdrop())
+                    .setUpdateListener(a -> {
+                        mBottomNavBar.refreshBackdrop();
+                        mTopBlur.refreshBackdrop();
+                    })
                     .setInterpolator(new DecelerateInterpolator(1.6f))
                     .start();
         }

@@ -204,7 +204,7 @@ public class NeCustomizationScreen {
                     onHistoryItemClicked(activity, item, () -> buildThemesSection(activity, parent, mainHandler));
                 }, () -> {
                     // Delete tapped
-                    new android.app.AlertDialog.Builder(activity)
+                    new com.neorbit.ui.glass.GlassDialog(activity)
                             .setTitle(Localization.get("themes_history_delete_btn"))
                             .setMessage(String.format(Localization.get("themes_history_delete_confirm"), item.title))
                             .setPositiveButton(Localization.get("btn_apply"), (dialog, which) -> {
@@ -246,7 +246,7 @@ public class NeCustomizationScreen {
         cardActions.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 10)));
 
         LiquidTextButton btnResetTheme = createActionButton(activity, Localization.get("themes_btn_reset_all"), false, () -> {
-            new android.app.AlertDialog.Builder(activity)
+            new com.neorbit.ui.glass.GlassDialog(activity)
                     .setTitle(Localization.get("themes_btn_reset_all"))
                     .setMessage(Localization.get("themes_reset_confirm"))
                     .setPositiveButton(Localization.get("btn_apply"), (dialog, which) -> {

@@ -218,7 +218,7 @@ public class NeThemesScreen {
         rowLauncher.addView(spacer1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 10)));
 
         LiquidTextButton btnResetTheme = createActionButton(context, Localization.get("themes_btn_reset_all"), false, () -> {
-            new android.app.AlertDialog.Builder(context)
+            new com.neorbit.ui.glass.GlassDialog(context)
                     .setTitle(Localization.get("themes_btn_reset_all"))
                     .setMessage(Localization.get("themes_reset_confirm"))
                     .setPositiveButton(Localization.get("btn_apply"), (dialog, which) -> {
