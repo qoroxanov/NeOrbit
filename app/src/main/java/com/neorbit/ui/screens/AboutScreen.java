@@ -132,8 +132,8 @@ public class AboutScreen {
         UiHelper.addDivider(context, detailsCard);
 
         // Telegram
-        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_telegram"), "t.me/NeOriginTool", context.getResources().getColor(R.color.text_secondary, null), () -> {
-            openUrl(context, "https://t.me/NeOriginTool");
+        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_telegram"), "t.me/qoroxanov", context.getResources().getColor(R.color.text_secondary, null), () -> {
+            openUrl(context, "https://t.me/qoroxanov");
         });
         UiHelper.addDivider(context, detailsCard);
 

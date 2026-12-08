@@ -60,7 +60,7 @@
    Оцени, какие из них видны пользователю в разных языках.
 
 ### 3.4. Экран «О программе» (`AboutScreen`)
-10. Ссылки: `https://github.com/NeFaniZzz/NeOrigin` и `https://t.me/NeOriginTool` — это **намеренная атрибуция** исходного проекта (лицензия требует). Не предлагай удалять.
+10. Ссылка `https://github.com/NeFaniZzz/NeOrigin` — это **намеренная атрибуция** исходного проекта (лицензия требует). Не предлагай удалять.
 11. Строка `about_based_on` использует `Localization.get`, значение `NeOrigin · NeFaniZzz` — литерал. Проверь, что `openUrl` безопасно обрабатывает отсутствие браузера.
 12. Версия: `getPackageInfo(...).versionName` может бросить исключение — есть `catch (Throwable ignored)`. Проверь, что fallback `1.0.0 alpha` совпадает с `build.gradle`.
 

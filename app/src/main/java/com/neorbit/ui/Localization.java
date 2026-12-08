@@ -1941,7 +1941,6 @@ public class Localization {
         vi.put("about_core_active_val", "Đang hoạt động (v%s)");
         vi.put("about_core_inactive_val", "Chưa kích hoạt");
         vi.put("about_sec_links", "LIÊN HỆ & CỘNG ĐỒNG");
-        vi.put("about_btn_tg_channel", "Mở kênh Telegram @NeFaniZzz");
         vi.put("about_sec_thanks", "LỜI CẢM ƠN");
         vi.put("about_thanks_text", "Cảm ơn cộng đồng người dùng Vivo OriginOS và đội ngũ phát triển LSPosed Framework vì những công cụ tuyệt vời.");
         vi.put("about_motto", "Mở rộng giới hạn trải nghiệm OriginOS 7.");
