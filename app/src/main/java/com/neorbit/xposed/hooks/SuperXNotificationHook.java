@@ -202,6 +202,11 @@ public class SuperXNotificationHook {
             }
 
 
+            if ("ru.dublgis.dgismobile".equals(pkg)) {
+                FileDiag.log("Dgis-posted", "channel=" + notif.getChannelId() + " flags=" + notif.flags
+                        + " vivoIsland=" + notif.extras.containsKey("notification.superx.island"));
+            }
+
             // If genuine OriginOS island already exists, don't overwrite
             if (notif.extras.containsKey("notification.superx.island") &&
                 !notif.extras.getBoolean("neorigin.synthetic.island", false)) {
@@ -726,6 +731,11 @@ public class SuperXNotificationHook {
             }
             // No island clickResp: a tap expands the system card, as for Amap.
             extras.putInt("notification.superx.displays", 256 | 16 | 1);
+            if (isDgis) {
+                // 2GIS marks its only notification as a group summary, which Yandex Maps does not.
+                notif.flags &= ~Notification.FLAG_GROUP_SUMMARY;
+                FileDiag.log("Dgis-island", "island data added");
+            }
             return true;
         }
 
