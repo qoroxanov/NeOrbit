@@ -30,6 +30,7 @@ public class AboutPhoneHook {
     private static final String TAG = "NeOrigin-AboutPhone";
     private static volatile int targetIdRom16 = 0;
     private static volatile int targetIdBqd = 0;
+    private static volatile int targetIdOs7 = 0;
     private static volatile int targetIdAppBg = 0;
     private static volatile int targetIdAppBg2 = 0;
 
@@ -75,8 +76,14 @@ public class AboutPhoneHook {
                                     targetIdBqd = f2 != 0 ? f2 : -1;
                                 }
 
-                                if (id == targetIdRom16 || id == targetIdBqd) {
+                                if (targetIdOs7 == 0) {
+                                    int f3 = res.getIdentifier(ConfigConstants.RES_ABOUT_PHONE_ORIGIN7, "drawable", "com.android.settings");
+                                    targetIdOs7 = f3 != 0 ? f3 : -1;
+                                }
+
+                                if (id == targetIdRom16 || id == targetIdBqd || id == targetIdOs7) {
                                     Drawable d = loadBanner(res);
+                                    android.util.Log.i(TAG, "banner drawable requested, custom=" + (d != null));
                                     if (d != null) param.setResult(d);
                                     return;
                                 }

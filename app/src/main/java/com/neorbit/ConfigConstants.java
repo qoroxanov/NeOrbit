@@ -154,6 +154,7 @@ public final class ConfigConstants {
     public static final String FILE_BANNER = "banner.webp";
     public static final String FILE_BANNER_TEXTS = "banner_texts.txt";
     public static final String RES_ABOUT_PHONE_ORIGIN = "about_phone_origin_os_rom16";
+    public static final String RES_ABOUT_PHONE_ORIGIN7 = "about_phone_origin_os_img"; // OriginOS 7
 
     // System font delivered through the ContentProvider (SELinux-safe cross-process access)
     public static final Uri URI_SYSTEM_FONT = Uri.parse("content://" + AUTHORITY + "/font");
