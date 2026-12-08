@@ -1,5 +1,6 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -111,7 +112,7 @@ public class NeThemesScreen {
             }
         }
 
-        TextView btnPick = createActionButton(context, Localization.get("themes_btn_pick"), false, () -> {
+        LiquidTextButton btnPick = createActionButton(context, Localization.get("themes_btn_pick"), false, () -> {
             activity.pickThemeFile(uri -> {
                 handleThemePicked(activity, container, prefs, uri, onSettingsChanged);
             });
@@ -159,7 +160,7 @@ public class NeThemesScreen {
             LinearLayout applyCard = UiHelper.createCard(context);
             applyCard.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 14), UiHelper.dp(context, 16), UiHelper.dp(context, 14));
 
-            TextView btnApply = createActionButton(context, Localization.get("themes_btn_apply"), true, () -> {
+            LiquidTextButton btnApply = createActionButton(context, Localization.get("themes_btn_apply"), true, () -> {
                 if (!sSelection.applyIcons && !sSelection.applyWallpaper && !sSelection.applyLockscreen && !sSelection.applySystemUi && !sSelection.applyFont) {
                     Toast.makeText(context, Localization.get("themes_no_components_selected"), Toast.LENGTH_SHORT).show();
                     return;
@@ -204,7 +205,7 @@ public class NeThemesScreen {
         tvNote.setPadding(0, 0, 0, UiHelper.dp(context, 12));
         rowLauncher.addView(tvNote);
 
-        TextView btnRestartLauncher = createActionButton(context, Localization.get("themes_restart_launcher"), false, () -> {
+        LiquidTextButton btnRestartLauncher = createActionButton(context, Localization.get("themes_restart_launcher"), false, () -> {
             new Thread(() -> {
                 SoftRebootExecutor.runAsRoot("pkill -9 -f com.bbk.launcher2 || killall -9 com.bbk.launcher2 || true");
                 mainHandler.post(() -> Toast.makeText(context, Localization.get("themes_restart_launcher"), Toast.LENGTH_SHORT).show());
@@ -216,7 +217,7 @@ public class NeThemesScreen {
         View spacer1 = new View(context);
         rowLauncher.addView(spacer1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 10)));
 
-        TextView btnResetTheme = createActionButton(context, Localization.get("themes_btn_reset_all"), false, () -> {
+        LiquidTextButton btnResetTheme = createActionButton(context, Localization.get("themes_btn_reset_all"), false, () -> {
             new android.app.AlertDialog.Builder(context)
                     .setTitle(Localization.get("themes_btn_reset_all"))
                     .setMessage(Localization.get("themes_reset_confirm"))
@@ -242,7 +243,7 @@ public class NeThemesScreen {
         View spacer2 = new View(context);
         rowLauncher.addView(spacer2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 10)));
 
-        TextView btnResetFont = createActionButton(context, Localization.get("themes_btn_reset_font"), false, () -> {
+        LiquidTextButton btnResetFont = createActionButton(context, Localization.get("themes_btn_reset_font"), false, () -> {
             ProgressDialog pd = new ProgressDialog(context);
             pd.setMessage(Localization.get("themes_applying"));
             pd.setCancelable(false);
@@ -324,25 +325,9 @@ public class NeThemesScreen {
         }).start();
     }
 
-    private static TextView createActionButton(Context context, String text, boolean isPrimary, Runnable onClick) {
-        TextView btn = new TextView(context);
-        btn.setText(text);
-        btn.setTextSize(14);
-        btn.setTypeface(Typeface.DEFAULT_BOLD);
-        btn.setGravity(Gravity.CENTER);
-        btn.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 12), UiHelper.dp(context, 16), UiHelper.dp(context, 12));
-
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(UiHelper.dp(context, 6));
-        if (isPrimary) {
-            bg.setColor(context.getResources().getColor(R.color.accent_mint, null));
-            btn.setTextColor(Color.parseColor("#0A0E14"));
-        } else {
-            bg.setColor(Color.parseColor("#142230"));
-            bg.setStroke(UiHelper.dp(context, 1), context.getResources().getColor(R.color.accent_mint, null));
-            btn.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        }
-        btn.setBackground(bg);
+    private static LiquidTextButton createActionButton(Context context, String text, boolean isPrimary, Runnable onClick) {
+        LiquidTextButton btn = isPrimary
+                ? UiHelper.createPrimaryButton(context, text) : UiHelper.createGlassButton(context, text);
         btn.setOnClickListener(v -> {
             if (onClick != null) onClick.run();
         });

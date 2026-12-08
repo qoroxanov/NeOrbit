@@ -47,6 +47,16 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.kyant.backdrop.Backdrop
 import com.neorbit.R
+import kotlin.math.roundToInt
+import kotlin.math.abs
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
+import android.view.ViewConfiguration
 
 fun interface OnToggle {
     fun onToggle(checked: Boolean)
@@ -172,11 +182,87 @@ class LiquidSwitch(context: Context) : AbstractComposeView(context) {
     }
 }
 
+fun interface OnSlide {
+    fun onSlide(value: Int)
+}
+
+/** Whole-number slider. The listener fires only for the user's own changes. */
+class GlassSlider(context: Context) : AbstractComposeView(context) {
+    private var current by mutableFloatStateOf(0f)
+    private var range by mutableStateOf(0f..1f)
+    private var listener: OnSlide? = null
+    private var downX = 0f
+    private var downY = 0f
+    private var sideways = false
+
+    fun setRange(min: Int, max: Int) {
+        range = min.toFloat()..max.toFloat()
+        current = current.coerceIn(range)
+    }
+
+    fun getProgress() = current.roundToInt()
+
+    fun setProgress(value: Int) {
+        current = value.toFloat().coerceIn(range)
+    }
+
+    fun setOnSlide(value: OnSlide?) {
+        listener = value
+    }
+
+    private fun userSet(value: Float) {
+        val before = getProgress()
+        current = value.coerceIn(range)
+        if (getProgress() != before) listener?.onSlide(getProgress())
+    }
+
+    // a sideways drag belongs to the slider, an up-down one to the screen's scroll
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                sideways = false
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_MOVE -> if (!sideways) {
+                val dx = abs(event.x - downX)
+                val dy = abs(event.y - downY)
+                val slop = ViewConfiguration.get(context).scaledTouchSlop
+                if (dx > slop && dx >= dy) sideways = true
+                else if (dy > slop) parent?.requestDisallowInterceptTouchEvent(false)
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    @Composable
+    override fun Content() {
+        val backdrop = remember { orbitBackdrop(context) }
+        val value = remember { { current } }
+        // the drag animation keeps the range it was created with
+        key(range) {
+            LiquidSlider(
+                value, ::userSet, range, 0.01f, backdrop, context.accent(),
+                // room for the knob, which grows past the track while held
+                Modifier
+                    .padding(horizontal = 14.dp)
+                    .semantics {
+                        contentDescription = this@GlassSlider.contentDescription?.toString().orEmpty()
+                        progressBarRangeInfo = ProgressBarRangeInfo(current, range)
+                        setProgress { userSet(it); true }
+                    }
+            )
+        }
+    }
+}
+
 class LiquidTextButton @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) :
     AbstractComposeView(context, attrs) {
 
     private var label by mutableStateOf("")
-    private var textColor = Color(context.getColor(R.color.text_primary))
+    private var textColor by mutableStateOf(Color(context.getColor(R.color.text_primary)))
+    private var tint by mutableStateOf(Color.Unspecified)
 
     init {
         if (attrs != null) {
@@ -194,12 +280,22 @@ class LiquidTextButton @JvmOverloads constructor(context: Context, attrs: Attrib
         label = value.toString()
     }
 
+    fun setTextColor(color: Int) {
+        textColor = Color(color)
+    }
+
+    /** Colored glass; 0 goes back to clear glass. */
+    fun setTint(color: Int) {
+        tint = if (color == 0) Color.Unspecified else Color(color)
+    }
+
     @Composable
     override fun Content() {
         val backdrop = remember { orbitBackdrop(context) }
         Box(Modifier.padding(4.dp), propagateMinConstraints = true) {
-            LiquidButton({ performClick() }, backdrop, surfaceColor = Color.White.copy(0.08f)) {
-                BasicText(label, style = TextStyle(textColor, 14.sp, FontWeight.Bold))
+            val surface = if (tint.isSpecified) Color.Unspecified else Color.White.copy(0.08f)
+            LiquidButton({ performClick() }, backdrop, tint = tint, surfaceColor = surface) {
+                BasicText(label, style = TextStyle(textColor, 14.sp, FontWeight.Bold, textAlign = TextAlign.Center))
             }
         }
     }

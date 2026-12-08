@@ -1,5 +1,6 @@
 package com.neorbit.ui;
 
+import com.neorbit.ui.glass.GlassSlider;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -199,6 +200,13 @@ public class UiHelper {
     public static LiquidTextButton createGlassButton(Context context, String label) {
         LiquidTextButton button = new LiquidTextButton(context);
         button.setText(label);
+        return button;
+    }
+
+    public static LiquidTextButton createPrimaryButton(Context context, String label) {
+        LiquidTextButton button = createGlassButton(context, label);
+        button.setTint(context.getColor(R.color.accent_mint));
+        button.setTextColor(0xFF000000);
         return button;
     }
 
@@ -443,20 +451,13 @@ public class UiHelper {
 
         row.addView(topLayout);
 
-        com.google.android.material.slider.Slider slider = new com.google.android.material.slider.Slider(context);
-        slider.setValueFrom(min);
-        slider.setValueTo(max);
-        slider.setStepSize(1f);
-        int clamped = Math.max(min, Math.min(max, value));
-        slider.setValue(clamped);
-        slider.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 4));
-
-        slider.addOnChangeListener((s, val, fromUser) -> {
-            int actual = Math.round(val);
+        GlassSlider slider = new GlassSlider(context);
+        slider.setRange(min, max);
+        slider.setProgress(value);
+        slider.setContentDescription(title);
+        slider.setOnSlide(actual -> {
             tvVal.setText(actual + unit);
-            if (fromUser && listener != null) {
-                listener.onProgressChanged(actual);
-            }
+            if (listener != null) listener.onProgressChanged(actual);
         });
 
         row.addView(slider);

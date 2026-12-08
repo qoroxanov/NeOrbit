@@ -1,5 +1,7 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
+import com.neorbit.ui.glass.GlassSlider;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -15,11 +17,9 @@ import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -42,9 +42,9 @@ public class AboutPhoneScreen {
 
     private static Bitmap sSrcBitmap;
     private static ImageView sPreview;
-    private static SeekBar sSbZoom;
-    private static SeekBar sSbX;
-    private static SeekBar sSbY;
+    private static GlassSlider sSbZoom;
+    private static GlassSlider sSbX;
+    private static GlassSlider sSbY;
 
     private static EditText sEditDevice;
     private static EditText sEditCpu;
@@ -91,13 +91,9 @@ public class AboutPhoneScreen {
         LinearLayout bannerCard = UiHelper.createCard(activity);
         bannerCard.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16));
 
-        Button btnPick = new Button(activity);
-        btnPick.setText(Localization.get("banner_btn_pick"));
-        btnPick.setTextSize(14);
-        btnPick.setTextColor(0xFF000000);
-        btnPick.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnPick = UiHelper.createPrimaryButton(activity, Localization.get("banner_btn_pick"));
         btnPick.setOnClickListener(v -> activity.pickImage(uri -> onImageSelected(activity, uri)));
-        bannerCard.addView(btnPick, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 46)));
+        bannerCard.addView(btnPick, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         sPreview = new ImageView(activity);
         sPreview.setAdjustViewBounds(true);
@@ -111,14 +107,17 @@ public class AboutPhoneScreen {
 
         bannerCard.addView(createLabel(activity, Localization.get("banner_label_zoom")));
         sSbZoom = createSeek(activity, 300, 0);
+        sSbZoom.setContentDescription(Localization.get("banner_label_zoom"));
         bannerCard.addView(sSbZoom);
 
         bannerCard.addView(createLabel(activity, Localization.get("banner_label_x")));
         sSbX = createSeek(activity, 1000, 500);
+        sSbX.setContentDescription(Localization.get("banner_label_x"));
         bannerCard.addView(sSbX);
 
         bannerCard.addView(createLabel(activity, Localization.get("banner_label_y")));
         sSbY = createSeek(activity, 1000, 500);
+        sSbY.setContentDescription(Localization.get("banner_label_y"));
         bannerCard.addView(sSbY);
 
         container.addView(bannerCard);
@@ -167,20 +166,12 @@ public class AboutPhoneScreen {
         LinearLayout actionsCard = UiHelper.createCard(activity);
         actionsCard.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16));
 
-        Button btnSave = new Button(activity);
-        btnSave.setText(Localization.get("banner_btn_save"));
-        btnSave.setTextSize(14);
-        btnSave.setTextColor(0xFF000000);
-        btnSave.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnSave = UiHelper.createPrimaryButton(activity, Localization.get("banner_btn_save"));
         btnSave.setOnClickListener(v -> saveAll(activity));
-        actionsCard.addView(btnSave, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 46)));
+        actionsCard.addView(btnSave, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        Button btnReset = new Button(activity);
-        btnReset.setText(Localization.get("banner_btn_reset"));
-        btnReset.setTextSize(14);
-        btnReset.setTextColor(activity.getResources().getColor(R.color.text_primary, null));
-        btnReset.setBackgroundResource(R.drawable.bg_btn_secondary);
-        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 46));
+        LiquidTextButton btnReset = UiHelper.createGlassButton(activity, Localization.get("banner_btn_reset"));
+        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         rLp.topMargin = UiHelper.dp(activity, 10);
         btnReset.setLayoutParams(rLp);
         btnReset.setOnClickListener(v -> resetAll(activity));
@@ -213,15 +204,11 @@ public class AboutPhoneScreen {
         return et;
     }
 
-    private static SeekBar createSeek(Context context, int max, int progress) {
-        SeekBar sb = new SeekBar(context);
-        sb.setMax(max);
+    private static GlassSlider createSeek(Context context, int max, int progress) {
+        GlassSlider sb = new GlassSlider(context);
+        sb.setRange(0, max);
         sb.setProgress(progress);
-        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) { updatePreview(); }
-            @Override public void onStartTrackingTouch(SeekBar sb) {}
-            @Override public void onStopTrackingTouch(SeekBar sb) {}
-        });
+        sb.setOnSlide(value -> updatePreview());
         return sb;
     }
 

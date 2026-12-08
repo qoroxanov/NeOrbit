@@ -1,5 +1,7 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
+import com.neorbit.ui.glass.GlassSlider;
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
@@ -20,12 +22,10 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -53,9 +53,9 @@ public class NeCustomizationScreen {
     // App Background state
     private static Bitmap sBgSrcBitmap = null;
     private static ImageView sBgPreview = null;
-    private static SeekBar sBgSbZoom = null;
-    private static SeekBar sBgSbX = null;
-    private static SeekBar sBgSbY = null;
+    private static GlassSlider sBgSbZoom = null;
+    private static GlassSlider sBgSbX = null;
+    private static GlassSlider sBgSbY = null;
 
     private static boolean sTargetSettings = true;
     private static boolean sTargetContacts = true;
@@ -101,14 +101,14 @@ public class NeCustomizationScreen {
         tabRow.setOrientation(LinearLayout.HORIZONTAL);
         tabRow.setPadding(0, 0, 0, UiHelper.dp(activity, 14));
 
-        Button btnTabThemes = createTabButton(activity, Localization.get("customization_tab_themes"), sSelectedTab == 0);
-        Button btnTabBg = createTabButton(activity, Localization.get("customization_tab_app_bg"), sSelectedTab == 1);
+        LiquidTextButton btnTabThemes = createTabButton(activity, Localization.get("customization_tab_themes"), sSelectedTab == 0);
+        LiquidTextButton btnTabBg = createTabButton(activity, Localization.get("customization_tab_app_bg"), sSelectedTab == 1);
 
-        LinearLayout.LayoutParams tlp1 = new LinearLayout.LayoutParams(0, UiHelper.dp(activity, 42), 1f);
+        LinearLayout.LayoutParams tlp1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp1.rightMargin = UiHelper.dp(activity, 6);
         tabRow.addView(btnTabThemes, tlp1);
 
-        LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(0, UiHelper.dp(activity, 42), 1f);
+        LinearLayout.LayoutParams tlp2 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp2.leftMargin = UiHelper.dp(activity, 6);
         tabRow.addView(btnTabBg, tlp2);
 
@@ -177,7 +177,7 @@ public class NeCustomizationScreen {
         LinearLayout cardPick = UiHelper.createCard(activity);
         cardPick.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16));
 
-        TextView btnPick = createActionButton(activity, Localization.get("themes_btn_pick"), true, () -> {
+        LiquidTextButton btnPick = createActionButton(activity, Localization.get("themes_btn_pick"), true, () -> {
             activity.pickThemeFile(uri -> onThemePicked(activity, uri, () -> buildThemesSection(activity, parent, mainHandler)));
         });
         cardPick.addView(btnPick);
@@ -234,7 +234,7 @@ public class NeCustomizationScreen {
         tvNote.setPadding(0, 0, 0, UiHelper.dp(activity, 12));
         cardActions.addView(tvNote);
 
-        TextView btnRestartLauncher = createActionButton(activity, Localization.get("themes_restart_launcher"), false, () -> {
+        LiquidTextButton btnRestartLauncher = createActionButton(activity, Localization.get("themes_restart_launcher"), false, () -> {
             new Thread(() -> {
                 SoftRebootExecutor.runAsRoot("pkill -9 -f com.bbk.launcher2 || killall -9 com.bbk.launcher2 || true");
                 mainHandler.post(() -> Toast.makeText(activity, Localization.get("themes_restart_launcher"), Toast.LENGTH_SHORT).show());
@@ -245,7 +245,7 @@ public class NeCustomizationScreen {
         View spacer = new View(activity);
         cardActions.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 10)));
 
-        TextView btnResetTheme = createActionButton(activity, Localization.get("themes_btn_reset_all"), false, () -> {
+        LiquidTextButton btnResetTheme = createActionButton(activity, Localization.get("themes_btn_reset_all"), false, () -> {
             new android.app.AlertDialog.Builder(activity)
                     .setTitle(Localization.get("themes_btn_reset_all"))
                     .setMessage(Localization.get("themes_reset_confirm"))
@@ -327,7 +327,7 @@ public class NeCustomizationScreen {
      * Small modal dialog with preview image and toggle switches for components.
      */
     private static void showThemeDialog(MainActivity activity, ThemeInstaller.ThemeInfo info, Runnable onRefresh) {
-        Dialog dialog = new Dialog(activity);
+        Dialog dialog = new androidx.activity.ComponentDialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
         ScrollView sv = new ScrollView(activity);
@@ -386,22 +386,13 @@ public class NeCustomizationScreen {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         btnRow.setPadding(0, UiHelper.dp(activity, 18), 0, 0);
 
-        Button btnCancel = new Button(activity);
-        btnCancel.setText(Localization.get("themes_dialog_btn_cancel"));
-        btnCancel.setTextSize(14);
-        btnCancel.setTextColor(activity.getResources().getColor(R.color.text_primary, null));
-        btnCancel.setBackgroundResource(R.drawable.bg_btn_secondary);
+        LiquidTextButton btnCancel = UiHelper.createGlassButton(activity, Localization.get("themes_dialog_btn_cancel"));
         btnCancel.setOnClickListener(v -> dialog.dismiss());
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, UiHelper.dp(activity, 46), 1f);
         clp.rightMargin = UiHelper.dp(activity, 8);
         btnRow.addView(btnCancel, clp);
 
-        Button btnApply = new Button(activity);
-        btnApply.setText(Localization.get("themes_dialog_btn_apply"));
-        btnApply.setTextSize(14);
-        btnApply.setTypeface(null, Typeface.BOLD);
-        btnApply.setTextColor(0xFF000000);
-        btnApply.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnApply = UiHelper.createPrimaryButton(activity, Localization.get("themes_dialog_btn_apply"));
         btnApply.setOnClickListener(v -> {
             if (!sel.applyIcons && !sel.applyWallpaper && !sel.applyLockscreen && !sel.applySystemUi && !sel.applyFont) {
                 Toast.makeText(activity, Localization.get("themes_no_components_selected"), Toast.LENGTH_SHORT).show();
@@ -517,13 +508,10 @@ public class NeCustomizationScreen {
         ivThumb.setOnClickListener(v -> onClick.run());
 
         // Delete button
-        Button btnDelete = new Button(context);
-        btnDelete.setText("✕");
-        btnDelete.setTextSize(14);
+        LiquidTextButton btnDelete = UiHelper.createGlassButton(context, "✕");
         btnDelete.setTextColor(0xFFE57373);
-        btnDelete.setBackgroundResource(R.drawable.bg_btn_secondary);
         btnDelete.setOnClickListener(v -> onDelete.run());
-        row.addView(btnDelete, new LinearLayout.LayoutParams(UiHelper.dp(context, 40), UiHelper.dp(context, 40)));
+        row.addView(btnDelete, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         return row;
     }
@@ -549,21 +537,13 @@ public class NeCustomizationScreen {
         LinearLayout btnRow = new LinearLayout(activity);
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
 
-        Button btnPick = new Button(activity);
-        btnPick.setText(Localization.get("app_bg_btn_pick"));
-        btnPick.setTextSize(14);
-        btnPick.setTextColor(0xFF000000);
-        btnPick.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnPick = UiHelper.createPrimaryButton(activity, Localization.get("app_bg_btn_pick"));
         btnPick.setOnClickListener(v -> activity.pickImage(uri -> onBgImageSelected(activity, uri)));
         LinearLayout.LayoutParams lpPick = new LinearLayout.LayoutParams(0, UiHelper.dp(activity, 46), 1.4f);
         lpPick.rightMargin = UiHelper.dp(activity, 8);
         btnRow.addView(btnPick, lpPick);
 
-        Button btnRotate = new Button(activity);
-        btnRotate.setText(Localization.get("app_bg_btn_rotate"));
-        btnRotate.setTextSize(14);
-        btnRotate.setTextColor(activity.getResources().getColor(R.color.text_primary, null));
-        btnRotate.setBackgroundResource(R.drawable.bg_btn_secondary);
+        LiquidTextButton btnRotate = UiHelper.createGlassButton(activity, Localization.get("app_bg_btn_rotate"));
         btnRotate.setOnClickListener(v -> rotateBgImage(activity));
         LinearLayout.LayoutParams lpRotate = new LinearLayout.LayoutParams(0, UiHelper.dp(activity, 46), 1.0f);
         btnRow.addView(btnRotate, lpRotate);
@@ -585,14 +565,17 @@ public class NeCustomizationScreen {
         // Sliders
         cardCrop.addView(createLabel(activity, Localization.get("app_bg_label_zoom")));
         sBgSbZoom = createSeek(activity, 300, 0, () -> updateBgPreview());
+        sBgSbZoom.setContentDescription(Localization.get("app_bg_label_zoom"));
         cardCrop.addView(sBgSbZoom);
 
         cardCrop.addView(createLabel(activity, Localization.get("app_bg_label_x")));
         sBgSbX = createSeek(activity, 1000, 500, () -> updateBgPreview());
+        sBgSbX.setContentDescription(Localization.get("app_bg_label_x"));
         cardCrop.addView(sBgSbX);
 
         cardCrop.addView(createLabel(activity, Localization.get("app_bg_label_y")));
         sBgSbY = createSeek(activity, 1000, 500, () -> updateBgPreview());
+        sBgSbY.setContentDescription(Localization.get("app_bg_label_y"));
         cardCrop.addView(sBgSbY);
 
         updateBgPreview();
@@ -622,7 +605,7 @@ public class NeCustomizationScreen {
         LinearLayout cardApply = UiHelper.createCard(activity);
         cardApply.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 14), UiHelper.dp(activity, 16), UiHelper.dp(activity, 14));
 
-        TextView btnApply = createActionButton(activity, Localization.get("app_bg_btn_apply"), true, () -> {
+        LiquidTextButton btnApply = createActionButton(activity, Localization.get("app_bg_btn_apply"), true, () -> {
             if (sBgSrcBitmap == null) {
                 Toast.makeText(activity, Localization.get("app_bg_no_image"), Toast.LENGTH_SHORT).show();
                 return;
@@ -651,7 +634,7 @@ public class NeCustomizationScreen {
         View spacer = new View(activity);
         cardApply.addView(spacer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 10)));
 
-        TextView btnReset = createActionButton(activity, Localization.get("app_bg_btn_reset"), false, () -> {
+        LiquidTextButton btnReset = createActionButton(activity, Localization.get("app_bg_btn_reset"), false, () -> {
             ProgressDialog pd = new ProgressDialog(activity);
             pd.setMessage(Localization.get("themes_applying"));
             pd.setCancelable(false);
@@ -749,42 +732,25 @@ public class NeCustomizationScreen {
     }
 
     // UI HELPERS
-    private static Button createTabButton(Context context, String text, boolean selected) {
-        Button btn = new Button(context);
-        btn.setText(text);
-        btn.setTextSize(13);
-        btn.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
-        btn.setTextColor(selected ? 0xFF000000 : context.getResources().getColor(R.color.text_secondary, null));
-        btn.setBackgroundResource(selected ? R.drawable.bg_btn_primary : R.drawable.bg_btn_secondary);
+    private static LiquidTextButton createTabButton(Context context, String text, boolean selected) {
+        LiquidTextButton btn = UiHelper.createGlassButton(context, text);
+        styleTab(context, btn, selected);
         return btn;
     }
 
-    private static void updateTabButtons(Context context, Button b1, Button b2, int activeIndex) {
-        b1.setTypeface(null, activeIndex == 0 ? Typeface.BOLD : Typeface.NORMAL);
-        b1.setTextColor(activeIndex == 0 ? 0xFF000000 : context.getResources().getColor(R.color.text_secondary, null));
-        b1.setBackgroundResource(activeIndex == 0 ? R.drawable.bg_btn_primary : R.drawable.bg_btn_secondary);
-
-        b2.setTypeface(null, activeIndex == 1 ? Typeface.BOLD : Typeface.NORMAL);
-        b2.setTextColor(activeIndex == 1 ? 0xFF000000 : context.getResources().getColor(R.color.text_secondary, null));
-        b2.setBackgroundResource(activeIndex == 1 ? R.drawable.bg_btn_primary : R.drawable.bg_btn_secondary);
+    private static void styleTab(Context context, LiquidTextButton btn, boolean selected) {
+        btn.setTint(selected ? context.getColor(R.color.accent_mint) : 0);
+        btn.setTextColor(selected ? 0xFF000000 : context.getColor(R.color.text_secondary));
     }
 
-    private static TextView createActionButton(Context context, String text, boolean isPrimary, Runnable onClick) {
-        TextView btn = new TextView(context);
-        btn.setText(text);
-        btn.setTextSize(14);
-        btn.setGravity(Gravity.CENTER);
-        btn.setTypeface(Typeface.DEFAULT_BOLD);
-        btn.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 12), UiHelper.dp(context, 16), UiHelper.dp(context, 12));
+    private static void updateTabButtons(Context context, LiquidTextButton b1, LiquidTextButton b2, int activeIndex) {
+        styleTab(context, b1, activeIndex == 0);
+        styleTab(context, b2, activeIndex == 1);
+    }
 
-        if (isPrimary) {
-            btn.setTextColor(0xFF000000);
-            btn.setBackgroundResource(R.drawable.bg_btn_primary);
-        } else {
-            btn.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-            btn.setBackgroundResource(R.drawable.bg_btn_secondary);
-        }
-
+    private static LiquidTextButton createActionButton(Context context, String text, boolean isPrimary, Runnable onClick) {
+        LiquidTextButton btn = isPrimary
+                ? UiHelper.createPrimaryButton(context, text) : UiHelper.createGlassButton(context, text);
         btn.setOnClickListener(v -> onClick.run());
         return btn;
     }
@@ -798,18 +764,11 @@ public class NeCustomizationScreen {
         return tv;
     }
 
-    private static SeekBar createSeek(Context context, int max, int progress, Runnable onChange) {
-        SeekBar sb = new SeekBar(context);
-        sb.setMax(max);
+    private static GlassSlider createSeek(Context context, int max, int progress, Runnable onChange) {
+        GlassSlider sb = new GlassSlider(context);
+        sb.setRange(0, max);
         sb.setProgress(progress);
-        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (fromUser && onChange != null) onChange.run();
-            }
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
-        });
+        sb.setOnSlide(value -> onChange.run());
         return sb;
     }
 
