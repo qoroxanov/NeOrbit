@@ -639,9 +639,9 @@ public class SuperXNotificationHook {
 
         if (!isTaxi && !isDelivery && !isMapsNavigation) return false;
 
-        // 2GIS pedestrian guidance draws its own view with a progress bar.
+        // 2GIS pedestrian guidance draws its own view instead of title and text.
         if (isDgis && extras.getBoolean("android.contains.customView")) {
-            return showDgisProgress(ctx, notif, extras, key);
+            return showDgisPedestrian(ctx, notif, extras, key);
         }
 
         CharSequence title = extras.getCharSequence(Notification.EXTRA_TITLE);
@@ -776,25 +776,19 @@ public class SuperXNotificationHook {
         return true;
     }
 
-    private static boolean showDgisProgress(Context ctx, Notification notif, Bundle extras, String key) {
+    private static boolean showDgisPedestrian(Context ctx, Notification notif, Bundle extras, String key) {
         // The visible line, e.g. "10 мин · 800 м · Анхор".
         Object line = viewValues(ctx, "ru.dublgis.dgismobile", notif.bigContentView, "notification_text")[0];
-        FileDiag.log("Dgis-progress", "line=" + (line != null) + " progress=" + extras.getInt(Notification.EXTRA_PROGRESS));
         if (!(line instanceof String) || ((String) line).isEmpty()) return false;
         String[] parts = ((String) line).split(" · ", 3);
         String distance = parts.length > 1 ? parts[1] : parts[0];
-        int max = extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0);
-        int progress = max > 0
-                ? Math.min(100, Math.max(0, extras.getInt(Notification.EXTRA_PROGRESS) * 100 / max)) : 0;
-
         sActiveTrackers.add(key);
-        // The large icon here is only the 2GIS pin; the walker is the app's own progress indicator.
+        // The large icon here is only the 2GIS pin; the walker is the app's own route indicator.
         Icon walker = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
         try {
             android.content.res.Resources res =
                     ctx.getPackageManager().getResourcesForApplication("ru.dublgis.dgismobile");
             int id = res.getIdentifier("icon_pedestrian_navigation_indicator", "drawable", "ru.dublgis.dgismobile");
-            FileDiag.log("Dgis-walker", "id=" + id);
             // Drawn into a bitmap, so the card cannot swap a resource icon of another app.
             Bitmap bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
             android.graphics.drawable.Drawable drawable = res.getDrawable(id, null);
@@ -821,32 +815,24 @@ public class SuperXNotificationHook {
                 parts.length > 1 ? parts[0] + " · " + parts[1] : parts[0]);
         base.putCharSequence("notification.superx.baseInfos.content", parts.length > 2 ? parts[2] : "");
         base.putParcelable("notification.superx.baseInfos.icon", walker);
-        if (notif.actions != null && notif.actions.length > 0 && notif.actions[0].actionIntent != null) {
-            base.putInt("notification.superx.baseInfos.subInfo", 2); // 2 = text button beside the title
-            base.putString("notification.superx.baseInfos.subText",
-                    "ru".equals(ctx.getResources().getConfiguration().getLocales().get(0).getLanguage())
-                            ? "Завершить" : "Finish");
-            base.putInt("notification.superx.baseInfos.subTextColor", Color.WHITE);
-            base.putInt("notification.superx.baseInfos.subCapsuleBgColor", 0xFFD93025);
-            base.putParcelable("notification.superx.baseInfos.subInfoClickResp", notif.actions[0].actionIntent);
+        // Buttons card (template 8) with 2GIS's own "finish route"; the progress card cannot show buttons.
+        ArrayList<String> labels = new ArrayList<>();
+        ArrayList<PendingIntent> clicks = new ArrayList<>();
+        if (notif.actions != null) {
+            for (Notification.Action action : notif.actions) {
+                if (action == null || action.actionIntent == null || action.title == null) continue;
+                labels.add(action.title.toString());
+                clicks.add(action.actionIntent);
+            }
         }
-        // OriginOS card with a progress bar (template 2, ProgressSuperXTemplate): start and finish
-        // nodes, with the walker as the indicator.
-        ArrayList<Icon> nodes = new ArrayList<>();
-        nodes.add(dot(Color.WHITE));
-        nodes.add(dot(0xFF30B300));
-        Bundle infos = new Bundle();
-        infos.putParcelableArrayList("notification.superx.infos.nodeIcon", nodes);
-        infos.putParcelable("notification.superx.infos.indicatorIcon", walker);
-        infos.putInt("notification.superx.infos.progress", progress);
-        infos.putInt("notification.superx.infos.progressColor", 0xFF1A73E8);
+        Bundle infos = buttonInfos(labels, clicks, 0);
 
         extras.putParcelable("notification.superx.island", islandBundle);
         extras.putBoolean("neorigin.synthetic.island", true);
         extras.putBundle("notification.superx.baseInfos", base);
         extras.putBundle("notification.superx.infos", infos);
         extras.putString("notification.superx.scene", "NAVIGATION");
-        extras.putInt("notification.superx.template", 2);
+        extras.putInt("notification.superx.template", 8);
         extras.putInt("notification.superx.operation", 1);
         extras.putBoolean("notification.superx.showNotify", true);
         extras.putString("SUPERX_VALUE", "true");
@@ -856,14 +842,6 @@ public class SuperXNotificationHook {
         extras.putInt("notification.superx.displays", 256 | 16 | 1);
         notif.flags &= ~Notification.FLAG_GROUP_SUMMARY;
         return true;
-    }
-
-    private static Icon dot(int color) {
-        Bitmap bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
-        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(color);
-        new android.graphics.Canvas(bitmap).drawCircle(24, 24, 20, paint);
-        return Icon.createWithBitmap(bitmap);
     }
 
     /** 2GIS route guidance; it has no category, only its own channel (a second one for alerts). */
