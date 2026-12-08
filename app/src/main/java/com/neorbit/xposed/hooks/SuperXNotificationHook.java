@@ -764,7 +764,13 @@ public class SuperXNotificationHook {
                 ? Math.min(100, Math.max(0, extras.getInt(Notification.EXTRA_PROGRESS) * 100 / max)) : 0;
 
         sActiveTrackers.add(key);
+        // The large icon here is only the 2GIS pin; the walker is the app's own progress indicator.
         Icon walker = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
+        try {
+            int id = ctx.getPackageManager().getResourcesForApplication("ru.dublgis.dgismobile")
+                    .getIdentifier("icon_pedestrian_navigation_indicator", "drawable", "ru.dublgis.dgismobile");
+            if (id != 0) walker = Icon.createWithResource("ru.dublgis.dgismobile", id);
+        } catch (PackageManager.NameNotFoundException ignored) {}
 
         Bundle leftInfo = new Bundle();
         leftInfo.putParcelable("island.superx.leftInfo.icon", walker);
