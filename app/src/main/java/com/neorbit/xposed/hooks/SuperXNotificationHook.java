@@ -788,6 +788,16 @@ public class SuperXNotificationHook {
                 ? Math.min(100, Math.max(0, extras.getInt(Notification.EXTRA_PROGRESS) * 100 / max)) : 0;
 
         sActiveTrackers.add(key);
+        // Temporary probe: save the notification's large icon, to see whether it is the maneuver.
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(ctx.getFilesDir(), "dgis_large.png"))) {
+            android.graphics.drawable.Drawable large = notif.getLargeIcon().loadDrawable(ctx);
+            Bitmap shot = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888);
+            large.setBounds(0, 0, 144, 144);
+            large.draw(new android.graphics.Canvas(shot));
+            shot.compress(Bitmap.CompressFormat.PNG, 100, out);
+        } catch (Throwable t) {
+            FileDiag.log("Dgis-large", "failed: " + t);
+        }
         // The large icon here is only the 2GIS pin; the walker is the app's own progress indicator.
         Icon walker = resolveNotificationIcon(ctx, "ru.dublgis.dgismobile", notif, extras);
         try {
