@@ -122,9 +122,7 @@ private class LiquidDrawable(private val view: View, private val radius: Float) 
         }
         canvas.drawPaint(surface)
         canvas.restore()
-        // the stroke is centered on its path, so keep half of it inside the bounds
-        val half = rim.strokeWidth / 2
-        canvas.drawRoundRect(half, half, rect.right - half, rect.bottom - half, radius - half, radius - half, rim)
+        canvas.drawRoundRect(rect, radius, radius, rim)
     }
 
     override fun getOutline(outline: Outline) = outline.setRoundRect(bounds, radius)
