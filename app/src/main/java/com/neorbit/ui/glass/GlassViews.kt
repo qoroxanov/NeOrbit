@@ -63,6 +63,7 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.key
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 
 fun interface OnToggle {
     fun onToggle(checked: Boolean)
@@ -260,7 +261,9 @@ class GlassSlider(context: Context) : AbstractComposeView(context) {
                 val dy = abs(event.y - downY)
                 val slop = ViewConfiguration.get(context).scaledTouchSlop
                 if (dx > slop && dx >= dy) sideways = true
-                else if (dy > slop) parent?.requestDisallowInterceptTouchEvent(false)
+                // once the finger has rested on the slider, the screen stays put
+                else if (dy > slop && event.eventTime - event.downTime < ViewConfiguration.getTapTimeout())
+                    parent?.requestDisallowInterceptTouchEvent(false)
             }
         }
         return super.dispatchTouchEvent(event)
@@ -317,6 +320,24 @@ class LiquidTextButton @JvmOverloads constructor(context: Context, attrs: Attrib
     /** Colored glass; 0 goes back to clear glass. */
     fun setTint(color: Int) {
         tint = if (color == 0) Color.Unspecified else Color(color)
+    }
+
+    // the pressed glass swells and follows the finger past this view's edges
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        clipChildren = false
+        var holder = parent
+        while (holder is ViewGroup && holder !is ScrollView) {
+            holder.clipChildren = false
+            holder.clipToPadding = false
+            holder = holder.parent
+        }
+    }
+
+    // a held button must not turn into a scroll of the screen
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) parent?.requestDisallowInterceptTouchEvent(true)
+        return super.dispatchTouchEvent(event)
     }
 
     @Composable
