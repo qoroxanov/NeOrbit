@@ -819,7 +819,7 @@ public class SuperXNotificationHook {
     }
 
     /** 2GIS route guidance; it has no category, only its own channel (a second one for alerts). */
-    private static boolean isDgisNavigation(String pkg, Notification notif) {
+    static boolean isDgisNavigation(String pkg, Notification notif) {
         String channel = notif.getChannelId();
         return "ru.dublgis.dgismobile".equals(pkg) &&
                 (notif.flags & Notification.FLAG_ONGOING_EVENT) != 0 &&
