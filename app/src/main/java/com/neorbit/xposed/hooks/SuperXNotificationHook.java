@@ -213,7 +213,8 @@ public class SuperXNotificationHook {
             // (enhanced by MusicIslandHook). If SuperXNotificationHook also creates a synthetic
             // download/status island for a media notification, OriginOS enters STATE_DUAL_CAP
             // (dual capsule mode), displaying a tiny icon capsule + music capsule!
-            if (isMediaNotification(sbn, notif)) {
+            // 2GIS navigation has a "Next" step button, which the media check would take for a player.
+            if (!isDgisNavigation(pkg, notif) && isMediaNotification(sbn, notif)) {
                 String key = sbn.getKey();
                 if (key != null && sActiveTrackers.remove(key)) {
                     postIslandRemoval(key);
@@ -619,9 +620,11 @@ public class SuperXNotificationHook {
         if (isRideCard && (notif.flags & Notification.FLAG_ONGOING_EVENT) == 0) return false;
 
         // Only the active navigation foreground notification becomes an island.
-        boolean isMapsNavigation = "ru.yandex.yandexmaps".equals(pkg) &&
+        boolean isYandexNavigation = "ru.yandex.yandexmaps".equals(pkg) &&
                 "navigation".equals(notif.category) &&
                 (notif.flags & Notification.FLAG_ONGOING_EVENT) != 0;
+        boolean isDgis = isDgisNavigation(pkg, notif);
+        boolean isMapsNavigation = isYandexNavigation || isDgis;
 
         boolean isDelivery = "ru.yandex.eda".equals(pkg) || "ru.samokat".equals(pkg) ||
                              "com.instamart".equals(pkg) || "ru.deliveryclub".equals(pkg) ||
@@ -640,6 +643,16 @@ public class SuperXNotificationHook {
         }
         if (title == null && text == null) return false;
 
+        // 2GIS posts the step as title and "distance · time · …" as text; lay it out like Yandex,
+        // with the distance as the headline and the step under it.
+        String dgisRest = "";
+        if (isDgis && title != null && text != null) {
+            String[] parts = text.toString().split(" · ", 2);
+            text = title.toString().replace('\n', ' ');
+            title = parts[0];
+            if (parts.length > 1) dgisRest = parts[1];
+        }
+
         CharSequence instruction = text != null && text.length() > 0 ? text : title;
         CharSequence display = (isMapsNavigation || isRideCard) && title != null && title.length() > 0
                 ? title : instruction;
@@ -648,7 +661,8 @@ public class SuperXNotificationHook {
 
         sActiveTrackers.add(key);
 
-        Icon icon = isMapsNavigation ? NavigationArrowIcon.forInstruction(instruction)
+        // 2GIS draws the current step in its own large icon.
+        Icon icon = isYandexNavigation ? NavigationArrowIcon.forInstruction(instruction)
                 : resolveNotificationIcon(ctx, pkg, notif, extras);
 
         Bundle leftInfo = new Bundle();
@@ -669,8 +683,9 @@ public class SuperXNotificationHook {
 
         if (isMapsNavigation || isRideCard) {
             // Native OriginOS navigation card (template 9, DrivingNaviSuperXTemplate), same keys as Amap.
-            // Only data Yandex really posts: distance (title), maneuver/street (text) and the ETA block
-            // of its own expanded view. Template 9 has no progress bar, so the ETA goes in dirSubText.
+            // Only data the app really posts: distance (title), maneuver/street (text) and the ETA, from
+            // Yandex's own expanded view or the rest of the 2GIS text.
+            // Template 9 has no progress bar, so the ETA goes in dirSubText.
             Bundle infos = new Bundle();
             infos.putParcelable("notification.superx.infos.dirIcon", icon);
             infos.putString("notification.superx.infos.mainHighlightText", title == null ? "" : title.toString());
@@ -678,7 +693,7 @@ public class SuperXNotificationHook {
                     instruction == title || instruction == null ? "" : instruction.toString());
             Object[] live = yandexViewValues(ctx, notif.bigContentView, "remainingDistanceView",
                     "remainingTimeView", "timeOfArrivalView", "traffic_light_data", "traffic_light_view");
-            String eta = joinTexts(live, 0, 3);
+            String eta = isDgis ? dgisRest : joinTexts(live, 0, 3);
             if (!eta.isEmpty()) infos.putString("notification.superx.infos.dirSubText", eta);
             // Traffic light countdown, only while Yandex shows its own traffic light block.
             String light = joinTexts(live, 3, 4);
@@ -713,6 +728,15 @@ public class SuperXNotificationHook {
         islandBundle.putString("island.superx.business", isTaxi ? "BUSINESS_TAXI" : "BUSINESS_EXPRESS");
         extras.putInt("notification.superx.displays", 256 | 16);
         return true;
+    }
+
+    /** 2GIS route guidance; it has no category, only its own channel (a second one for alerts). */
+    private static boolean isDgisNavigation(String pkg, Notification notif) {
+        String channel = notif.getChannelId();
+        return "ru.dublgis.dgismobile".equals(pkg) &&
+                (notif.flags & Notification.FLAG_ONGOING_EVENT) != 0 &&
+                ("appBackgroundNavigationChannel".equals(channel) ||
+                 "appBackgroundNavigationChannelPopup".equals(channel));
     }
 
     // 5. SMS OTP CODE HANDLER
