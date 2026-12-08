@@ -122,8 +122,7 @@ public class AboutPhoneScreen {
 
         container.addView(bannerCard);
 
-        UiHelper.addSectionHeader(activity, container,
-                Localization.get("banner_sec_specs") + " · " + Localization.get("not_working"));
+        UiHelper.addSectionHeader(activity, container, Localization.get("banner_sec_specs"));
         LinearLayout specsCard = UiHelper.createCard(activity);
         specsCard.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16), UiHelper.dp(activity, 16));
 
@@ -244,9 +243,8 @@ public class AboutPhoneScreen {
 
     private static void updatePreview() {
         if (sSrcBitmap == null || sPreview == null) return;
-        Bitmap preview = renderBitmap(sPreview.getWidth() > 0 ? sPreview.getWidth() : BANNER_W / 2,
-                sPreview.getHeight() > 0 ? sPreview.getHeight() : BANNER_H / 2);
-        sPreview.setImageBitmap(preview);
+        // banner proportions, not the view's: the preview must show the crop that gets saved
+        sPreview.setImageBitmap(renderBitmap(BANNER_W / 2, BANNER_H / 2));
     }
 
     private static Bitmap renderBitmap(int targetW, int targetH) {

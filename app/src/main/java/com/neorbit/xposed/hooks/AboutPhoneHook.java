@@ -166,6 +166,12 @@ public class AboutPhoneHook {
                     loadTextsIfNeeded();
                     if (textReplacements.isEmpty() && specFields.isEmpty()) return;
 
+                    String field = rowField((TextView) param.thisObject);
+                    if (field != null && specFields.containsKey(field)) {
+                        param.args[0] = specFields.get(field);
+                        return;
+                    }
+
                     String str = text.toString();
                     if (textReplacements.containsKey(str)) {
                         param.args[0] = textReplacements.get(str);
@@ -242,6 +248,36 @@ public class AboutPhoneHook {
                 }
             });
         } catch (Throwable ignored) {}
+    }
+
+    /** OriginOS 7 About phone: every value is a "summary" TextView inside a row with a stable id. */
+    private static String rowField(TextView view) {
+        if (!"summary".equals(idName(view))) return null;
+        android.view.ViewParent parent = view.getParent();
+        for (int depth = 0; depth < 3 && parent instanceof android.view.View; depth++, parent = parent.getParent()) {
+            String row = idName((android.view.View) parent);
+            if (row == null) continue;
+            switch (row) {
+                case "product_model":
+                case "ll_device_name": return "device";
+                case "device_info_cpu": return "cpu";
+                case "device_info_ram": return "ram";
+                case "device_info_storage": return "storage";
+                case "device_info_battery": return "battery";
+                case "device_info_chip_image_blue": return "chip";
+            }
+        }
+        return null;
+    }
+
+    private static String idName(android.view.View view) {
+        int id = view.getId();
+        if ((id >>> 24) != 0x7f) return null; // only Settings' own ids
+        try {
+            return view.getResources().getResourceEntryName(id);
+        } catch (Resources.NotFoundException e) {
+            return null;
+        }
     }
 
     private synchronized static void loadTextsIfNeeded() {
