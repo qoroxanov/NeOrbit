@@ -148,6 +148,7 @@ public class SuperXNotificationHook {
                                 if (rec != null) {
                                     rec.lastSeen = System.currentTimeMillis();
                                 }
+                                if (key != null) sCallBases.remove(key);
                                 if (key != null && sActiveTrackers.remove(key)) {
                                     postIslandRemoval(key);
                                 }
@@ -235,6 +236,11 @@ public class SuperXNotificationHook {
 
             Bundle extras = notif.extras;
             String key = sbn.getKey();
+
+            // Before the messenger branch: an incoming call is not "ongoing" and would be taken for a message.
+            if (handleTelegramCall(ctx, config, sbn, notif, extras, key)) {
+                return;
+            }
 
             // Messengers go first: a message that says "таймер" must not turn into a timer.
             if (isMessenger(pkg) && !sbn.isOngoing()
@@ -523,6 +529,93 @@ public class SuperXNotificationHook {
         extras.putParcelable("notification.superx.island", islandBundle);
         extras.putInt("notification.superx.displays", 256 | 16);
         extras.putBoolean("neorigin.synthetic.island", true);
+        return true;
+    }
+
+    // key -> start of the talk on the elapsedRealtime clock; a re-post must not restart the timer
+    private static final Map<String, Long> sCallBases = new ConcurrentHashMap<>();
+
+    /** Incoming and ongoing calls of Telegram and its forks (AyuGram, exteraGram). */
+    private static boolean handleTelegramCall(Context ctx, Bundle config, StatusBarNotification sbn,
+                                              Notification notif, Bundle extras, String key) {
+        if (config != null && !config.getBoolean(ConfigConstants.KEY_ISLAND_CALLS_ENABLED, true)) return false;
+        String pkg = sbn.getPackageName();
+        if (!isMessenger(pkg) || pkg.startsWith("com.whatsapp")) return false;
+        if (notif.actions == null || notif.actions.length == 0) return false;
+        // Incoming: a CallStyle notification. Ongoing: no category, only Telegram's fixed id 201.
+        boolean incoming = Notification.CATEGORY_CALL.equals(notif.category)
+                && extras.getInt("android.callType") == 1;
+        if (!incoming && !(sbn.getId() == 201 && sbn.isOngoing())) return false;
+        // Incoming has the name in the title, ongoing in the text under "Ongoing Telegram call".
+        CharSequence name = extras.getCharSequence(incoming ? Notification.EXTRA_TITLE : Notification.EXTRA_TEXT);
+        if (name == null || name.length() == 0) return false;
+
+        Icon avatar = null;
+        Object person = extras.get("android.callPerson");
+        if (person instanceof Person) avatar = ((Person) person).getIcon();
+        if (avatar == null) avatar = resolveNotificationIcon(ctx, pkg, notif, extras);
+
+        CharSequence status; // right side of the capsule
+        CharSequence detail; // second line of the card
+        if (incoming) {
+            status = name.length() > 22 ? name.subSequence(0, 20) + "…" : name;
+            detail = extras.getCharSequence(Notification.EXTRA_TEXT, "");
+        } else {
+            Long base = sCallBases.get(key);
+            if (base == null) {
+                long age = notif.when > 0 ? Math.max(0, System.currentTimeMillis() - notif.when) : 0;
+                base = android.os.SystemClock.elapsedRealtime() - age;
+                sCallBases.put(key, base);
+            }
+            // Vivo's island text views tick by themselves when given this JSON (their TimerFormat).
+            status = detail = "{\"base\":" + base + ",\"elapsedFormatMS\":\"%02d:%02d\",\"started\":true}";
+        }
+        sActiveTrackers.add(key);
+
+        Bundle leftInfo = new Bundle();
+        leftInfo.putParcelable("island.superx.leftInfo.icon", avatar);
+        Bundle rightInfo = new Bundle();
+        rightInfo.putCharSequence("island.superx.rightInfo.content", status);
+        Bundle islandBundle = new Bundle();
+        islandBundle.putInt("island.superx.leftTemplate", 101);
+        islandBundle.putInt("island.superx.rightTemplate", 102);
+        islandBundle.putParcelable("island.superx.leftInfo", leftInfo);
+        islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
+        // No island clickResp: a tap expands the card with the buttons.
+        islandBundle.putBoolean("island.superx.permanent", true);
+        islandBundle.putString("island.superx.business", "VOIP_CALL");
+        extras.putParcelable("notification.superx.island", islandBundle);
+        extras.putBoolean("neorigin.synthetic.island", true);
+
+        // The app's own buttons: decline and answer, or hang up. Answer is green, the rest red.
+        ArrayList<String> labels = new ArrayList<>();
+        ArrayList<PendingIntent> clicks = new ArrayList<>();
+        ArrayList<Integer> colors = new ArrayList<>();
+        Object answer = extras.get("android.answerIntent");
+        for (Notification.Action action : notif.actions) {
+            if (action == null || action.actionIntent == null || action.title == null) continue;
+            labels.add(action.title.toString());
+            clicks.add(action.actionIntent);
+            colors.add(action.actionIntent.equals(answer) ? 0xFF2EB85C : 0xFFE53935);
+        }
+        Bundle base = new Bundle();
+        base.putCharSequence("notification.superx.baseInfos.title", name);
+        base.putCharSequence("notification.superx.baseInfos.content", detail);
+        base.putParcelable("notification.superx.baseInfos.icon", avatar);
+        Bundle infos = buttonInfos(labels, clicks, -1);
+        infos.putIntegerArrayList("notification.superx.infos.btnColorList", colors);
+        extras.putBundle("notification.superx.baseInfos", base);
+        extras.putBundle("notification.superx.infos", infos);
+        extras.putString("notification.superx.scene", "VOIP_CALL");
+        extras.putInt("notification.superx.template", 8);
+        extras.putInt("notification.superx.operation", 1);
+        extras.putBoolean("notification.superx.showNotify", true);
+        extras.putString("SUPERX_VALUE", "true");
+        if (notif.contentIntent != null) {
+            extras.putParcelable("notification.superx.clickResp", notif.contentIntent);
+        }
+        extras.putInt("notification.superx.displays", 256 | 16 | 1);
+        FileDiag.log("Call-island", (incoming ? "incoming, " : "ongoing, ") + pkg + ", buttons=" + labels.size());
         return true;
     }
 
