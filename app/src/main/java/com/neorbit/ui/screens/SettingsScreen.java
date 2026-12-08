@@ -38,7 +38,6 @@ public class SettingsScreen {
         LinearLayout heroCard = UiHelper.createCard(activity);
         heroCard.setPadding(UiHelper.dp(activity, 20), UiHelper.dp(activity, 20), UiHelper.dp(activity, 20), UiHelper.dp(activity, 20));
         heroCard.setBackgroundResource(R.drawable.bg_orbit_hero);
-        com.neorbit.ui.glass.LiquidCard.apply(heroCard, 26);
 
         LinearLayout identityRow = new LinearLayout(activity);
         identityRow.setOrientation(LinearLayout.HORIZONTAL);

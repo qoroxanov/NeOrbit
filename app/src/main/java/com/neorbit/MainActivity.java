@@ -224,8 +224,6 @@ public class MainActivity extends AppCompatActivity {
         mBottomNavBar = findViewById(R.id.bottom_nav_bar);
         mBottomNavBar.setSource(findViewById(R.id.content_frame));
         mTopBlur = findViewById(R.id.top_blur);
-        com.neorbit.ui.glass.LiquidCard.apply(findViewById(R.id.card_offline_status), 26);
-        com.neorbit.ui.glass.LiquidCard.apply(findViewById(R.id.card_online_status), 26);
         mTopBlur.setSource(findViewById(R.id.content_frame));
         configureBottomNavTabs();
         createPlainNavBar();

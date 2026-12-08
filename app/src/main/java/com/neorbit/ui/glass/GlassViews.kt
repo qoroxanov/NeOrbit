@@ -95,13 +95,11 @@ internal class WindowBackdrop(private val paint: (Canvas) -> Unit) : Backdrop {
 }
 
 /** The screen's own gradient, for controls that sit inside the scrolling content. */
-private fun orbitBackdrop(view: View): Backdrop {
-    val background = view.context.getDrawable(R.drawable.bg_orbit_canvas)!!
-    val frame = IntArray(4)
+private fun orbitBackdrop(context: Context): Backdrop {
+    val background = context.getDrawable(R.drawable.bg_orbit_canvas)!!
     return WindowBackdrop { canvas ->
-        wallpaperBounds(view, frame)
-        canvas.translate(frame[0].toFloat(), frame[1].toFloat())
-        background.setBounds(0, 0, frame[2], frame[3])
+        val metrics = context.resources.displayMetrics
+        background.setBounds(0, 0, metrics.widthPixels, metrics.heightPixels)
         background.draw(canvas)
     }
 }
@@ -196,7 +194,7 @@ class LiquidSwitch(context: Context) : AbstractComposeView(context) {
             PlainSwitch()
             return
         }
-        val backdrop = remember { orbitBackdrop(this) }
+        val backdrop = remember { orbitBackdrop(context) }
         val selected = remember { { on } }
         LiquidToggle(
             selected, ::select, backdrop, context.accent(),
@@ -271,7 +269,7 @@ class GlassSlider(context: Context) : AbstractComposeView(context) {
 
     @Composable
     override fun Content() {
-        val backdrop = remember { orbitBackdrop(this) }
+        val backdrop = remember { orbitBackdrop(context) }
         val value = remember { { current } }
         // the drag animation keeps the range it was created with
         key(range) {
@@ -342,7 +340,7 @@ class LiquidTextButton @JvmOverloads constructor(context: Context, attrs: Attrib
 
     @Composable
     override fun Content() {
-        val backdrop = remember { orbitBackdrop(this) }
+        val backdrop = remember { orbitBackdrop(context) }
         Box(Modifier.padding(4.dp), propagateMinConstraints = true) {
             val surface = if (tint.isSpecified) Color.Unspecified else Color.White.copy(0.08f)
             LiquidButton({ performClick() }, backdrop, tint = tint, surfaceColor = surface) {
