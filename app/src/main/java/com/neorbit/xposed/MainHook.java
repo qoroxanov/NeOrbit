@@ -176,6 +176,9 @@ public class MainHook implements IXposedHookLoadPackage {
             if ("com.android.settings".equals(lpparam.packageName)) {
                 com.neorbit.xposed.hooks.AboutPhoneHook.hook(lpparam);
             }
+            if ("com.android.incallui".equals(lpparam.packageName)) {
+                try { com.neorbit.xposed.hooks.CallScreenHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": CallScreenHook failed: " + t); }
+            }
             return;
         }
 

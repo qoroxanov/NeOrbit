@@ -49,6 +49,7 @@ public final class ConfigConstants {
     public static final String KEY_ISLAND_DOWNLOAD_BLACKLIST = "island_download_blacklist";
     public static final String KEY_ISLAND_DOWNLOAD_PERCENT_OUTSIDE = "island_download_percent_outside"; // boolean (default false)
     public static final String KEY_ISLAND_DOWNLOAD_SPEED_PILL = "island_download_speed_pill"; // boolean (default true)
+    public static final String KEY_COLOROS_CALLSCREEN = "coloros_callscreen"; // boolean (default false)
     public static final String KEY_ISLAND_DOWNLOAD_EXIT_ANIM = "island_download_exit_anim"; // boolean (default true)
 
     // Dynamic Island Ring Customization
