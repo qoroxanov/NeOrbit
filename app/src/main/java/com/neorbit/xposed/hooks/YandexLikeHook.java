@@ -12,6 +12,8 @@ import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Locale;
 
+import com.neorbit.xposed.FileDiag;
+
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
@@ -75,6 +77,7 @@ public class YandexLikeHook {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         if (YANDEX_PKG.equals(param.args[0]) && param.getResult() instanceof Integer) {
+                            FileDiag.log("YPl-mask", "h1.a -> " + param.getResult());
                             param.setResult((Integer) param.getResult() | SUPPORT_PLAY_LIST);
                         }
                     }
@@ -85,14 +88,32 @@ public class YandexLikeHook {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     try {
                         Object pkg = XposedHelpers.getObjectField(param.thisObject, "playPackageName");
+                        FileDiag.log("YPl-click", "onListIconClicked pkg=" + pkg + " args=" + param.args[0] + "," + param.args[1]);
                         if (!YANDEX_PKG.equals(pkg)) return;
                         openYandexPlayer(((android.view.View) param.thisObject).getContext());
                         param.setResult(null);
                     } catch (Throwable t) {
+                        FileDiag.log("YPl-click", "failed: " + t);
                         XposedBridge.log(TAG + ": playlist click failed: " + t);
                     }
                 }
             };
+            Class<?> k1 = XposedHelpers.findClassIfExists("o8.k1", cl);
+            if (k1 != null) {
+                XposedHelpers.findAndHookMethod(k1, "onClick", android.view.View.class, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        try {
+                            android.view.View v = (android.view.View) param.args[0];
+                            FileDiag.log("YPl-k1", "onClick id=" + (v == null ? -1 : v.getId())
+                                    + " K=" + XposedHelpers.getBooleanField(param.thisObject, "K")
+                                    + " y=" + XposedHelpers.getIntField(param.thisObject, "y")
+                                    + " u=" + XposedHelpers.getBooleanField(param.thisObject, "u")
+                                    + " listener=" + (XposedHelpers.getObjectField(param.thisObject, "z") != null), 20);
+                        } catch (Throwable ignored) {}
+                    }
+                });
+            }
             for (String name : new String[]{"MusicPlayPanel", "MusicPlayPanelFlip", "MusicPlayPanelLand"}) {
                 Class<?> c = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.steep.cardview." + name, cl);
                 if (c != null) XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
@@ -107,6 +128,7 @@ public class YandexLikeHook {
     private static void openYandexPlayer(Context ctx) throws Exception {
         MediaController c = ctrl();
         PendingIntent pi = c == null ? null : c.getSessionActivity();
+        FileDiag.log("YPl-open", "ctrl=" + (c != null) + " sessionActivity=" + (pi != null));
         if (pi != null) {
             pi.send();
             return;
