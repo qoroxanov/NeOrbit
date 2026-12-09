@@ -175,9 +175,9 @@ public class MusicIslandHook {
     }
 
     /**
-     * musicwidgetmix 6.x (OriginOS 5/6) has these checks as X(String), b0(String), Y/U/g0(Context, String) -
-     * the exact-signature hooks below miss them (and the first miss aborts the rest). Boolean checks only,
-     * so newer builds, where U returns a String, are left alone.
+     * musicwidgetmix 6.x (OriginOS 5/6): Y(Context, String) is the player whitelist and g0(Context, String) the
+     * "app is running" check; the exact-signature hooks below miss them (and the first miss aborts the rest).
+     * Not X(String) (podcast layout with 15/30 s buttons), b0 (iQiyi) or U (isFrozenPackage): forcing those hurts.
      */
     private static void hookLegacyWhitelistChecks(Class<?> dClass) {
         XC_MethodHook allow = new XC_MethodHook() {
@@ -193,7 +193,7 @@ public class MusicIslandHook {
             }
         };
         Class<?>[][] sigs = {{String.class}, {Context.class, String.class}};
-        for (String name : new String[] {"X", "Y", "U", "b0", "g0"}) {
+        for (String name : new String[] {"Y", "g0"}) {
             for (Class<?>[] sig : sigs) {
                 try {
                     java.lang.reflect.Method m = dClass.getDeclaredMethod(name, sig);
