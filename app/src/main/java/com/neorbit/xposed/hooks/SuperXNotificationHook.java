@@ -201,8 +201,7 @@ public class SuperXNotificationHook {
 
             String pkg = sbn.getPackageName();
             if (pkg == null || pkg.isEmpty()) return;
-            updateDebugSwitch();
-            dumpAny(sbn, notif);
+            if (updateDebugSwitch()) dumpAny(sbn, notif);
             if (isMessenger(pkg)) {
                 FileDiag.log("Msg-posted", pkg + " ongoing=" + sbn.isOngoing()
                         + " media=" + isMediaNotification(sbn, notif)
@@ -276,7 +275,7 @@ public class SuperXNotificationHook {
 
             // 4. Try Taxi & Delivery Handler
             boolean taxiHandled = handleTaxiDelivery(ctx, config, sbn, notif, extras, key);
-            if ("ru.dublgis.dgismobile".equals(pkg)) {
+            if ("ru.dublgis.dgismobile".equals(pkg) && FileDiag.enabled()) {
                 FileDiag.dump("Dgis-result", "handled=" + taxiHandled + " isNav=" + isDgisNavigation(pkg, notif)
                         + " islandKey=" + extras.containsKey("notification.superx.island")
                         + " displays=" + extras.getInt("notification.superx.displays", -1)
@@ -304,6 +303,7 @@ public class SuperXNotificationHook {
             FileDiag.dump("Error", android.util.Log.getStackTraceString(t));
         } finally {
             try {
+                if (!FileDiag.enabled()) return;
                 Notification n = sbn.getNotification();
                 FileDiag.dump("After", sbn.getPackageName() + " channel=" + n.getChannelId()
                         + " island=" + n.extras.containsKey("notification.superx.island")
@@ -315,19 +315,21 @@ public class SuperXNotificationHook {
     }
 
     /** Follows the "Записывать лог" setting; the first line after switching on says what this process hooked. */
-    private static void updateDebugSwitch() {
+    private static volatile boolean sDebugWas = false;
+
+    private static boolean updateDebugSwitch() {
         try {
-            Context c = getContext();
-            Bundle cfg = c == null ? null : ConfigReader.getConfig(c);
-            boolean on = cfg != null && cfg.getBoolean(ConfigConstants.KEY_DEBUG_LOG, false);
-            boolean was = FileDiag.sDebug;
-            FileDiag.sDebug = on;
-            if (on && !was) {
+            boolean on = FileDiag.enabled();
+            if (on && !sDebugWas) {
                 FileDiag.dump("Debug-on", "sdk=" + android.os.Build.VERSION.SDK_INT + " " + android.os.Build.MANUFACTURER
                         + " " + android.os.Build.MODEL + " display=" + android.os.Build.DISPLAY
                         + " listenerHooked=" + sListenerHooked + " capsuleHooked=" + sCapsuleControllerHooked);
             }
-        } catch (Throwable ignored) {}
+            sDebugWas = on;
+            return on;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /** Debug log: values only for navigation, taxi and delivery apps; everyone else keys only (no message text). */

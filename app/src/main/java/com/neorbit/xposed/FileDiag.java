@@ -15,8 +15,23 @@ public final class FileDiag {
 
     private FileDiag() {}
 
-    /** Opt-in "Записывать лог" setting; dump() writes nothing while it is off. */
-    public static volatile boolean sDebug = false;
+    private static volatile boolean sOn = false;
+    private static volatile long sCheckedAt = 0;
+
+    /**
+     * The "Записывать лог" setting as this hooked process sees it (ConfigReader, re-read every 3 s).
+     * Everything below writes nothing while it is off.
+     */
+    public static boolean enabled() {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (now - sCheckedAt < 3000) return sOn;
+        sCheckedAt = now;
+        try {
+            android.os.Bundle c = ConfigReader.getConfig();
+            if (c != null) sOn = c.getBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, false);
+        } catch (Throwable ignored) {}
+        return sOn;
+    }
 
     private static final ConcurrentHashMap<String, Integer> sCounts = new ConcurrentHashMap<>();
     private static volatile File sFile;
@@ -41,6 +56,7 @@ public final class FileDiag {
 
     /** Append a line, capped at ~`cap` writes per tag (first ones + every 50th). */
     public static void log(String tag, String msg, int cap) {
+        if (!enabled()) return;
         try {
             int n = sCounts.merge(tag, 1, Integer::sum);
             if (n > cap && n % 50 != 0) return;
@@ -54,7 +70,7 @@ public final class FileDiag {
 
     /** Uncapped line, only while the user has switched the log on; also goes to the LSPosed log. Stops at 3 MB. */
     public static void dump(String tag, String msg) {
-        if (!sDebug) return;
+        if (!enabled()) return;
         try {
             de.robv.android.xposed.XposedBridge.log("NeOrbit-debug " + tag + " " + msg);
             File f = resolve();
