@@ -92,7 +92,8 @@ public class YandexLikeHook {
                         // The panel's package field is only set for players vivo knows, so also
                         // trust a live Yandex session (same idea as the like button).
                         if (!YANDEX_PKG.equals(pkg) && !yandexSessionLive()) return;
-                        openYandexPlayer(((android.view.View) param.thisObject).getContext());
+                        android.view.View panelView = (android.view.View) param.thisObject;
+                        if (!showQueue(panelView)) openYandexPlayer(panelView.getContext());
                         param.setResult(null);
                     } catch (Throwable t) {
                         FileDiag.log("YPl-click", "failed: " + t);
@@ -124,6 +125,87 @@ public class YandexLikeHook {
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": playlist hook failed: " + t);
         }
+    }
+
+    /**
+     * Own playlist card over the panel: the queue the Yandex session exposes (a few tracks around
+     * the current one; the app does not publish more). Tap = skip to that track.
+     * Vivo's own list is bound to its music backend, so it is not reused.
+     */
+    private static boolean showQueue(final android.view.View panel) {
+        final MediaController c = ctrl();
+        List<android.media.session.MediaSession.QueueItem> q = c == null ? null : c.getQueue();
+        FileDiag.log("YPl-queue", "size=" + (q == null ? -1 : q.size()));
+        if (q == null || q.isEmpty()) return false;
+        final Context ctx = panel.getContext();
+        final float d = ctx.getResources().getDisplayMetrics().density;
+        long active = c.getPlaybackState() == null ? -1 : c.getPlaybackState().getActiveQueueItemId();
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = (int) (16 * d);
+        box.setPadding(pad, pad, pad, pad);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xF0202024);
+        bg.setCornerRadius(28 * d);
+        box.setBackground(bg);
+
+        final android.widget.PopupWindow[] win = new android.widget.PopupWindow[1];
+        box.addView(row(ctx, d, "Плейлист", null, false, null));
+        for (int i = 0; i < q.size() && i < 20; i++) {
+            final android.media.session.MediaSession.QueueItem it = q.get(i);
+            CharSequence t = it.getDescription().getTitle();
+            boolean cur = it.getQueueId() == active;
+            box.addView(row(ctx, d, t == null ? "—" : t.toString(), it.getDescription().getSubtitle(), cur,
+                    new android.view.View.OnClickListener() {
+                        @Override
+                        public void onClick(android.view.View v) {
+                            try { c.getTransportControls().skipToQueueItem(it.getQueueId()); } catch (Throwable ignored) {}
+                            win[0].dismiss();
+                        }
+                    }));
+        }
+        box.addView(row(ctx, d, "Открыть Яндекс Музыку", null, false, new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                win[0].dismiss();
+                try { openYandexPlayer(ctx); } catch (Throwable ignored) {}
+            }
+        }));
+
+        int w = panel.getWidth() > 0 ? (int) (panel.getWidth() * 0.92f) : (int) (320 * d);
+        win[0] = new android.widget.PopupWindow(box, w, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        win[0].setOutsideTouchable(true);
+        win[0].setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));
+        win[0].showAtLocation(panel.getRootView(), android.view.Gravity.CENTER, 0, 0);
+        return true;
+    }
+
+    private static android.view.View row(Context ctx, float d, String title, CharSequence sub, boolean current,
+                                         android.view.View.OnClickListener click) {
+        android.widget.LinearLayout r = new android.widget.LinearLayout(ctx);
+        r.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int v = (int) (10 * d);
+        r.setPadding(0, v, 0, v);
+        android.widget.TextView t = new android.widget.TextView(ctx);
+        t.setText(title);
+        t.setTextSize(click == null ? 18 : 15);
+        t.setTextColor(current ? 0xFFFFD54F : 0xFFFFFFFF);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if (click == null || current) t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        r.addView(t);
+        if (sub != null && sub.length() > 0) {
+            android.widget.TextView s2 = new android.widget.TextView(ctx);
+            s2.setText(sub);
+            s2.setTextSize(12);
+            s2.setTextColor(0x99FFFFFF);
+            s2.setSingleLine(true);
+            s2.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            r.addView(s2);
+        }
+        if (click != null) r.setOnClickListener(click);
+        return r;
     }
 
     private static boolean yandexSessionLive() {
