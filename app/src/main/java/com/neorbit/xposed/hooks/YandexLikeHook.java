@@ -89,7 +89,9 @@ public class YandexLikeHook {
                     try {
                         Object pkg = XposedHelpers.getObjectField(param.thisObject, "playPackageName");
                         FileDiag.log("YPl-click", "onListIconClicked pkg=" + pkg + " args=" + param.args[0] + "," + param.args[1]);
-                        if (!YANDEX_PKG.equals(pkg)) return;
+                        // The panel's package field is only set for players vivo knows, so also
+                        // trust a live Yandex session (same idea as the like button).
+                        if (!YANDEX_PKG.equals(pkg) && !yandexSessionLive()) return;
                         openYandexPlayer(((android.view.View) param.thisObject).getContext());
                         param.setResult(null);
                     } catch (Throwable t) {
@@ -124,13 +126,27 @@ public class YandexLikeHook {
         }
     }
 
+    private static boolean yandexSessionLive() {
+        MediaController c = ctrl();
+        if (c == null || c.getPlaybackState() == null) return false;
+        int st = c.getPlaybackState().getState();
+        return st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_PAUSED;
+    }
+
     /** The player screen of the session (queue is one tap away there); the app's launcher as a fallback. */
     private static void openYandexPlayer(Context ctx) throws Exception {
         MediaController c = ctrl();
         PendingIntent pi = c == null ? null : c.getSessionActivity();
         FileDiag.log("YPl-open", "ctrl=" + (c != null) + " sessionActivity=" + (pi != null));
         if (pi != null) {
-            pi.send();
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                // The panel is not the foreground app; opt in to starting the activity from here.
+                android.app.ActivityOptions o = android.app.ActivityOptions.makeBasic();
+                o.setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+                pi.send(ctx, 0, null, null, null, null, o.toBundle());
+            } else {
+                pi.send();
+            }
             return;
         }
         Intent i = ctx.getPackageManager().getLaunchIntentForPackage(YANDEX_PKG);
