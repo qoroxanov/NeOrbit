@@ -164,7 +164,7 @@ public class AboutScreen {
         container.addView(detailsCard);
 
         addPeople(context, container, "about_sec_thanks",
-                new String[]{"overrtech", "NeFaniZzz", "ProjectEVA02", "mrblacksin"});
+                new String[]{"overrtech", "NeFaniZzz", "ProjectEVA02", "mrblacksin", "ChihHreka"});
         addPeople(context, container, "about_sec_testers", new String[]{"mrblacksin"});
     }
 
