@@ -24,8 +24,8 @@ android {
         applicationId 'com.neorbit'
         minSdk 28
         targetSdk 34
-        versionCode 69
-        versionName '1.2 Beta'
+        versionCode 78
+        versionName '1.3 Beta'
     }
 
     if (keystore.storePassword) {
