@@ -105,6 +105,16 @@ public class YandexLikeHook {
                     }
                 }
             };
+            sLoader = cl;
+            Class<?> slide = XposedHelpers.findClassIfExists("o8.u0", cl);
+            if (slide != null) {
+                XposedBridge.hookAllConstructors(slide, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        sSlide = new WeakReference<Object>(param.thisObject);
+                    }
+                });
+            }
             Class<?> k1 = XposedHelpers.findClassIfExists("o8.k1", cl);
             if (k1 != null) {
                 XposedHelpers.findAndHookMethod(k1, "onClick", android.view.View.class, new XC_MethodHook() {
@@ -200,6 +210,7 @@ public class YandexLikeHook {
             public void onClick(android.view.View v) {
                 win[0].dismiss();
                 try { openYandexPlayer(ctx); } catch (Throwable ignored) {}
+                closeCard(ctx);
             }
         }));
 
@@ -243,6 +254,25 @@ public class YandexLikeHook {
         if (c == null || c.getPlaybackState() == null) return false;
         int st = c.getPlaybackState().getState();
         return st == PlaybackState.STATE_PLAYING || st == PlaybackState.STATE_PAUSED;
+    }
+
+    // MusicCardSlideHelper (o8.u0): owns the whole vivo music card, G0() is its "dismissCard".
+    private static volatile WeakReference<Object> sSlide = new WeakReference<Object>(null);
+    private static ClassLoader sLoader;
+
+    /** Closes the whole vivo card, so only the Yandex app stays on screen. */
+    private static void closeCard(Context ctx) {
+        try {
+            Object helper = sSlide.get();
+            if (helper != null) XposedHelpers.callMethod(helper, "G0");
+            FileDiag.log("YPl-close", "G0 on helper=" + (helper != null));
+        } catch (Throwable t) {
+            FileDiag.log("YPl-close", "G0 failed: " + t);
+        }
+        try {
+            Class<?> l = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.utils.l", sLoader);
+            if (l != null) XposedHelpers.callStaticMethod(l, "b", ctx); // collapse the status bar / panels
+        } catch (Throwable ignored) {}
     }
 
     /** The player screen of the session (queue is one tap away there); the app's launcher as a fallback. */
