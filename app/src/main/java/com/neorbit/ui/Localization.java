@@ -544,9 +544,9 @@ public class Localization {
         ru.put("debug_log_send", "Отправить лог разработчику");
         ru.put("restart_confirm_title", "Перезапустить?");
         ru.put("restart_confirm_btn", "Перезапустить");
-        ru.put("restart_systemui_confirm_msg", "SystemUI перезапустится: шторка, строка состояния и остров пропадут на несколько секунд. Данные других приложений не пострадают.");
-        ru.put("restart_launcher_confirm_msg", "Рабочий стол перезапустится, экран на пару секунд моргнёт.");
-        ru.put("restart_music_confirm_msg", "Музыкальный виджет перезапустится, воспроизведение может прерваться на секунду.");
+        ru.put("restart_systemui_confirm_msg", "Перезапустить SystemUI? Шторка, строка состояния и остров пропадут на несколько секунд, данные приложений не пострадают.");
+        ru.put("restart_launcher_confirm_msg", "Перезапустить рабочий стол? Экран моргнёт на пару секунд.");
+        ru.put("restart_music_confirm_msg", "Перезапустить музыкальный виджет? Воспроизведение может прерваться на секунду.");
         ru.put("debug_log_warn_title", "Включить запись лога?");
         ru.put("debug_log_warn_msg", "Запись лога нагружает устройство: каждое уведомление в системе пишется в файл, растёт расход батареи и памяти. Включайте, только чтобы воспроизвести проблему и отправить лог разработчику, потом выключите.");
         ru.put("debug_log_enable", "Включить");
@@ -1165,9 +1165,9 @@ public class Localization {
         en.put("debug_log_send", "Send log to developer");
         en.put("restart_confirm_title", "Restart?");
         en.put("restart_confirm_btn", "Restart");
-        en.put("restart_systemui_confirm_msg", "SystemUI will restart: the shade, status bar and island disappear for a few seconds. Other apps keep their data.");
-        en.put("restart_launcher_confirm_msg", "The launcher will restart and the screen blinks for a couple of seconds.");
-        en.put("restart_music_confirm_msg", "The music widget will restart, playback may stop for a second.");
+        en.put("restart_systemui_confirm_msg", "Restart SystemUI? The shade, status bar and island disappear for a few seconds, app data is kept.");
+        en.put("restart_launcher_confirm_msg", "Restart the launcher? The screen blinks for a couple of seconds.");
+        en.put("restart_music_confirm_msg", "Restart the music widget? Playback may stop for a second.");
         en.put("debug_log_warn_title", "Turn on the log?");
         en.put("debug_log_warn_msg", "Recording the log puts extra load on the device: every notification in the system is written to a file, which uses more battery and memory. Turn it on only to reproduce a problem and send the log to the developer, then turn it off.");
         en.put("debug_log_enable", "Turn on");
@@ -1981,9 +1981,9 @@ public class Localization {
         vi.put("debug_log_send", "Gửi nhật ký cho nhà phát triển");
         vi.put("restart_confirm_title", "Khởi động lại?");
         vi.put("restart_confirm_btn", "Khởi động lại");
-        vi.put("restart_systemui_confirm_msg", "SystemUI sẽ khởi động lại: thanh thông báo, thanh trạng thái và đảo biến mất vài giây. Dữ liệu ứng dụng khác không bị ảnh hưởng.");
-        vi.put("restart_launcher_confirm_msg", "Màn hình chính sẽ khởi động lại, màn hình nháy vài giây.");
-        vi.put("restart_music_confirm_msg", "Tiện ích nhạc sẽ khởi động lại, phát nhạc có thể dừng một giây.");
+        vi.put("restart_systemui_confirm_msg", "Khởi động lại SystemUI? Thanh thông báo, thanh trạng thái và đảo biến mất vài giây, dữ liệu ứng dụng được giữ nguyên.");
+        vi.put("restart_launcher_confirm_msg", "Khởi động lại màn hình chính? Màn hình sẽ nháy vài giây.");
+        vi.put("restart_music_confirm_msg", "Khởi động lại tiện ích nhạc? Phát nhạc có thể dừng một giây.");
         vi.put("debug_log_warn_title", "Bật ghi nhật ký?");
         vi.put("debug_log_warn_msg", "Ghi nhật ký làm máy tải thêm: mỗi thông báo trong hệ thống được ghi vào tệp, tốn thêm pin và bộ nhớ. Chỉ bật để tái hiện lỗi và gửi nhật ký cho nhà phát triển, sau đó tắt.");
         vi.put("debug_log_enable", "Bật");
