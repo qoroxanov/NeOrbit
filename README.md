@@ -40,18 +40,35 @@ LSPosed-модуль для устройств на базе **OriginOS 5 / Orig
 ### Root Actions
 - **Soft Reboot** (перезапуск Android runtime без полной перезагрузки), перезапуск `SystemUI` и музыкального виджета.
 
-## Требования
+## Установка и требования
 
-- Устройство Vivo / iQOO на **OriginOS 5**, **OriginOS 6**, **OriginOS 7** (Android 9+ / `minSdk 28`, целевой SDK 34).
-- **LSPosed** (Zygisk / Riru) или совместимый Xposed-фреймворк.
-- **Root** (Magisk / KernelSU / APatch) для части функций: темы, 144 Гц, перезапуск системных сервисов.
+### Что нужно
 
-## Установка и настройка
+- Устройство Vivo / iQOO на **OriginOS 5** (Android 15) или **OriginOS 6** (Android 16). Модуль собран под системные приложения Vivo (`com.vivo.systemuiplugin`, `com.bbk.launcher2` и др.), на других прошивках работать не будет.
+- **Root** с поддержкой Zygisk: Magisk (встроенный Zygisk) либо KernelSU / APatch с отдельным Zygisk-модулем (NeoZygisk, ReZygisk или Zygisk Next). Для root нужен разблокированный загрузчик.
+- **Vector** (бывший JingMatrix/LSPosed) в качестве Xposed-фреймворка.
 
-1. Установите APK и включите **NeOrbit** в менеджере модулей (LSPosed или совместимый).
-2. В области применения (Scope) отметьте системные пакеты: `android`, `com.android.systemui`, `com.vivo.systemuiplugin`, `com.vivo.upslide`, `com.bbk.launcher2`, `com.vivo.musicwidgetmix`, `com.vivo.aod`, `com.android.settings`, `com.google.android.googlequicksearchbox` и др. Для системных приложений может понадобиться включить показ системных приложений.
-3. Перезагрузите телефон или выполните Soft Reboot.
-4. Откройте **NeOrbit** и настройте нужные модули.
+### Какой LSPosed выбрать
+
+| Версия | Android | Статус |
+|---|---|---|
+| Оригинальный LSPosed (`LSPosed/LSPosed`) | 8.1 – 14 | Не поддерживается, последний релиз v1.9.2 (октябрь 2023). **Для OriginOS 5 и 6 не подходит.** |
+| **Vector** (`JingMatrix/Vector`, бывший `JingMatrix/LSPosed`) | 8.1 – 17 | Развивается. Поддержка Android 16 заявлена с v1.10.2, Android 17 добавлена в v2.1. |
+
+Отдельного «другого метода» для Android 15 и 16 нет: механизм тот же (Zygisk + Vector), нужна лишь актуальная сборка Vector. Riru-версии больше не используйте.
+
+### Порядок установки
+
+1. Разблокируйте загрузчик и получите root (Magisk, KernelSU или APatch).
+2. Включите Zygisk: в Magisk это переключатель в настройках. В KernelSU / APatch установите NeoZygisk, ReZygisk или Zygisk Next. Не включайте две Zygisk-реализации одновременно.
+3. Установите последний стабильный релиз **Vector** как Zygisk-модуль и перезагрузите телефон.
+4. Установите APK NeOrbit и включите модуль в менеджере Vector.
+5. В области применения (Scope) отметьте системные пакеты: `android`, `com.android.systemui`, `com.vivo.systemuiplugin`, `com.vivo.upslide`, `com.bbk.launcher2`, `com.vivo.musicwidgetmix`, `com.vivo.aod`, `com.android.settings`, `com.google.android.googlequicksearchbox` и др. Для системных приложений может понадобиться включить показ системных приложений.
+6. Перезагрузите телефон или выполните Soft Reboot, затем откройте **NeOrbit** и настройте нужные модули.
+
+Root также нужен для части функций: темы, 144 Гц, перезапуск системных сервисов. Если в KernelSU / BakaSU включено «Размонтировать модули», для модулей с хуками в приложениях (например, тексты песен Яндекс Музыки) его нужно выключить.
+
+> Совместимость с конкретными сборками OriginOS 5 и 6 проверена не на всех устройствах: хуки используют внутренние классы Vivo, которые могут меняться между обновлениями. Если что-то не работает, откройте issue с логом LSPosed / Vector.
 
 Языки интерфейса: русский, английский, вьетнамский.
 
