@@ -56,6 +56,7 @@ public class MusicIslandHook {
         reloadConfigIfNeeded(null);
 
         XposedBridge.log(TAG + ": Initializing Dynamic Island hooks in " + lpparam.packageName);
+        probeVivoClasses(lpparam.classLoader);
 
         hookWhitelistClass(lpparam.classLoader);
         hookAppUtilsClass(lpparam.classLoader);
@@ -71,6 +72,35 @@ public class MusicIslandHook {
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": MusicCoverFlipHook failed: " + t);
         }
+    }
+
+    /** Diagnostic: vivo's obfuscated class names differ per OriginOS build; log which ones this build has. */
+    private static void probeVivoClasses(ClassLoader cl) {
+        try {
+            Context ctx = AndroidAppHelper.currentApplication();
+            if (ctx != null) {
+                android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(TARGET_PKG, 0);
+                com.neorbit.xposed.FileDiag.log("MIH-probe", "musicwidgetmix " + pi.versionName + " (" + pi.versionCode + ") os=" + android.os.Build.DISPLAY, 50);
+            }
+        } catch (Throwable t) {
+            com.neorbit.xposed.FileDiag.log("MIH-probe", "version failed: " + t, 50);
+        }
+        String[] names = {"t4.m0", "t4.e", "utils.d", "utils.u", "service.MusicWidgetMixService", "MainApplication",
+                "controller.n0", "controller.b3", "controller.a3$a"};
+        for (String n : names) {
+            String full = n.startsWith("t4.") ? n : "com.vivo.musicwidgetmix." + n;
+            Class<?> c = XposedHelpers.findClassIfExists(full, cl);
+            StringBuilder sb = new StringBuilder(full).append(c == null ? " MISSING" : " ok");
+            if (c != null && "com.vivo.musicwidgetmix.utils.d".equals(full)) {
+                for (String m : new String[] {"X", "Y", "U"}) {
+                    boolean found = false;
+                    for (java.lang.reflect.Method me : c.getDeclaredMethods()) found |= me.getName().equals(m);
+                    sb.append(' ').append(m).append(found ? "=ok" : "=MISSING");
+                }
+            }
+            com.neorbit.xposed.FileDiag.log("MIH-probe", sb.toString(), 50);
+        }
+        com.neorbit.xposed.FileDiag.log("MIH-probe", "yandex allowed=" + sAllowedPackages.contains("ru.yandex.music"), 50);
     }
 
     private static void hookWhitelistClass(ClassLoader cl) {
