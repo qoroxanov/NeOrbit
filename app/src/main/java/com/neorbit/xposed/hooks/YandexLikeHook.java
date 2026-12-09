@@ -132,6 +132,7 @@ public class YandexLikeHook {
                         sRepeatOne = !sRepeatOne;
                         // What androidx MediaSessionCompat / media3 listen for: 0 = off, 1 = one track.
                         android.os.Bundle b = new android.os.Bundle();
+                        b.putInt("android.support.v4.media.session.action.ARGUMENT_REPEAT_MODE", sRepeatOne ? 1 : 0);
                         b.putInt("android.support.v4.media.session.REPEAT_MODE", sRepeatOne ? 1 : 0);
                         c.getTransportControls().sendCustomAction(
                                 "android.support.v4.media.session.action.SET_REPEAT_MODE", b);
