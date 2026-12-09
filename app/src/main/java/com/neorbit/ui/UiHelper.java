@@ -54,6 +54,17 @@ public class UiHelper {
         parent.addView(tv);
     }
 
+    /** Glass confirmation before an action that restarts something; runs it at once without an Activity. */
+    public static void confirmRestart(Context context, String messageKey, Runnable action) {
+        if (!(context instanceof android.app.Activity)) { action.run(); return; }
+        new com.neorbit.ui.glass.GlassDialog(context)
+                .setTitle(Localization.get("restart_confirm_title"))
+                .setMessage(Localization.get(messageKey))
+                .setPositiveButton(Localization.get("restart_confirm_btn"), (d, w) -> action.run())
+                .setNegativeButton(Localization.get("btn_cancel"), null)
+                .show();
+    }
+
     public static void addDivider(Context context, LinearLayout parent) {
         View divider = new View(context);
         divider.setBackgroundColor(context.getResources().getColor(R.color.divider_color, null));

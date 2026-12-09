@@ -234,12 +234,12 @@ public class NeCustomizationScreen {
         tvNote.setPadding(0, 0, 0, UiHelper.dp(activity, 12));
         cardActions.addView(tvNote);
 
-        LiquidTextButton btnRestartLauncher = createActionButton(activity, Localization.get("themes_restart_launcher"), false, () -> {
+        LiquidTextButton btnRestartLauncher = createActionButton(activity, Localization.get("themes_restart_launcher"), false, () -> UiHelper.confirmRestart(activity, "restart_launcher_confirm_msg", () -> {
             new Thread(() -> {
                 SoftRebootExecutor.runAsRoot("pkill -9 -f com.bbk.launcher2 || killall -9 com.bbk.launcher2 || true");
                 mainHandler.post(() -> Toast.makeText(activity, Localization.get("themes_restart_launcher"), Toast.LENGTH_SHORT).show());
             }).start();
-        });
+        }));
         cardActions.addView(btnRestartLauncher);
 
         View spacer = new View(activity);

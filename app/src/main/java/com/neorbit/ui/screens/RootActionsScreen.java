@@ -93,8 +93,10 @@ public class RootActionsScreen {
         btnLp2.topMargin = UiHelper.dp(context, 14);
         btnSys.setLayoutParams(btnLp2);
         btnSys.setOnClickListener(v -> {
-            SoftRebootExecutor.restartSystemUI(context);
-            Toast.makeText(context, Localization.get("actions_systemui_toast"), Toast.LENGTH_SHORT).show();
+            UiHelper.confirmRestart(context, "restart_systemui_confirm_msg", () -> {
+                SoftRebootExecutor.restartSystemUI(context);
+                Toast.makeText(context, Localization.get("actions_systemui_toast"), Toast.LENGTH_SHORT).show();
+            });
         });
         cardSystemUI.addView(btnSys);
         container.addView(cardSystemUI);
@@ -115,8 +117,10 @@ public class RootActionsScreen {
         btnLp3.topMargin = UiHelper.dp(context, 14);
         btnMusic.setLayoutParams(btnLp3);
         btnMusic.setOnClickListener(v -> {
-            SoftRebootExecutor.restartProcess("com.vivo.musicwidgetmix", context);
-            Toast.makeText(context, Localization.get("actions_music_toast"), Toast.LENGTH_SHORT).show();
+            UiHelper.confirmRestart(context, "restart_music_confirm_msg", () -> {
+                SoftRebootExecutor.restartProcess("com.vivo.musicwidgetmix", context);
+                Toast.makeText(context, Localization.get("actions_music_toast"), Toast.LENGTH_SHORT).show();
+            });
         });
         cardMusic.addView(btnMusic);
         container.addView(cardMusic);

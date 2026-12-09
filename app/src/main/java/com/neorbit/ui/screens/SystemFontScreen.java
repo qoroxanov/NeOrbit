@@ -287,7 +287,7 @@ public class SystemFontScreen {
         btnsRow.setPadding(0, UiHelper.dp(context, 14), 0, 0);
 
         LiquidTextButton btnRestartSystemUi = createActionButton(context, Localization.get("font_restart_systemui"), true, () -> {
-            SoftRebootExecutor.restartSystemUI();
+            UiHelper.confirmRestart(context, "restart_systemui_confirm_msg", SoftRebootExecutor::restartSystemUI);
         });
         btnsRow.addView(btnRestartSystemUi, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 

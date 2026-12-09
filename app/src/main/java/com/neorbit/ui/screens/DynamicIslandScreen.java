@@ -396,7 +396,8 @@ public class DynamicIslandScreen {
         tvReboot.setTextSize(15);
         rebootBtn.addView(tvReboot);
 
-        rebootBtn.setOnClickListener(v -> SoftRebootExecutor.restartSystemUI());
+        rebootBtn.setOnClickListener(v -> UiHelper.confirmRestart(context, "restart_systemui_confirm_msg",
+                SoftRebootExecutor::restartSystemUI));
 
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

@@ -163,10 +163,25 @@ public class AboutScreen {
                 statusText, statusColor, null);
 
         UiHelper.addDivider(context, detailsCard);
-        UiHelper.createSwitchRow(context, detailsCard, com.neorbit.ui.Localization.get("debug_log_title"),
+        final com.neorbit.ui.glass.LiquidSwitch[] logSwitch = new com.neorbit.ui.glass.LiquidSwitch[1];
+        logSwitch[0] = UiHelper.createSwitchRow(context, detailsCard, com.neorbit.ui.Localization.get("debug_log_title"),
                 com.neorbit.ui.Localization.get("debug_log_sub"),
                 prefs.getBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, false),
                 (btn, checked) -> {
+                    if (checked && !prefs.getBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, false)
+                            && context instanceof android.app.Activity) {
+                        new com.neorbit.ui.glass.GlassDialog(context)
+                                .setTitle(com.neorbit.ui.Localization.get("debug_log_warn_title"))
+                                .setMessage(com.neorbit.ui.Localization.get("debug_log_warn_msg"))
+                                .setPositiveButton(com.neorbit.ui.Localization.get("debug_log_enable"), (d, w) -> {
+                                    prefs.edit().putBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, true).apply();
+                                    if (onSettingsChanged != null) onSettingsChanged.run();
+                                })
+                                .setNegativeButton(com.neorbit.ui.Localization.get("btn_cancel"),
+                                        (d, w) -> logSwitch[0].setChecked(false))
+                                .show();
+                        return;
+                    }
                     prefs.edit().putBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, checked).apply();
                     if (onSettingsChanged != null) onSettingsChanged.run();
                 });

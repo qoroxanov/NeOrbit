@@ -205,12 +205,12 @@ public class NeThemesScreen {
         tvNote.setPadding(0, 0, 0, UiHelper.dp(context, 12));
         rowLauncher.addView(tvNote);
 
-        LiquidTextButton btnRestartLauncher = createActionButton(context, Localization.get("themes_restart_launcher"), false, () -> {
+        LiquidTextButton btnRestartLauncher = createActionButton(context, Localization.get("themes_restart_launcher"), false, () -> UiHelper.confirmRestart(context, "restart_launcher_confirm_msg", () -> {
             new Thread(() -> {
                 SoftRebootExecutor.runAsRoot("pkill -9 -f com.bbk.launcher2 || killall -9 com.bbk.launcher2 || true");
                 mainHandler.post(() -> Toast.makeText(context, Localization.get("themes_restart_launcher"), Toast.LENGTH_SHORT).show());
             }).start();
-        });
+        }));
         rowLauncher.addView(btnRestartLauncher);
 
         // Reset Theme Button
