@@ -539,6 +539,9 @@ public class Localization {
         ru.put("about_motto", "Расширяйте возможности OriginOS 7.");
         ru.put("about_sec_info", "О ПРОГРАММЕ");
         ru.put("about_author_label", "Автор");
+        ru.put("debug_log_title", "Записывать лог");
+        ru.put("debug_log_sub", "Для разработчика: пишет в файл, какие уведомления приходят в систему (приложение, канал, поля) и что с ними сделал остров. У карт, такси и доставки пишется и текст. Текст сообщений не пишется. Включайте только чтобы отправить лог.");
+        ru.put("debug_log_send", "Отправить лог разработчику");
         ru.put("about_sec_thanks", "ОТДЕЛЬНАЯ БЛАГОДАРНОСТЬ");
         ru.put("about_sec_testers", "ТЕСТИРОВЩИКИ");
         ru.put("about_based_on", "На базе");
@@ -1149,6 +1152,9 @@ public class Localization {
         en.put("about_motto", "Expand the limits of OriginOS 7.");
         en.put("about_sec_info", "ABOUT APPLICATION");
         en.put("about_author_label", "Developer");
+        en.put("debug_log_title", "Record log");
+        en.put("debug_log_sub", "For the developer: writes to a file which notifications reach the system (app, channel, fields) and what the island did with them. Maps, taxi and delivery apps also log their text; message text is not logged. Turn on only to send a log.");
+        en.put("debug_log_send", "Send log to developer");
         en.put("about_sec_thanks", "SPECIAL THANKS");
         en.put("about_sec_testers", "TESTERS");
         en.put("about_based_on", "Based on");
@@ -1954,6 +1960,9 @@ public class Localization {
         vi.put("about_version_label", "Phiên bản ứng dụng");
         vi.put("about_core_label", "Trạng thái mô-đun Core");
         vi.put("about_author_label", "Tác giả phát triển");
+        vi.put("debug_log_title", "Ghi nhật ký");
+        vi.put("debug_log_sub", "Dành cho nhà phát triển: ghi vào tệp các thông báo đến hệ thống (ứng dụng, kênh, trường) và cách đảo xử lý chúng. Bản đồ, taxi, giao hàng ghi cả nội dung; nội dung tin nhắn không được ghi. Chỉ bật khi cần gửi nhật ký.");
+        vi.put("debug_log_send", "Gửi nhật ký cho nhà phát triển");
         vi.put("about_sec_thanks", "LỜI CẢM ƠN ĐẶC BIỆT");
         vi.put("about_sec_testers", "NGƯỜI THỬ NGHIỆM");
         vi.put("about_based_on", "Dựa trên");

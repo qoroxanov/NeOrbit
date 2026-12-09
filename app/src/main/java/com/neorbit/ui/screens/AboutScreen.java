@@ -19,7 +19,8 @@ import com.neorbit.ui.UiHelper;
 
 public class AboutScreen {
 
-    public static void build(Context context, LinearLayout container) {
+    public static void build(Context context, LinearLayout container,
+                             android.content.SharedPreferences prefs, Runnable onSettingsChanged) {
         container.removeAllViews();
 
         boolean isActive = ModuleStatus.isCoreActive(context);
@@ -161,6 +162,18 @@ public class AboutScreen {
         createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_core_status"),
                 statusText, statusColor, null);
 
+        UiHelper.addDivider(context, detailsCard);
+        UiHelper.createSwitchRow(context, detailsCard, com.neorbit.ui.Localization.get("debug_log_title"),
+                com.neorbit.ui.Localization.get("debug_log_sub"),
+                prefs.getBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, false),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(com.neorbit.ConfigConstants.KEY_DEBUG_LOG, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+        UiHelper.addDivider(context, detailsCard);
+        createRow(context, detailsCard, com.neorbit.ui.Localization.get("debug_log_send"), "",
+                context.getResources().getColor(R.color.accent_mint, null), () -> shareLog(context));
+
         container.addView(detailsCard);
 
         addPeople(context, container, "about_sec_thanks",
@@ -205,6 +218,43 @@ public class AboutScreen {
         }
 
         parent.addView(row);
+    }
+
+    // SystemUI's log is root-only, so copy it with su into our cache and share that.
+    private static void shareLog(Context context) {
+        final java.io.File dst = new java.io.File(context.getCacheDir(), "neorbit_log.txt");
+        Toast.makeText(context, "Читаю лог…", Toast.LENGTH_SHORT).show();
+        com.neorbit.ShellUtils.runRootCommandAsync(
+                "id; D=" + dst.getAbsolutePath() + "; S=/data/user_de/0/com.android.systemui/files/neorigin_probe.log; "
+                        // an app's su may see a private /data; try the global mount namespace first
+                        + "( nsenter -t 1 -m -- cp $S $D || cp $S $D ) 2>&1; chmod 666 $D 2>&1; echo rc=$?", (ok, out) ->
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                    if (!dst.exists() || dst.length() == 0) {
+                        Toast.makeText(context, "Не удалось прочитать лог (su ok=" + ok + ") " + out,
+                                Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    try {
+                        android.content.ContentValues v = new android.content.ContentValues();
+                        v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME,
+                                "neorbit_log_" + System.currentTimeMillis() + ".txt");
+                        v.put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain");
+                        Uri uri = context.getContentResolver().insert(
+                                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                        try (java.io.OutputStream os = context.getContentResolver().openOutputStream(uri);
+                             java.io.InputStream is = new java.io.FileInputStream(dst)) {
+                            byte[] buf = new byte[65536];
+                            int n;
+                            while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+                        }
+                        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(Intent.EXTRA_STREAM, uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        context.startActivity(Intent.createChooser(send, "Отправить лог"));
+                    } catch (Throwable t) {
+                        Toast.makeText(context, "Не удалось отправить: " + t, Toast.LENGTH_LONG).show();
+                    }
+                }));
     }
 
     private static void openUrl(Context context, String url) {

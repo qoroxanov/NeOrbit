@@ -125,6 +125,7 @@ public final class ConfigConstants {
     public static final String KEY_ISLAND_BLUETOOTH_ENABLED = "island_bluetooth_enabled";
     public static final String KEY_ISLAND_FLASHLIGHT_ENABLED = "island_flashlight_enabled";
     public static final String KEY_ISLAND_CHARGING_ENABLED = "island_charging_enabled";
+    public static final String KEY_DEBUG_LOG = "debug_log_enabled";
     public static final String KEY_ISLAND_CALLS_ENABLED = "island_calls_enabled";
     public static final String KEY_ISLAND_TAXI_ENABLED = "island_taxi_enabled";
     public static final String KEY_ISLAND_SMS_OTP_ENABLED = "island_sms_otp_enabled";

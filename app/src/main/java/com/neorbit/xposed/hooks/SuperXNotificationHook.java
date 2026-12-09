@@ -65,6 +65,11 @@ public class SuperXNotificationHook {
         }
 
         sClassLoader = lpparam.classLoader;
+        FileDiag.log("Start", lpparam.packageName + " sdk=" + android.os.Build.VERSION.SDK_INT
+                + " " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL
+                + " display=" + android.os.Build.DISPLAY + " listenerCls="
+                + (XposedHelpers.findClassIfExists(CLASS_PLUGIN_NOTIFICATION_LISTENER, lpparam.classLoader) != null)
+                + " capsuleCls=" + (XposedHelpers.findClassIfExists(CLASS_SUPERX_CAPSULE_CONTROLLER, lpparam.classLoader) != null));
         XposedBridge.log(TAG + ": Initializing SuperX Notification hooks in " + lpparam.packageName);
 
         try {
@@ -156,7 +161,7 @@ public class SuperXNotificationHook {
                         }
                     });
 
-            FileDiag.log("Msg-hook-listener", "notification listener hooked");
+            FileDiag.log("Hooked", "notification listener");
             XposedBridge.log(TAG + ": Hooked PluginNotificationListenerImpl successfully!");
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Failed hooking PluginNotificationListenerImpl: " + t);
@@ -181,7 +186,7 @@ public class SuperXNotificationHook {
                         }
                     });
 
-            FileDiag.log("Msg-hook-capsule", "capsule controller hooked");
+            FileDiag.log("Hooked", "capsule controller");
             XposedBridge.log(TAG + ": Hooked SuperXCapsuleDataController successfully!");
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Failed hooking SuperXCapsuleDataController: " + t);
@@ -196,6 +201,8 @@ public class SuperXNotificationHook {
 
             String pkg = sbn.getPackageName();
             if (pkg == null || pkg.isEmpty()) return;
+            updateDebugSwitch();
+            dumpAny(sbn, notif);
             if (isMessenger(pkg)) {
                 FileDiag.log("Msg-posted", pkg + " ongoing=" + sbn.isOngoing()
                         + " media=" + isMediaNotification(sbn, notif)
@@ -268,7 +275,14 @@ public class SuperXNotificationHook {
             }
 
             // 4. Try Taxi & Delivery Handler
-            if (handleTaxiDelivery(ctx, config, sbn, notif, extras, key)) {
+            boolean taxiHandled = handleTaxiDelivery(ctx, config, sbn, notif, extras, key);
+            if ("ru.dublgis.dgismobile".equals(pkg)) {
+                FileDiag.dump("Dgis-result", "handled=" + taxiHandled + " isNav=" + isDgisNavigation(pkg, notif)
+                        + " islandKey=" + extras.containsKey("notification.superx.island")
+                        + " displays=" + extras.getInt("notification.superx.displays", -1)
+                        + " template=" + extras.getInt("notification.superx.template", -1));
+            }
+            if (taxiHandled) {
                 return;
             }
 
@@ -287,6 +301,82 @@ public class SuperXNotificationHook {
 
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Error handling notification: " + t);
+            FileDiag.dump("Error", android.util.Log.getStackTraceString(t));
+        } finally {
+            try {
+                Notification n = sbn.getNotification();
+                FileDiag.dump("After", sbn.getPackageName() + " channel=" + n.getChannelId()
+                        + " island=" + n.extras.containsKey("notification.superx.island")
+                        + " synthetic=" + n.extras.getBoolean("neorigin.synthetic.island", false)
+                        + " displays=" + n.extras.getInt("notification.superx.displays", -1)
+                        + " template=" + n.extras.getInt("notification.superx.template", -1));
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    /** Follows the "Записывать лог" setting; the first line after switching on says what this process hooked. */
+    private static void updateDebugSwitch() {
+        try {
+            Context c = getContext();
+            Bundle cfg = c == null ? null : ConfigReader.getConfig(c);
+            boolean on = cfg != null && cfg.getBoolean(ConfigConstants.KEY_DEBUG_LOG, false);
+            boolean was = FileDiag.sDebug;
+            FileDiag.sDebug = on;
+            if (on && !was) {
+                FileDiag.dump("Debug-on", "sdk=" + android.os.Build.VERSION.SDK_INT + " " + android.os.Build.MANUFACTURER
+                        + " " + android.os.Build.MODEL + " display=" + android.os.Build.DISPLAY
+                        + " listenerHooked=" + sListenerHooked + " capsuleHooked=" + sCapsuleControllerHooked);
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** Debug log: values only for navigation, taxi and delivery apps; everyone else keys only (no message text). */
+    private static void dumpAny(StatusBarNotification sbn, Notification n) {
+        String pkg = sbn.getPackageName();
+        boolean open = "ru.dublgis.dgismobile".equals(pkg) || "ru.yandex.yandexmaps".equals(pkg)
+                || "ru.yandex.yandexnavi".equals(pkg) || "com.google.android.apps.maps".equals(pkg)
+                || "ru.yandex.taxi".equals(pkg) || "com.wildberries.taxi".equals(pkg)
+                || "ru.fasten.taxi".equals(pkg) || "ru.yandex.eda".equals(pkg) || "ru.samokat".equals(pkg)
+                || "com.instamart".equals(pkg) || "ru.deliveryclub".equals(pkg)
+                || pkg.toLowerCase().contains("taxi") || pkg.toLowerCase().contains("uklon");
+        if (open) { dumpDgis(sbn, n); return; }
+        try {
+            FileDiag.dump("Posted", pkg + " id=" + sbn.getId() + " channel=" + n.getChannelId()
+                    + " category=" + n.category + " flags=" + n.flags + " ongoing=" + sbn.isOngoing()
+                    + " actions=" + (n.actions == null ? 0 : n.actions.length)
+                    + " vivoIsland=" + n.extras.containsKey("notification.superx.island")
+                    + " extras=" + n.extras.keySet());
+        } catch (Throwable t) {
+            FileDiag.dump("Posted", pkg + " dump failed: " + t);
+        }
+    }
+
+    /** Debug build: everything 2GIS puts into its notification (route text only, no other apps). */
+    private static void dumpDgis(StatusBarNotification sbn, Notification n) {
+        try {
+            StringBuilder b = new StringBuilder();
+            b.append("id=").append(sbn.getId()).append(" channel=").append(n.getChannelId())
+                    .append(" flags=").append(n.flags).append(" category=").append(n.category)
+                    .append(" ongoing=").append(sbn.isOngoing()).append(" group=").append(n.getGroup())
+                    .append(" customView=").append(n.contentView != null).append("/").append(n.bigContentView != null)
+                    .append(" largeIcon=").append(n.getLargeIcon() != null).append("\n");
+            if (n.actions != null) {
+                for (Notification.Action a : n.actions) {
+                    b.append("  action: ").append(a == null ? null : a.title).append(" intent=")
+                            .append(a != null && a.actionIntent != null).append("\n");
+                }
+            }
+            for (String k : n.extras.keySet()) {
+                Object v = n.extras.get(k);
+                String vs;
+                if (v instanceof Bundle) vs = "Bundle" + ((Bundle) v).keySet();
+                else if (v instanceof CharSequence || v instanceof Number || v instanceof Boolean) vs = String.valueOf(v);
+                else vs = v == null ? "null" : v.getClass().getSimpleName();
+                b.append("  ").append(k).append(" = ").append(vs).append("\n");
+            }
+            FileDiag.dump("Posted-full", sbn.getPackageName() + " " + b);
+        } catch (Throwable t) {
+            FileDiag.dump("Dgis-posted", "dump failed: " + t);
         }
     }
 

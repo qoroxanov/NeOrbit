@@ -15,6 +15,9 @@ public final class FileDiag {
 
     private FileDiag() {}
 
+    /** Opt-in "Записывать лог" setting; dump() writes nothing while it is off. */
+    public static volatile boolean sDebug = false;
+
     private static final ConcurrentHashMap<String, Integer> sCounts = new ConcurrentHashMap<>();
     private static volatile File sFile;
 
@@ -45,6 +48,19 @@ public final class FileDiag {
             if (f == null) return;
             try (FileWriter w = new FileWriter(f, true)) {
                 w.write(android.os.SystemClock.uptimeMillis() + " #" + n + " " + tag + " " + msg + "\n");
+            }
+        } catch (Throwable ignored) {}
+    }
+
+    /** Uncapped line, only while the user has switched the log on; also goes to the LSPosed log. Stops at 3 MB. */
+    public static void dump(String tag, String msg) {
+        if (!sDebug) return;
+        try {
+            de.robv.android.xposed.XposedBridge.log("NeOrbit-debug " + tag + " " + msg);
+            File f = resolve();
+            if (f == null || f.length() > 3_000_000L) return;
+            try (FileWriter w = new FileWriter(f, true)) {
+                w.write(System.currentTimeMillis() + " " + tag + " " + msg + "\n");
             }
         } catch (Throwable ignored) {}
     }

@@ -582,7 +582,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case 8: // About Detail
                 mTvToolbarTitle.setText(Localization.get("nav_about"));
-                AboutScreen.build(this, mContainerAboutDetail);
+                AboutScreen.build(this, mContainerAboutDetail, mPrefs, this::notifySettingsChanged);
                 break;
             case 9: // Google Search Detail
                 mTvToolbarTitle.setText(Localization.get("google_title"));
@@ -841,6 +841,7 @@ public class MainActivity extends AppCompatActivity {
         map.put(ConfigConstants.KEY_ISLAND_FLASHLIGHT_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_CHARGING_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_CALLS_ENABLED, true);
+        map.put(ConfigConstants.KEY_DEBUG_LOG, false);
         map.put(ConfigConstants.KEY_ISLAND_TAXI_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true);
