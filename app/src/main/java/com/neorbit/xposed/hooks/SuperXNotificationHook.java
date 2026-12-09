@@ -723,7 +723,12 @@ public class SuperXNotificationHook {
                 "navigation".equals(notif.category) &&
                 (notif.flags & Notification.FLAG_ONGOING_EVENT) != 0;
         boolean isDgis = isDgisNavigation(pkg, notif);
-        boolean isMapsNavigation = isYandexNavigation || isDgis;
+        // Google Maps: ongoing "navigation" notification, title = distance to the turn, text = maneuver,
+        // subText = "time · distance · arrival", large icon = the maneuver picture. No custom views.
+        boolean isGoogleMaps = "com.google.android.apps.maps".equals(pkg) &&
+                "navigation".equals(notif.category) &&
+                (notif.flags & Notification.FLAG_ONGOING_EVENT) != 0;
+        boolean isMapsNavigation = isYandexNavigation || isDgis || isGoogleMaps;
 
         boolean isDelivery = "ru.yandex.eda".equals(pkg) || "ru.samokat".equals(pkg) ||
                              "com.instamart".equals(pkg) || "ru.deliveryclub".equals(pkg) ||
@@ -803,7 +808,9 @@ public class SuperXNotificationHook {
                     instruction == title || instruction == null ? "" : instruction.toString());
             Object[] live = viewValues(ctx, "ru.yandex.yandexmaps", notif.bigContentView, "remainingDistanceView",
                     "remainingTimeView", "timeOfArrivalView", "traffic_light_data", "traffic_light_view");
-            String eta = isDgis ? dgisRest : joinTexts(live, 0, 3);
+            CharSequence googleEta = extras.getCharSequence(Notification.EXTRA_SUB_TEXT);
+            String eta = isDgis ? dgisRest : isGoogleMaps ? (googleEta == null ? "" : googleEta.toString())
+                    : joinTexts(live, 0, 3);
             if (!eta.isEmpty()) infos.putString("notification.superx.infos.dirSubText", eta);
             // Traffic light countdown, only while Yandex shows its own traffic light block.
             String light = joinTexts(live, 3, 4);
