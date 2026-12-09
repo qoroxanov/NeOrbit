@@ -103,9 +103,15 @@ public class MusicIslandHook {
         com.neorbit.xposed.FileDiag.log("MIH-probe", "yandex allowed=" + sAllowedPackages.contains("ru.yandex.music"), 50);
     }
 
+    /** The obfuscated package is t4 on newer musicwidgetmix and s4 on 6.x. */
+    private static Class<?> findVivoClass(String name, ClassLoader cl) {
+        Class<?> c = XposedHelpers.findClassIfExists("t4." + name, cl);
+        return c != null ? c : XposedHelpers.findClassIfExists("s4." + name, cl);
+    }
+
     private static void hookWhitelistClass(ClassLoader cl) {
         try {
-            Class<?> m0Class = XposedHelpers.findClassIfExists("t4.m0", cl);
+            Class<?> m0Class = findVivoClass("m0", cl);
             if (m0Class == null) return;
 
             XposedBridge.hookAllConstructors(m0Class, new XC_MethodHook() {
@@ -168,10 +174,46 @@ public class MusicIslandHook {
         }
     }
 
+    /**
+     * musicwidgetmix 6.x (OriginOS 5/6) has these checks as X(String), b0(String), Y/U/g0(Context, String) -
+     * the exact-signature hooks below miss them (and the first miss aborts the rest). Boolean checks only,
+     * so newer builds, where U returns a String, are left alone.
+     */
+    private static void hookLegacyWhitelistChecks(Class<?> dClass) {
+        XC_MethodHook allow = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
+                String pkg = null;
+                Context ctx = null;
+                for (Object a : param.args) {
+                    if (a instanceof String) pkg = (String) a;
+                    else if (a instanceof Context) ctx = (Context) a;
+                }
+                if (pkg != null && isAllowedMusicPackage(ctx, pkg)) param.setResult(true);
+            }
+        };
+        Class<?>[][] sigs = {{String.class}, {Context.class, String.class}};
+        for (String name : new String[] {"X", "Y", "U", "b0", "g0"}) {
+            for (Class<?>[] sig : sigs) {
+                try {
+                    java.lang.reflect.Method m = dClass.getDeclaredMethod(name, sig);
+                    if (m.getReturnType() != boolean.class) continue;
+                    XposedBridge.hookMethod(m, allow);
+                    com.neorbit.xposed.FileDiag.log("MIH-probe", "legacy hook " + name + java.util.Arrays.toString(sig), 50);
+                } catch (NoSuchMethodException ignored) {
+                } catch (Throwable t) {
+                    com.neorbit.xposed.FileDiag.log("MIH-probe", "legacy hook " + name + " failed: " + t, 50);
+                }
+            }
+        }
+    }
+
     private static void hookAppUtilsClass(ClassLoader cl) {
         try {
             Class<?> dClass = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.utils.d", cl);
             if (dClass == null) return;
+
+            hookLegacyWhitelistChecks(dClass);
 
             // X: Audio track whitelist check
             XposedHelpers.findAndHookMethod(dClass, "X", Context.class, String.class, new XC_MethodHook() {
@@ -618,7 +660,7 @@ public class MusicIslandHook {
 
     private static void hookIslandNotificationManager(ClassLoader cl) {
         try {
-            Class<?> eClass = XposedHelpers.findClassIfExists("t4.e", cl);
+            Class<?> eClass = findVivoClass("e", cl);
             if (eClass == null) return;
 
             XposedHelpers.findAndHookMethod(eClass, "B", String.class, new XC_MethodHook() {
@@ -703,7 +745,7 @@ public class MusicIslandHook {
         try {
             ClassLoader loader = cl != null ? cl : sClassLoader;
             if (loader == null) return;
-            Class<?> m0Class = XposedHelpers.findClassIfExists("t4.m0", loader);
+            Class<?> m0Class = findVivoClass("m0", loader);
             if (m0Class != null) {
                 Object m0Instance = XposedHelpers.callStaticMethod(m0Class, "a");
                 if (m0Instance != null) {
