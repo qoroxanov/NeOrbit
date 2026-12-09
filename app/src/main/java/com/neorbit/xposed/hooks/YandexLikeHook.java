@@ -1,5 +1,8 @@
 package com.neorbit.xposed.hooks;
 
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
 import android.media.session.MediaController;
 import android.media.session.PlaybackState;
 import android.os.Handler;
@@ -18,6 +21,7 @@ import de.robv.android.xposed.XposedHelpers;
  * Vivo only shows its like button for its own players; this sends the Yandex
  * "Нравится" custom action to the player session instead.
  * Ported from the smali of NeOrigin 0.6.6 (YandexLikeHook).
+ * Also enables the "Плейлист" button, see hookPlaylist.
  */
 public class YandexLikeHook {
     private static final String TAG = "NeOrbit-YandexLike";
@@ -49,9 +53,66 @@ public class YandexLikeHook {
             XposedHelpers.findAndHookMethod(panel, "onFavoriteItemClick", item, new Mode(Mode.CLICK));
             XposedHelpers.findAndHookMethod(panel, "setFavorite", boolean.class, new Mode(Mode.SET));
             XposedBridge.log(TAG + ": hooked favorite button for " + YANDEX_PKG);
+            hookPlaylist(cl);
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": hook failed: " + t);
         }
+    }
+
+    // Bit of the vivo "support event" mask that shows the playlist (list) icon, see utils.h1.a().
+    private static final int SUPPORT_PLAY_LIST = 256;
+
+    /**
+     * Shows the "Плейлист" icon for Yandex Music and opens the Yandex player on tap.
+     * Vivo builds the icon from a per-package support mask (utils.h1.a) and has no list backend
+     * for Yandex, so the tap is taken over instead of letting vivo open its own (empty) list.
+     */
+    private static void hookPlaylist(ClassLoader cl) {
+        try {
+            Class<?> h1 = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.utils.h1", cl);
+            if (h1 != null) {
+                XposedHelpers.findAndHookMethod(h1, "a", String.class, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        if (YANDEX_PKG.equals(param.args[0]) && param.getResult() instanceof Integer) {
+                            param.setResult((Integer) param.getResult() | SUPPORT_PLAY_LIST);
+                        }
+                    }
+                });
+            }
+            XC_MethodHook click = new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    try {
+                        Object pkg = XposedHelpers.getObjectField(param.thisObject, "playPackageName");
+                        if (!YANDEX_PKG.equals(pkg)) return;
+                        openYandexPlayer(((android.view.View) param.thisObject).getContext());
+                        param.setResult(null);
+                    } catch (Throwable t) {
+                        XposedBridge.log(TAG + ": playlist click failed: " + t);
+                    }
+                }
+            };
+            for (String name : new String[]{"MusicPlayPanel", "MusicPlayPanelFlip", "MusicPlayPanelLand"}) {
+                Class<?> c = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.steep.cardview." + name, cl);
+                if (c != null) XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
+            }
+            XposedBridge.log(TAG + ": hooked playlist button for " + YANDEX_PKG);
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": playlist hook failed: " + t);
+        }
+    }
+
+    /** The player screen of the session (queue is one tap away there); the app's launcher as a fallback. */
+    private static void openYandexPlayer(Context ctx) throws Exception {
+        MediaController c = ctrl();
+        PendingIntent pi = c == null ? null : c.getSessionActivity();
+        if (pi != null) {
+            pi.send();
+            return;
+        }
+        Intent i = ctx.getPackageManager().getLaunchIntentForPackage(YANDEX_PKG);
+        if (i != null) ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     private static final class Mode extends XC_MethodHook {
