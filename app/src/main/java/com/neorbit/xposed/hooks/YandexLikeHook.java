@@ -63,6 +63,10 @@ public class YandexLikeHook {
 
     // Bit of the vivo "support event" mask that shows the playlist (list) icon, see utils.h1.a().
     private static final int SUPPORT_PLAY_LIST = 256;
+    // Same mask: the repeat-mode icon.
+    private static final int SUPPORT_LOOP = 128;
+    // Repeat-one state we last sent; the session does not report it back.
+    private static boolean sRepeatOne = false;
 
     /**
      * Shows the "Плейлист" icon for Yandex Music and opens the Yandex player on tap.
@@ -78,7 +82,7 @@ public class YandexLikeHook {
                     protected void afterHookedMethod(MethodHookParam param) {
                         if (YANDEX_PKG.equals(param.args[0]) && param.getResult() instanceof Integer) {
                             FileDiag.log("YPl-mask", "h1.a -> " + param.getResult());
-                            param.setResult((Integer) param.getResult() | SUPPORT_PLAY_LIST);
+                            param.setResult((Integer) param.getResult() | SUPPORT_PLAY_LIST | SUPPORT_LOOP);
                         }
                     }
                 });
@@ -117,9 +121,34 @@ public class YandexLikeHook {
                     }
                 });
             }
+            XC_MethodHook loop = new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    try {
+                        Object pkg = XposedHelpers.getObjectField(param.thisObject, "playPackageName");
+                        if (!YANDEX_PKG.equals(pkg) && !yandexSessionLive()) return;
+                        MediaController c = ctrl();
+                        if (c == null) return;
+                        sRepeatOne = !sRepeatOne;
+                        // What androidx MediaSessionCompat / media3 listen for: 0 = off, 1 = one track.
+                        android.os.Bundle b = new android.os.Bundle();
+                        b.putInt("android.support.v4.media.session.REPEAT_MODE", sRepeatOne ? 1 : 0);
+                        c.getTransportControls().sendCustomAction(
+                                "android.support.v4.media.session.action.SET_REPEAT_MODE", b);
+                        // Vivo loop modes: 2 = repeat one, 3 = repeat list (plain play).
+                        XposedHelpers.callMethod(param.thisObject, "setLoopMode", sRepeatOne ? 2 : 3);
+                        FileDiag.log("YPl-loop", "repeat one -> " + sRepeatOne);
+                        param.setResult(null);
+                    } catch (Throwable t) {
+                        FileDiag.log("YPl-loop", "failed: " + t);
+                    }
+                }
+            };
             for (String name : new String[]{"MusicPlayPanel", "MusicPlayPanelFlip", "MusicPlayPanelLand"}) {
                 Class<?> c = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.steep.cardview." + name, cl);
-                if (c != null) XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
+                if (c == null) continue;
+                XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
+                XposedHelpers.findAndHookMethod(c, "onLoopModeIconClicked", boolean.class, loop);
             }
             XposedBridge.log(TAG + ": hooked playlist button for " + YANDEX_PKG);
         } catch (Throwable t) {
