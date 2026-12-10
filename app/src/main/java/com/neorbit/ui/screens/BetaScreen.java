@@ -765,6 +765,7 @@ public final class BetaScreen {
                 t.setCompoundDrawables(icon, null, null, null);
                 t.setCompoundDrawablePadding((int) (12 * dens));
                 t.setTextColor(0xFFEDEDF4);
+                t.setCheckMarkTintList(android.content.res.ColorStateList.valueOf(context.getResources().getColor(R.color.accent_mint, null)));
                 t.setText(ri.loadLabel(pm));
                 return t;
             }

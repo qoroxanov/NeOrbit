@@ -86,7 +86,7 @@ class GlassDialog(private val context: Context) {
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(0.4f))
+                    .background(Color.Black.copy(0.62f))
                     .pointerInput(Unit) { detectTapGestures { dialog.cancel() } },
                 contentAlignment = Alignment.Center
             ) {
@@ -105,7 +105,7 @@ class GlassDialog(private val context: Context) {
                                 blur(8.dp.toPx())
                                 lens(24.dp.toPx(), 48.dp.toPx(), depthEffect = true)
                             },
-                            onDrawSurface = { drawRect(base.copy(0.6f)) }
+                            onDrawSurface = { drawRect(base.copy(0.9f)) }
                         )
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -114,7 +114,7 @@ class GlassDialog(private val context: Context) {
                     BasicText(
                         message,
                         Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()),
-                        style = TextStyle(white.copy(0.75f), 14.sp)
+                        style = TextStyle(white.copy(0.92f), 15.sp)
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         listOfNotNull(negative, positive).forEach { button ->
@@ -129,7 +129,7 @@ class GlassDialog(private val context: Context) {
                                 backdrop,
                                 Modifier.weight(1f),
                                 tint = if (primary) accent else Color.Unspecified,
-                                surfaceColor = if (primary) Color.Unspecified else Color.White.copy(0.1f)
+                                surfaceColor = if (primary) Color.Unspecified else Color.White.copy(0.18f)
                             ) {
                                 BasicText(
                                     button.first,
