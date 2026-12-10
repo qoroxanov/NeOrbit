@@ -126,6 +126,36 @@ public final class BetaScreen {
         addLp.topMargin = UiHelper.dp(context, 12);
         container.addView(addBtn, addLp);
 
+        // Glass card widgets: switch (turns the widget on in the picker) and the card style.
+        LinearLayout cardsCard = UiHelper.createCard(context);
+        UiHelper.createSwitchRow(context, cardsCard,
+                Localization.get("beta_cards_title"),
+                Localization.get("beta_cards_desc"),
+                prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, false),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, checked).apply();
+                    context.getPackageManager().setComponentEnabledSetting(
+                            new android.content.ComponentName(context, com.neorbit.glass.GlassClockWidget.class),
+                            checked ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                });
+        container.addView(cardsCard);
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_card_style_hdr"));
+        LinearLayout cardStyleCard = UiHelper.createCard(context);
+        String[] cardKeys = {"beta_card_glass", "beta_card_plain", "beta_card_accent", "beta_card_none"};
+        int curCard = prefs.getInt(ConfigConstants.KEY_OOS7_CARD_STYLE, 0);
+        for (int i = 0; i < cardKeys.length; i++) {
+            final int cs = i;
+            if (i > 0) UiHelper.addDivider(context, cardStyleCard);
+            UiHelper.createSelectableRow(context, cardStyleCard, Localization.get(cardKeys[i]), "", curCard == i, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_CARD_STYLE, cs).apply();
+                com.neorbit.glass.GlassClockWidget.refreshAll(context);
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(cardStyleCard);
+
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
         String[] keys = {"auto", "strong", "medium", "pure"};

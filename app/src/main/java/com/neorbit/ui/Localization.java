@@ -584,6 +584,13 @@ public class Localization {
         ru.put("beta_icon_add", "Добавить стеклянную иконку 1×1");
         ru.put("beta_icon_enable_first", "Сначала включите «Живые стеклянные иконки 1×1»");
         ru.put("beta_icon_pin_unsupported", "Лаунчер не поддерживает быстрое добавление: добавьте виджет с рабочего стола");
+        ru.put("beta_cards_title", "Виджеты-карточки на живом стекле");
+        ru.put("beta_cards_desc", "Добавляет виджет «NeOrbit glass clock» (часы 2×1) со стилем карточки. Добавьте его с рабочего стола");
+        ru.put("beta_card_style_hdr", "ОФОРМЛЕНИЕ КАРТОЧЕК ВИДЖЕТОВ");
+        ru.put("beta_card_glass", "Живое стекло");
+        ru.put("beta_card_plain", "Стекло (плотный тёмный фон)");
+        ru.put("beta_card_accent", "Акцент");
+        ru.put("beta_card_none", "Без фона");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1238,6 +1245,13 @@ public class Localization {
         en.put("beta_icon_add", "Add a glass icon 1×1");
         en.put("beta_icon_enable_first", "Turn on \"Live glass icons 1×1\" first");
         en.put("beta_icon_pin_unsupported", "The launcher can't pin widgets directly: add the widget from the home screen");
+        en.put("beta_cards_title", "Widget cards on live glass");
+        en.put("beta_cards_desc", "Adds the \"NeOrbit glass clock\" widget (clock 2×1) with a card style. Add it from the home screen");
+        en.put("beta_card_style_hdr", "WIDGET CARD STYLE");
+        en.put("beta_card_glass", "Live glass");
+        en.put("beta_card_plain", "Glass (solid dark background)");
+        en.put("beta_card_accent", "Accent");
+        en.put("beta_card_none", "No background");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

@@ -54,6 +54,9 @@ public final class ConfigConstants {
     public static final String KEY_OOS7_GLASS_ICONS = "oos7_glass_icons"; // boolean (default false), enables the 1x1 glass icon widget
     // Glass icon 1x1 widget options (like OriginOS Studio): glyph colour 0 as-is 1 white crystal 2 wallpaper,
     // shape 0 circle 1 squircle 2 square, tile size in dp, app label under the glass
+    // Glass card widgets: enable switch and card style 0 live glass, 1 plain, 2 accent, 3 none
+    public static final String KEY_OOS7_GLASS_CARDS = "oos7_glass_cards"; // boolean (default false)
+    public static final String KEY_OOS7_CARD_STYLE = "oos7_card_style"; // int (default 0)
     public static final String KEY_OOS7_ICON_COLOR = "oos7_icon_color";
     public static final String KEY_OOS7_ICON_SHAPE = "oos7_icon_shape";
     public static final String KEY_OOS7_ICON_SIZE = "oos7_icon_size";

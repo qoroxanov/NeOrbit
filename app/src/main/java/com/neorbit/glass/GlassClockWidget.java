@@ -1,0 +1,94 @@
+package com.neorbit.glass;
+
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.widget.RemoteViews;
+
+import com.neorbit.ConfigConstants;
+import com.neorbit.GlassSpec;
+import com.neorbit.R;
+
+/**
+ * Glass card clock 2x1: the first widget with the OriginOS Studio "widget card styling".
+ * Card styles: 0 live glass (VivoBlurRender), 1 plain dark, 2 accent, 3 no background.
+ * The glass profile (follow system / clear / frosted / pure lens) is the shared one from the glass settings.
+ *
+ * The material parameters come from the guide by OriginOS Studio (used with the author's permission), see {@link GlassSpec}.
+ */
+public class GlassClockWidget extends AppWidgetProvider {
+
+    @Override
+    public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+        for (int id : ids) update(ctx, mgr, id);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager mgr, int id, Bundle options) {
+        update(ctx, mgr, id);
+    }
+
+    /** Re-render every placed glass clock, called after the card style changed. */
+    public static void refreshAll(Context ctx) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+        for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, GlassClockWidget.class))) update(ctx, mgr, id);
+    }
+
+    public static void update(Context ctx, AppWidgetManager mgr, int id) {
+        SharedPreferences cfg = ctx.getSharedPreferences(ConfigConstants.PREFS_NAME, Context.MODE_PRIVATE);
+        int card = cfg.getInt(ConfigConstants.KEY_OOS7_CARD_STYLE, 0);
+        float d = ctx.getResources().getDisplayMetrics().density;
+        Bundle o = mgr.getAppWidgetOptions(id);
+        float wDp = Math.max(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 150), 100);
+        float hDp = Math.max(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 70), 40);
+
+        RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_glass_clock);
+        rv.setImageViewBitmap(R.id.card_anchors, anchors(Math.round(wDp * d), Math.round(hDp * d)));
+
+        // Light glass needs dark text, dark glass and the dark styles need white.
+        boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        boolean darkText = (card == 0 || card == 3) && !night;
+        rv.setTextColor(R.id.card_time, darkText ? 0xFF16181D : Color.WHITE);
+        rv.setTextColor(R.id.card_date, darkText ? 0xCC16181D : 0xCCFFFFFF);
+
+        int r = R.id.card_root;
+        if (card == 1) rv.setInt(r, "setBackgroundResource", R.drawable.bg_card_plain);
+        else if (card == 2) rv.setInt(r, "setBackgroundResource", R.drawable.bg_card_accent);
+        else rv.setInt(r, "setBackgroundResource", 0);
+
+        if (card == 0) {
+            GlassSpec spec = GlassSpec.build(ctx, cfg.getInt(ConfigConstants.KEY_OOS7_GLASS_STYLE, 0));
+            if (spec != null) {
+                float radius = Math.min(22f * d, Math.min(wDp, hDp) * d * 0.44f); // under 45% of the short side keeps G2 corners safe
+                rv.setBundle(r, "setMaterial", spec.material);
+                rv.setBoolean(r, "setMaterialForceUpdateBg", false);
+                rv.setInt(r, "setMaterialGroupID", 3);
+                rv.setBoolean(r, "enableMaterialG2Style", true);
+                rv.setBundle(r, "setMaterialCustomized", spec.customized);
+                rv.setInt(r, "chooseMaterialBlurIteration", spec.iteration);
+                rv.setFloat(r, "setMaterialCornerRadius", radius);
+                if (!spec.weak) {
+                    rv.setBundle(r, "setGlassEffectCustomized", spec.refraction(spec.refractionRange));
+                    rv.setBundle(r, "setGlassEffectInnerStrokeLight", spec.stroke);
+                }
+            }
+        }
+        mgr.updateAppWidget(id, rv);
+    }
+
+    /** A transparent bitmap with only the invisible alpha anchors on the widget edges, see GlassIconWidget. */
+    private static Bitmap anchors(int w, int h) {
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        int ex = w - 1, ey = h - 1, mx = w / 2, my = h / 2, a = Color.argb(2, 0, 0, 0);
+        int[][] pts = {{0, 0}, {ex, ey}, {mx, 0}, {mx, ey}, {0, my}, {ex, my}};
+        for (int[] p : pts) bmp.setPixel(p[0], p[1], a);
+        return bmp;
+    }
+}
