@@ -292,6 +292,29 @@
             android:excludeFromRecents="true"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
+        <!-- Glass card countdown 2x2 and its editor. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassCountdownWidget"
+            android:label="@string/glass_countdown_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_countdown_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <activity
+            android:name=".glass.GlassCountdownEditActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true" />
+
         <activity
             android:name=".glass.GlassIconConfigActivity"
             android:exported="true"

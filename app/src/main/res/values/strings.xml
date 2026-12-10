@@ -62,4 +62,5 @@
     <string name="glass_monitor_widget_label">NeOrbit glass system monitor</string>
     <string name="glass_weather_widget_label">NeOrbit glass weather</string>
     <string name="glass_note_widget_label">NeOrbit glass quick note</string>
+    <string name="glass_countdown_widget_label">NeOrbit glass countdown</string>
 </resources>

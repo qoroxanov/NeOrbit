@@ -40,6 +40,7 @@ public final class BetaScreen {
         syncWidget(activity, com.neorbit.glass.GlassMonitorWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassWeatherWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassNoteWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassCountdownWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -143,7 +144,7 @@ public final class BetaScreen {
                             com.neorbit.glass.GlassCalendarWidget.class, com.neorbit.glass.GlassStackWidget.class,
                             com.neorbit.glass.GlassClockDateWidget.class, com.neorbit.glass.GlassClockSunWidget.class,
                             com.neorbit.glass.GlassMonitorWidget.class, com.neorbit.glass.GlassWeatherWidget.class,
-                            com.neorbit.glass.GlassNoteWidget.class};
+                            com.neorbit.glass.GlassNoteWidget.class, com.neorbit.glass.GlassCountdownWidget.class};
                     for (Class<?> w : cardWidgets) {
                         context.getPackageManager().setComponentEnabledSetting(
                                 new android.content.ComponentName(context, w),
@@ -171,6 +172,7 @@ public final class BetaScreen {
                 com.neorbit.glass.GlassMonitorWidget.refreshAll(context);
                 com.neorbit.glass.GlassWeatherWidget.refreshAll(context);
                 com.neorbit.glass.GlassNoteWidget.refreshAll(context);
+                com.neorbit.glass.GlassCountdownWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -357,6 +359,7 @@ public final class BetaScreen {
                 {"beta_w_monitor_title", "4×2", 7, "4×2", com.neorbit.glass.GlassMonitorWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_weather_title", "4×2", 8, "4×2", com.neorbit.glass.GlassWeatherWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_note_title", "4×2", 9, "4×2", com.neorbit.glass.GlassNoteWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_countdown_title", "2×2", 10, "2×2", com.neorbit.glass.GlassCountdownWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
         for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(context);
@@ -449,7 +452,8 @@ public final class BetaScreen {
                 : widget == com.neorbit.glass.GlassClockSunWidget.class ? "glass clock and sunrise"
                 : widget == com.neorbit.glass.GlassMonitorWidget.class ? "glass system monitor"
                 : widget == com.neorbit.glass.GlassWeatherWidget.class ? "glass weather"
-                : widget == com.neorbit.glass.GlassNoteWidget.class ? "glass quick note" : "glass calendar");
+                : widget == com.neorbit.glass.GlassNoteWidget.class ? "glass quick note"
+                : widget == com.neorbit.glass.GlassCountdownWidget.class ? "glass countdown" : "glass calendar");
         View.OnClickListener add = v -> pinWidget(context, prefs, widget, key, label);
         plus.setOnClickListener(add);
         tile.setOnClickListener(add);
@@ -537,6 +541,21 @@ public final class BetaScreen {
                     icon.draw(c);
                 }
             }
+        } else if (kind == 10) {
+            RectF card = new RectF(w * 0.30f, h * 0.06f, w * 0.70f, h * 0.94f);
+            c.drawRoundRect(card, 22 * d, 22 * d, glass);
+            c.drawRoundRect(card, 22 * d, 22 * d, edge);
+            text.setTextAlign(Paint.Align.CENTER);
+            text.setTextSize(Math.min(12 * d, w * 0.06f));
+            text.setAlpha(210);
+            c.drawText(Localization.get("cd_default_title"), card.centerX(), card.top + 24 * d, text);
+            text.setAlpha(255);
+            text.setTypeface(Typeface.DEFAULT_BOLD);
+            text.setTextSize(Math.min(42 * d, w * 0.2f));
+            c.drawText("22", card.centerX(), card.top + 66 * d, text);
+            text.setTypeface(Typeface.DEFAULT);
+            text.setTextSize(Math.min(12 * d, w * 0.06f));
+            c.drawText(Localization.get("cd_day2") + " " + Localization.get("cd_left"), card.centerX(), card.top + 84 * d, text);
         } else if (kind == 9) {
             RectF card = new RectF(w * 0.06f, h * 0.10f, w * 0.94f, h * 0.90f);
             c.drawRoundRect(card, 22 * d, 22 * d, glass);
