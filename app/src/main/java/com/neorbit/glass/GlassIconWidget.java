@@ -134,10 +134,22 @@ public class GlassIconWidget extends AppWidgetProvider {
             int g = Math.round(tileDp * 0.6f * d); // glyph is 60% of the tile, so the shape never crops it
             Integer tint = glyphTint(ctx, color);
             android.graphics.drawable.Drawable appIcon = ctx.getPackageManager().getApplicationIcon(pkg);
-            Bitmap glyph = GlassSpec.transparentGlyph(appIcon, GLYPH_PX, tint != null);
-            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+            int own = tint != null ? ownGlyph(pkg) : 0;
+            Bitmap glyph;
             boolean mono = android.os.Build.VERSION.SDK_INT >= 33 && appIcon instanceof android.graphics.drawable.AdaptiveIconDrawable
                     && ((android.graphics.drawable.AdaptiveIconDrawable) appIcon).getMonochrome() != null;
+            if (own != 0) {
+                // a detailed system icon (photo-real lens, tray): draw a simple one-colour glyph instead
+                glyph = Bitmap.createBitmap(GLYPH_PX, GLYPH_PX, Bitmap.Config.ARGB_8888);
+                android.graphics.drawable.Drawable gd = ctx.getDrawable(own);
+                int in = GLYPH_PX / 10;
+                gd.setBounds(in, in, GLYPH_PX - in, GLYPH_PX - in);
+                gd.draw(new Canvas(glyph));
+                mono = true;
+            } else {
+                glyph = GlassSpec.transparentGlyph(appIcon, GLYPH_PX, tint != null);
+            }
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             if (tint != null && mono) {
                 p.setColorFilter(new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)); // a clean silhouette: one flat colour
             } else if (tint != null) {
@@ -162,6 +174,16 @@ public class GlassIconWidget extends AppWidgetProvider {
         int[][] pts = {{0, 0}, {ex, ey}, {mx, 0}, {mx, ey}, {0, my}, {ex, my}};
         for (int[] p : pts) if (Color.alpha(bmp.getPixel(p[0], p[1])) == 0) bmp.setPixel(p[0], p[1], anchor);
         return bmp;
+    }
+
+    /** A hand-drawn glyph for system apps whose own icon is too detailed to recolour well; 0 when there is none. */
+    private static int ownGlyph(String pkg) {
+        switch (pkg) {
+            case "com.android.camera": return R.drawable.glyph_camera;
+            case "com.vivo.gallery": return R.drawable.glyph_gallery;
+            case "com.vivo.wallet": return R.drawable.glyph_wallet;
+            default: return 0;
+        }
     }
 
     /** null keeps the icon colours; white crystal or a light wallpaper tint recolours the glyph. */
