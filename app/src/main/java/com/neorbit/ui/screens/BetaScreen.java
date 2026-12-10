@@ -296,6 +296,17 @@ public final class BetaScreen {
     private static void pinWidget(Context context, SharedPreferences prefs, Class<?> widget, String key, String label) {
         prefs.edit().putBoolean(key, true).apply(); // adding a widget implies the feature is on
         syncWidget(context, widget, true);
+        // Ask the launcher to pin it. On this vivo launcher the request is accepted but the widget is not added for a
+        // normal app, so the guide dialog below always follows; where pinning does work, the launcher acts on its own.
+        try {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(context);
+            if (m.isRequestPinAppWidgetSupported()) {
+                android.app.PendingIntent done = android.app.PendingIntent.getBroadcast(context, 7,
+                        new android.content.Intent("com.neorbit.PIN_DONE").setPackage(context.getPackageName()),
+                        android.app.PendingIntent.FLAG_MUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+                m.requestPinAppWidget(new android.content.ComponentName(context, widget), null, done);
+            }
+        } catch (Throwable ignored) {}
         new android.app.AlertDialog.Builder(context)
                 .setTitle(Localization.get("beta_icon_manual_title"))
                 .setMessage(Localization.get("beta_icon_manual_body") + "\n\n" + label)
