@@ -2,6 +2,11 @@ package com.neorbit.ui.screens;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -61,6 +66,7 @@ public final class BetaScreen {
         header.addView(headerText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         container.addView(header);
 
+        addGallery(activity, context, container, prefs);
         UiHelper.addSectionHeader(context, container, Localization.get("settings_beta_section"));
         LinearLayout card = UiHelper.createCard(context);
         UiHelper.createSwitchRow(context, card,
@@ -116,34 +122,6 @@ public final class BetaScreen {
                     com.neorbit.glass.GlassIconWidget.refreshAll(context);
                 });
         container.addView(labelCard);
-        com.neorbit.ui.glass.LiquidTextButton addBtn = UiHelper.createPrimaryButton(context, Localization.get("beta_icon_add"));
-        addBtn.setOnClickListener(v -> {
-            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(context);
-            if (!prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, false)) {
-                android.widget.Toast.makeText(context, Localization.get("beta_icon_enable_first"), android.widget.Toast.LENGTH_LONG).show();
-            } else {
-                boolean sent = false;
-                try {
-                    sent = m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(
-                            new android.content.ComponentName(context, com.neorbit.glass.GlassIconWidget.class), null, null);
-                } catch (Throwable ignored) {}
-                if (sent) {
-                    // the launcher shows the confirmation on the home screen, so bring it forward
-                    android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
-                    goHome(context);
-                } else {
-                    new android.app.AlertDialog.Builder(context)
-                            .setTitle(Localization.get("beta_icon_manual_title"))
-                            .setMessage(Localization.get("beta_icon_manual_body"))
-                            .setPositiveButton(Localization.get("beta_icon_go_home"), (d, w) -> goHome(context))
-                            .setNegativeButton(android.R.string.cancel, null)
-                            .show();
-                }
-            }
-        });
-        LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 52));
-        addLp.topMargin = UiHelper.dp(context, 12);
-        container.addView(addBtn, addLp);
 
         // Glass card widgets: switch (turns the widget on in the picker) and the card style.
         LinearLayout cardsCard = UiHelper.createCard(context);
@@ -261,5 +239,122 @@ public final class BetaScreen {
                 on ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 android.content.pm.PackageManager.DONT_KILL_APP);
+    }
+
+    // ---- widget gallery: one block per widget with a preview picture and an Add button ----
+
+    private static void addGallery(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs) {
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_gallery_hdr"));
+        Object[][] items = {
+                {"beta_w_icon_title", "beta_w_icon_desc", 0, com.neorbit.glass.GlassIconWidget.class, ConfigConstants.KEY_OOS7_GLASS_ICONS},
+                {"beta_w_clock_title", "beta_w_clock_desc", 1, com.neorbit.glass.GlassClockWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_battery_title", "beta_w_battery_desc", 2, com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+        };
+        for (Object[] it : items) {
+            LinearLayout card = UiHelper.createCard(context);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16));
+
+            TextView title = new TextView(context);
+            title.setText(Localization.get((String) it[0]));
+            title.setTextSize(16);
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setTextColor(context.getResources().getColor(R.color.text_primary, null));
+            card.addView(title);
+
+            ImageView preview = new ImageView(context);
+            preview.setImageBitmap(preview(context, (Integer) it[2]));
+            preview.setAdjustViewBounds(true);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 120));
+            plp.topMargin = UiHelper.dp(context, 10);
+            card.addView(preview, plp);
+
+            TextView desc = new TextView(context);
+            desc.setText(Localization.get((String) it[1]));
+            desc.setTextSize(12);
+            desc.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
+            desc.setPadding(0, UiHelper.dp(context, 8), 0, 0);
+            card.addView(desc);
+
+            com.neorbit.ui.glass.LiquidTextButton add = UiHelper.createPrimaryButton(context, Localization.get("beta_icon_add"));
+            final Class<?> widget = (Class<?>) it[3];
+            final String key = (String) it[4];
+            add.setOnClickListener(v -> pinWidget(context, prefs, widget, key));
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
+            alp.topMargin = UiHelper.dp(context, 12);
+            card.addView(add, alp);
+            container.addView(card);
+        }
+    }
+
+    /** Turns the widget on, then asks the launcher to pin it; if it will not, explains how to add it by hand. */
+    private static void pinWidget(Context context, SharedPreferences prefs, Class<?> widget, String key) {
+        prefs.edit().putBoolean(key, true).apply(); // adding a widget implies the feature is on
+        syncWidget(context, widget, true);
+        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(context);
+        boolean sent = false;
+        try {
+            sent = m.isRequestPinAppWidgetSupported()
+                    && m.requestPinAppWidget(new android.content.ComponentName(context, widget), null, null);
+        } catch (Throwable ignored) {}
+        if (sent) {
+            android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
+            goHome(context);
+        } else {
+            new android.app.AlertDialog.Builder(context)
+                    .setTitle(Localization.get("beta_icon_manual_title"))
+                    .setMessage(Localization.get("beta_icon_manual_body"))
+                    .setPositiveButton(Localization.get("beta_icon_go_home"), (d, w) -> goHome(context))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
+    }
+
+    /** A drawn picture of the widget on a wallpaper-like backdrop: 0 glass icons, 1 clock card, 2 battery card. */
+    private static Bitmap preview(Context context, int kind) {
+        float d = context.getResources().getDisplayMetrics().density;
+        int w = Math.round(320 * d), h = Math.round(120 * d);
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new android.graphics.LinearGradient(0, 0, w, h, 0xFF2F5FD0, 0xFF8FB4E8, android.graphics.Shader.TileMode.CLAMP));
+        c.drawRoundRect(new RectF(0, 0, w, h), 16 * d, 16 * d, p);
+        p.setShader(null);
+
+        Paint glass = new Paint(Paint.ANTI_ALIAS_FLAG);
+        glass.setColor(0x55FFFFFF);
+        Paint edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setStrokeWidth(1.5f * d);
+        edge.setColor(0xAAFFFFFF);
+        Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        text.setColor(Color.WHITE);
+        text.setTypeface(Typeface.DEFAULT_BOLD);
+
+        if (kind == 0) {
+            float r = 30 * d, cy = h / 2f;
+            android.graphics.drawable.Drawable icon = null;
+            try { icon = context.getPackageManager().getApplicationIcon(context.getPackageName()); } catch (Throwable ignored) {}
+            for (int i = 0; i < 3; i++) {
+                float cx = w * (0.25f + 0.25f * i);
+                c.drawCircle(cx, cy, r, glass);
+                c.drawCircle(cx, cy, r, edge);
+                if (icon != null) {
+                    icon.setBounds(Math.round(cx - r * 0.6f), Math.round(cy - r * 0.6f), Math.round(cx + r * 0.6f), Math.round(cy + r * 0.6f));
+                    icon.draw(c);
+                }
+            }
+        } else {
+            RectF card = new RectF(w * 0.12f, h * 0.18f, w * 0.88f, h * 0.82f);
+            c.drawRoundRect(card, 22 * d, 22 * d, glass);
+            c.drawRoundRect(card, 22 * d, 22 * d, edge);
+            text.setTextSize(34 * d);
+            c.drawText(kind == 1 ? "15:21" : "63%", card.left + 18 * d, card.centerY() + 6 * d, text);
+            text.setTypeface(Typeface.DEFAULT);
+            text.setTextSize(13 * d);
+            text.setAlpha(210);
+            c.drawText(kind == 1 ? "10 December" : Localization.get("bat_discharging"), card.left + 18 * d, card.centerY() + 28 * d, text);
+        }
+        return bmp;
     }
 }

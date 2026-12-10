@@ -602,6 +602,13 @@ public class Localization {
         ru.put("bat_discharging", "Заряд батареи");
         ru.put("beta_battery_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «БАТАРЕЯ»");
         ru.put("beta_battery_tap_settings", "Открыть настройки батареи");
+        ru.put("beta_gallery_hdr", "ВИДЖЕТЫ: ВЫБЕРИТЕ И ДОБАВЬТЕ");
+        ru.put("beta_w_icon_title", "Стеклянная иконка 1×1");
+        ru.put("beta_w_icon_desc", "Иконка приложения на круглом живом стекле. Выберите приложение, настройки ниже");
+        ru.put("beta_w_clock_title", "Часы 2×1");
+        ru.put("beta_w_clock_desc", "Время и дата на карточке из живого стекла");
+        ru.put("beta_w_battery_title", "Батарея 2×1");
+        ru.put("beta_w_battery_desc", "Заряд батареи и состояние зарядки на карточке");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1274,6 +1281,13 @@ public class Localization {
         en.put("bat_discharging", "Battery");
         en.put("beta_battery_tap_hdr", "WHEN TAPPING THE BATTERY WIDGET");
         en.put("beta_battery_tap_settings", "Open battery settings");
+        en.put("beta_gallery_hdr", "WIDGETS: PICK AND ADD");
+        en.put("beta_w_icon_title", "Glass icon 1×1");
+        en.put("beta_w_icon_desc", "An app icon on round live glass. Pick the app, options below");
+        en.put("beta_w_clock_title", "Clock 2×1");
+        en.put("beta_w_clock_desc", "Time and date on a live glass card");
+        en.put("beta_w_battery_title", "Battery 2×1");
+        en.put("beta_w_battery_desc", "Battery level and charging state on a card");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
