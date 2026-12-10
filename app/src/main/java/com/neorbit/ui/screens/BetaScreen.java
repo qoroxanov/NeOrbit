@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -264,52 +265,111 @@ public final class BetaScreen {
 
     private static void addGallery(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs) {
         UiHelper.addSectionHeader(context, container, Localization.get("beta_gallery_hdr"));
-        Object[][] items = {
-                {"beta_w_icon_title", "beta_w_icon_desc", 0, com.neorbit.glass.GlassIconWidget.class, ConfigConstants.KEY_OOS7_GLASS_ICONS},
-                {"beta_w_clock_title", "beta_w_clock_desc", 1, com.neorbit.glass.GlassClockWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
-                {"beta_w_battery_title", "beta_w_battery_desc", 2, com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
-                {"beta_w_calendar_title", "beta_w_calendar_desc", 3, com.neorbit.glass.GlassCalendarWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
-                {"beta_w_stack_title", "beta_w_stack_desc", 4, com.neorbit.glass.GlassStackWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+        // Like the OriginOS Studio list: a full-width stack block, then a two-column grid of tiles with a preview,
+        // the name, the size and a "+" button.
+        Object[][] stack = {{"beta_w_stack_title", "beta_w_stack_desc", 4, "4", com.neorbit.glass.GlassStackWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS}};
+        addGalleryBlock(context, container, prefs, stack[0]);
+        Object[][] tiles = {
+                {"beta_w_icon_title", "1×1", 0, "1×1", com.neorbit.glass.GlassIconWidget.class, ConfigConstants.KEY_OOS7_GLASS_ICONS},
+                {"beta_w_clock_title", "2×1", 1, "2×1", com.neorbit.glass.GlassClockWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_battery_title", "2×1", 2, "2×1", com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_calendar_title", "2×2", 3, "2×2", com.neorbit.glass.GlassCalendarWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
-        for (Object[] it : items) {
-            LinearLayout card = UiHelper.createCard(context);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16));
-
-            TextView title = new TextView(context);
-            title.setText(Localization.get((String) it[0]));
-            title.setTextSize(16);
-            title.setTypeface(Typeface.DEFAULT_BOLD);
-            title.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-            card.addView(title);
-
-            ImageView preview = new ImageView(context);
-            preview.setImageBitmap(preview(context, (Integer) it[2]));
-            preview.setAdjustViewBounds(true);
-            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 120));
-            plp.topMargin = UiHelper.dp(context, 10);
-            card.addView(preview, plp);
-
-            TextView desc = new TextView(context);
-            desc.setText(Localization.get((String) it[1]));
-            desc.setTextSize(12);
-            desc.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
-            desc.setPadding(0, UiHelper.dp(context, 8), 0, 0);
-            card.addView(desc);
-
-            com.neorbit.ui.glass.LiquidTextButton add = UiHelper.createPrimaryButton(context, Localization.get("beta_w_add"));
-            final Class<?> widget = (Class<?>) it[3];
-            final String key = (String) it[4];
-            final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
-                    : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock"
-                    : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery"
-                    : widget == com.neorbit.glass.GlassCalendarWidget.class ? "glass calendar" : "glass stack");
-            add.setOnClickListener(v -> pinWidget(context, prefs, widget, key, label));
-            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
-            alp.topMargin = UiHelper.dp(context, 12);
-            card.addView(add, alp);
-            container.addView(card);
+        for (int i = 0; i < tiles.length; i += 2) {
+            LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            rlp.topMargin = UiHelper.dp(context, 10);
+            for (int j = i; j < Math.min(i + 2, tiles.length); j++) {
+                LinearLayout tile = galleryTile(context, prefs, tiles[j]);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                tlp.setMarginStart(j % 2 == 1 ? UiHelper.dp(context, 10) : 0);
+                row.addView(tile, tlp);
+            }
+            container.addView(row, rlp);
         }
+    }
+
+    /** The full-width stack block: preview, description and the "To desktop" button. */
+    private static void addGalleryBlock(Context context, LinearLayout container, SharedPreferences prefs, Object[] it) {
+        LinearLayout card = UiHelper.createCard(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16));
+        TextView title = new TextView(context);
+        title.setText(Localization.get((String) it[0]));
+        title.setTextSize(16);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(context.getResources().getColor(R.color.text_primary, null));
+        card.addView(title);
+        ImageView preview = new ImageView(context);
+        preview.setImageBitmap(preview(context, (Integer) it[2], 320));
+        preview.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 120));
+        plp.topMargin = UiHelper.dp(context, 10);
+        card.addView(preview, plp);
+        TextView desc = new TextView(context);
+        desc.setText(Localization.get((String) it[1]));
+        desc.setTextSize(12);
+        desc.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
+        desc.setPadding(0, UiHelper.dp(context, 8), 0, 0);
+        card.addView(desc);
+        com.neorbit.ui.glass.LiquidTextButton add = UiHelper.createPrimaryButton(context, Localization.get("beta_w_to_desktop"));
+        final Class<?> widget = (Class<?>) it[4];
+        final String key = (String) it[5];
+        add.setOnClickListener(v -> pinWidget(context, prefs, widget, key, "NeOrbit glass stack"));
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
+        alp.topMargin = UiHelper.dp(context, 12);
+        card.addView(add, alp);
+        container.addView(card);
+    }
+
+    /** A grid tile: picture, size badge, name and a round "+" that adds the widget. */
+    private static LinearLayout galleryTile(Context context, SharedPreferences prefs, Object[] it) {
+        LinearLayout tile = UiHelper.createCard(context);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setPadding(UiHelper.dp(context, 10), UiHelper.dp(context, 10), UiHelper.dp(context, 10), UiHelper.dp(context, 12));
+        ImageView preview = new ImageView(context);
+        preview.setImageBitmap(preview(context, (Integer) it[2], 170));
+        preview.setAdjustViewBounds(true);
+        tile.addView(preview, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 96)));
+        LinearLayout bottom = new LinearLayout(context);
+        bottom.setOrientation(LinearLayout.HORIZONTAL);
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout names = new LinearLayout(context);
+        names.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(context);
+        name.setText(Localization.get((String) it[0]).replaceAll("\\s*\\d×\\d$", ""));
+        name.setTextSize(14);
+        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setTextColor(context.getResources().getColor(R.color.text_primary, null));
+        names.addView(name);
+        TextView size = new TextView(context);
+        size.setText((String) it[3]);
+        size.setTextSize(11);
+        size.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
+        names.addView(size);
+        bottom.addView(names, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView plus = new TextView(context);
+        plus.setText("+");
+        plus.setTextSize(22);
+        plus.setGravity(Gravity.CENTER);
+        plus.setTextColor(context.getResources().getColor(R.color.text_primary, null));
+        plus.setBackgroundResource(R.drawable.bg_circle_badge);
+        final Class<?> widget = (Class<?>) it[4];
+        final String key = (String) it[5];
+        final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
+                : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock"
+                : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery" : "glass calendar");
+        View.OnClickListener add = v -> pinWidget(context, prefs, widget, key, label);
+        plus.setOnClickListener(add);
+        tile.setOnClickListener(add);
+        bottom.addView(plus, new LinearLayout.LayoutParams(UiHelper.dp(context, 36), UiHelper.dp(context, 36)));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = UiHelper.dp(context, 8);
+        tile.addView(bottom, blp);
+        return tile;
     }
 
     /**
@@ -356,9 +416,9 @@ public final class BetaScreen {
     }
 
     /** A drawn picture of the widget on a wallpaper-like backdrop: 0 glass icons, 1 clock card, 2 battery card. */
-    private static Bitmap preview(Context context, int kind) {
+    private static Bitmap preview(Context context, int kind, int widthDp) {
         float d = context.getResources().getDisplayMetrics().density;
-        int w = Math.round(320 * d), h = Math.round(120 * d);
+        int w = Math.round(widthDp * d), h = Math.round(120 * d);
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -377,7 +437,7 @@ public final class BetaScreen {
         text.setTypeface(Typeface.DEFAULT_BOLD);
 
         if (kind == 0) {
-            float r = 30 * d, cy = h / 2f;
+            float r = Math.min(30 * d, w * 0.11f), cy = h / 2f;
             android.graphics.drawable.Drawable icon = null;
             try { icon = context.getPackageManager().getApplicationIcon(context.getPackageName()); } catch (Throwable ignored) {}
             for (int i = 0; i < 3; i++) {
@@ -397,8 +457,8 @@ public final class BetaScreen {
                 c.drawRoundRect(card, 20 * d, 20 * d, glass);
                 c.drawRoundRect(card, 20 * d, 20 * d, edge);
             }
-            text.setTextSize(34 * d);
-            c.drawText("15:21", w * 0.30f + 14 * d, h * 0.10f + 62 * d, text);
+            text.setTextSize(24 * d);
+            c.drawText("15:21", w * 0.30f + 12 * d, h * 0.10f + 52 * d, text);
             text.setTypeface(Typeface.DEFAULT);
             text.setTextSize(13 * d);
             text.setAlpha(210);
