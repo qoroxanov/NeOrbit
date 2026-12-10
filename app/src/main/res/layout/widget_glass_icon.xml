@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live glass icon 1x1: a fixed 60dp glass tile (like OriginOS Studio) centred in the cell, so the corner radius is exact.
+<!-- Live glass icon 1x1: a glass tile (size, margin and radius set from code like OriginOS Studio) centred in the cell.
      The tile gets the VivoBlurRender material through RemoteViews. The glyph image covers the whole cell above it,
      so its invisible alpha anchors sit on the real widget edges (guide section 4). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"

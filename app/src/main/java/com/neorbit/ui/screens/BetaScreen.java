@@ -84,6 +84,48 @@ public final class BetaScreen {
                 });
         container.addView(iconsCard);
 
+        // Glass icon options, like OriginOS Studio: glyph colour, shape, tile size, label, and an add button.
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_icons_opts"));
+        addChoice(context, container, prefs, onSettingsChanged, ConfigConstants.KEY_OOS7_ICON_COLOR, 0,
+                new String[]{"beta_icon_color_asis", "beta_icon_color_white", "beta_icon_color_wall"}, activity);
+        addChoice(context, container, prefs, onSettingsChanged, ConfigConstants.KEY_OOS7_ICON_SHAPE, 0,
+                new String[]{"beta_icon_shape_circle", "beta_icon_shape_squircle", "beta_icon_shape_square"}, activity);
+        LinearLayout sizeCard = UiHelper.createCard(context);
+        int curSize = prefs.getInt(ConfigConstants.KEY_OOS7_ICON_SIZE, 60);
+        int[] sizes = {54, 58, 60, 64, 68};
+        for (int i = 0; i < sizes.length; i++) {
+            final int sz = sizes[i];
+            if (i > 0) UiHelper.addDivider(context, sizeCard);
+            UiHelper.createSelectableRow(context, sizeCard, sz + " dp", i == 2 ? Localization.get("beta_icon_size_default") : "",
+                    curSize == sz, v -> {
+                        prefs.edit().putInt(ConfigConstants.KEY_OOS7_ICON_SIZE, sz).apply();
+                        com.neorbit.glass.GlassIconWidget.refreshAll(context);
+                        build(activity, container, prefs, onSettingsChanged);
+                    });
+        }
+        container.addView(sizeCard);
+        LinearLayout labelCard = UiHelper.createCard(context);
+        UiHelper.createSwitchRow(context, labelCard, Localization.get("beta_icon_label"), Localization.get("beta_icon_label_d"),
+                prefs.getBoolean(ConfigConstants.KEY_OOS7_ICON_LABEL, false), (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_ICON_LABEL, checked).apply();
+                    com.neorbit.glass.GlassIconWidget.refreshAll(context);
+                });
+        container.addView(labelCard);
+        com.neorbit.ui.glass.LiquidTextButton addBtn = UiHelper.createPrimaryButton(context, Localization.get("beta_icon_add"));
+        addBtn.setOnClickListener(v -> {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(context);
+            if (!prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, false)) {
+                android.widget.Toast.makeText(context, Localization.get("beta_icon_enable_first"), android.widget.Toast.LENGTH_LONG).show();
+            } else if (m.isRequestPinAppWidgetSupported()) {
+                m.requestPinAppWidget(new android.content.ComponentName(context, com.neorbit.glass.GlassIconWidget.class), null, null);
+            } else {
+                android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_unsupported"), android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+        LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 52));
+        addLp.topMargin = UiHelper.dp(context, 12);
+        container.addView(addBtn, addLp);
+
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
         String[] keys = {"auto", "strong", "medium", "pure"};
@@ -108,5 +150,22 @@ public final class BetaScreen {
         credit.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
         credit.setPadding(UiHelper.dp(context, 4), UiHelper.dp(context, 12), 0, 0);
         container.addView(credit);
+    }
+
+    // One card of mutually exclusive rows for an int preference; changing it re-renders the placed glass icons.
+    private static void addChoice(Context context, LinearLayout container, SharedPreferences prefs, Runnable changed,
+                                  String key, int def, String[] labelKeys, MainActivity activity) {
+        LinearLayout card = UiHelper.createCard(context);
+        int cur = prefs.getInt(key, def);
+        for (int i = 0; i < labelKeys.length; i++) {
+            final int val = i;
+            if (i > 0) UiHelper.addDivider(context, card);
+            UiHelper.createSelectableRow(context, card, Localization.get(labelKeys[i]), "", cur == i, v -> {
+                prefs.edit().putInt(key, val).apply();
+                com.neorbit.glass.GlassIconWidget.refreshAll(context);
+                build(activity, container, prefs, changed);
+            });
+        }
+        container.addView(card);
     }
 }
