@@ -131,6 +131,11 @@ public final class BetaScreen {
                     com.neorbit.glass.GlassIconWidget.refreshAll(context);
                 });
         container.addView(labelCard);
+        com.neorbit.ui.glass.LiquidTextButton massBtn = UiHelper.createPrimaryButton(context, Localization.get("mass_add"));
+        massBtn.setOnClickListener(v -> massAdd(context, prefs));
+        LinearLayout.LayoutParams massLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
+        massLp.topMargin = UiHelper.dp(context, 10);
+        container.addView(massBtn, massLp);
 
         // Glass card widgets: switch (turns the widget on in the picker) and the card style.
         LinearLayout cardsCard = UiHelper.createCard(context);
@@ -431,23 +436,11 @@ public final class BetaScreen {
     private static void pinWidget(Context context, SharedPreferences prefs, Class<?> widget, String key, String label) {
         prefs.edit().putBoolean(key, true).apply(); // adding a widget implies the feature is on
         syncWidget(context, widget, true);
-        // One tap, like OriginOS Studio: jump into the launcher's own "Origin kits" widget page (needs the normal-level
-        // JUMP_ORIGIN permission). Search there for NeOrbit; the page lists all three of our widgets.
-        try {
-            android.net.Uri jump = android.net.Uri.parse("vivo://com.bbk.launcher2/origin").buildUpon()
-                    .appendQueryParameter("mainPkg", context.getPackageName())
-                    .appendQueryParameter("pkg", context.getPackageName())
-                    .appendQueryParameter("classname", widget.getName())
-                    .appendQueryParameter("cmpType", "0")
-                    .appendQueryParameter("locType", "1") // no searchKey: it would open the search instead of the widget card
-                    .build();
-            // CLEAR_TOP | MULTIPLE_TASK run onCreate again, so a 2nd, 3rd... widget in a row opens the card too
-            context.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, jump)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
-                            | android.content.Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
+        // One tap, like OriginOS Studio: the launcher's own widget card (needs the normal-level JUMP_ORIGIN permission).
+        if (com.neorbit.glass.OriginJump.start(context, widget)) {
             android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
             return;
-        } catch (Throwable ignored) {} // not an OriginOS launcher: fall back to the pin request and the guide below
+        }
         // Ask the launcher to pin it. On this vivo launcher the request is accepted but the widget is not added for a
         // normal app, so the guide dialog below always follows; where pinning does work, the launcher acts on its own.
         try {
@@ -738,5 +731,65 @@ public final class BetaScreen {
         com.neorbit.glass.GlassCountdownWidget.refreshAll(context);
         com.neorbit.glass.GlassStackWidget.refreshAll(context);
         build(activity, container, prefs, null);
+    }
+
+    // ---- batch add of app icons: pick the apps, the launcher card opens one by one, the config activity feeds the queue ----
+
+    private static void massAdd(Context context, SharedPreferences prefs) {
+        final android.content.pm.PackageManager pm = context.getPackageManager();
+        final java.util.List<android.content.pm.ResolveInfo> apps = pm.queryIntentActivities(
+                new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER), 0);
+        java.util.Collections.sort(apps, (x, y) -> x.loadLabel(pm).toString().compareToIgnoreCase(y.loadLabel(pm).toString()));
+        final float dens = context.getResources().getDisplayMetrics().density;
+        final android.widget.ListView lv = new android.widget.ListView(context);
+        lv.setChoiceMode(android.widget.ListView.CHOICE_MODE_MULTIPLE);
+        lv.setAdapter(new android.widget.BaseAdapter() {
+            public int getCount() { return apps.size(); }
+            public Object getItem(int i) { return apps.get(i); }
+            public long getItemId(int i) { return i; }
+            public android.view.View getView(int i, android.view.View v, ViewGroup parent) {
+                android.widget.CheckedTextView t = v instanceof android.widget.CheckedTextView ? (android.widget.CheckedTextView) v
+                        : (android.widget.CheckedTextView) android.view.LayoutInflater.from(context)
+                                .inflate(android.R.layout.simple_list_item_multiple_choice, parent, false);
+                android.content.pm.ResolveInfo ri = apps.get(i);
+                android.graphics.drawable.Drawable icon = ri.loadIcon(pm);
+                int s = (int) (34 * dens);
+                icon.setBounds(0, 0, s, s);
+                t.setCompoundDrawables(icon, null, null, null);
+                t.setCompoundDrawablePadding((int) (12 * dens));
+                t.setTextColor(0xFFEDEDF4);
+                t.setText(ri.loadLabel(pm));
+                return t;
+            }
+        });
+        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Localization.get("mass_title"))
+                .setView(lv)
+                .setPositiveButton(Localization.get("mass_go"), (d, w) -> {
+                    StringBuilder q = new StringBuilder();
+                    android.util.SparseBooleanArray sel = lv.getCheckedItemPositions();
+                    int n = 0;
+                    for (int i = 0; i < apps.size(); i++) {
+                        if (sel.get(i)) {
+                            if (n++ > 0) q.append(',');
+                            q.append(apps.get(i).activityInfo.packageName);
+                        }
+                    }
+                    if (n == 0) {
+                        android.widget.Toast.makeText(context, Localization.get("mass_none"), android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, true).apply();
+                    syncWidget(context, com.neorbit.glass.GlassIconWidget.class, true);
+                    context.getSharedPreferences("glass_icons", Context.MODE_PRIVATE).edit()
+                            .putString("queue", q.toString()).putLong("queue_ts", System.currentTimeMillis()).apply();
+                    if (com.neorbit.glass.OriginJump.start(context, com.neorbit.glass.GlassIconWidget.class)) {
+                        android.widget.Toast.makeText(context, String.format(Localization.get("mass_started"), n), android.widget.Toast.LENGTH_LONG).show();
+                    } else {
+                        android.widget.Toast.makeText(context, Localization.get("beta_icon_manual_body"), android.widget.Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 }

@@ -684,6 +684,12 @@ public class Localization {
         ru.put("tap_neorbit", "Открыть NeOrbit");
         ru.put("tap_pick", "Выбрать приложение…");
         ru.put("tap_choose", "При нажатии");
+        ru.put("mass_add", "Добавить несколько иконок…");
+        ru.put("mass_title", "Выберите приложения");
+        ru.put("mass_go", "Добавить");
+        ru.put("mass_none", "Выберите хотя бы одно приложение");
+        ru.put("mass_started", "Выбрано: %d. На каждой карточке нажмите «Добавить», остальное сделаю сам");
+        ru.put("mass_next", "Добавлено. Осталось: %s");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1438,6 +1444,12 @@ public class Localization {
         en.put("tap_neorbit", "Open NeOrbit");
         en.put("tap_pick", "Pick an app…");
         en.put("tap_choose", "On tap");
+        en.put("mass_add", "Add several icons…");
+        en.put("mass_title", "Pick the apps");
+        en.put("mass_go", "Add");
+        en.put("mass_none", "Pick at least one app");
+        en.put("mass_started", "Picked: %d. Tap Add on each card, I do the rest");
+        en.put("mass_next", "Added. Left: %s");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

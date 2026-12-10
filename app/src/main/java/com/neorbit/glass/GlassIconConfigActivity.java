@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.drawable.Drawable;
@@ -22,6 +23,8 @@ import java.util.List;
 public class GlassIconConfigActivity extends Activity {
 
     private int mWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+    private boolean mAuto;      // this widget was filled from the batch queue, no picker
+    private boolean mAutoNext;  // and more apps are waiting in the queue
 
     @Override
     protected void onCreate(Bundle b) {
@@ -29,6 +32,24 @@ public class GlassIconConfigActivity extends Activity {
         mWidgetId = getIntent().getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         setResult(RESULT_CANCELED, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mWidgetId));
         if (mWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return; }
+
+        // Batch add: a queue of packages is waiting, so take the first one without asking, like OriginOS Studio does.
+        SharedPreferences q = getSharedPreferences(GlassIconWidget.PREFS, Context.MODE_PRIVATE);
+        String queue = q.getString("queue", "");
+        if (!queue.isEmpty() && System.currentTimeMillis() - q.getLong("queue_ts", 0) < 5 * 60 * 1000L) {
+            int comma = queue.indexOf(',');
+            String pkg = comma < 0 ? queue : queue.substring(0, comma);
+            String rest = comma < 0 ? "" : queue.substring(comma + 1);
+            q.edit().putString("pkg_" + mWidgetId, pkg).putString("queue", rest).putLong("queue_ts", System.currentTimeMillis()).apply();
+            GlassIconWidget.update(this, AppWidgetManager.getInstance(this), mWidgetId);
+            setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, mWidgetId));
+            mAuto = true;
+            mAutoNext = !rest.isEmpty();
+            String left = rest.isEmpty() ? "0" : String.valueOf(rest.split(",").length);
+            android.widget.Toast.makeText(this, String.format(com.neorbit.ui.Localization.get("mass_next"), left), android.widget.Toast.LENGTH_SHORT).show();
+            setContentView(new View(this)); // an empty window; Vivo wants the proxy to see a result, so finish only in onResume
+            return;
+        }
 
         PackageManager pm = getPackageManager();
         List<ResolveInfo> apps = pm.queryIntentActivities(
@@ -64,5 +85,16 @@ public class GlassIconConfigActivity extends Activity {
             finish();
         });
         setContentView(lv);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!mAuto) return;
+        mAuto = false;
+        // the next icon: open the launcher card for it from here, this activity is on screen so the start is allowed
+        if (mAutoNext) OriginJump.start(this, GlassIconWidget.class);
+        finish();
+        overridePendingTransition(0, 0);
     }
 }
