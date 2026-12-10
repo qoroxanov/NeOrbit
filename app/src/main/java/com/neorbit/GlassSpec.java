@@ -111,8 +111,8 @@ public final class GlassSpec {
                 int pad = px / 10;
                 d.setBounds(pad, pad, px - pad, px - pad);
                 d.draw(c);
-                stripBackground(bmp);
             }
+            stripBackground(bmp); // drop a flat plate from the edges, whether the foreground or a flat icon carries it
         } catch (Throwable ignored) {}
         return bmp;
     }
