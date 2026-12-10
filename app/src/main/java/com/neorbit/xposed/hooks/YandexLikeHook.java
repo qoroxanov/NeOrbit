@@ -97,8 +97,16 @@ public class YandexLikeHook {
      */
     private static void hookPlaylist(ClassLoader cl) {
         try {
-            Class<?> h1 = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.utils.h1", cl);
-            if (h1 == null) FileDiag.log("YPl-install", "utils.h1 MISSING, playlist/repeat icons will not show");
+            // The per-package support mask: utils.h1 on 17.x, utils.b1 on 6.2.7.2. Same static a(String)->int.
+            Class<?> h1 = null;
+            for (String n : new String[]{"h1", "b1"}) {
+                Class<?> c = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.utils." + n, cl);
+                try {
+                    if (c != null && c.getDeclaredMethod("a", String.class).getReturnType() == int.class) { h1 = c; break; }
+                } catch (Throwable ignored) {}
+            }
+            FileDiag.log("YPl-install", h1 == null ? "support mask class (utils.h1/b1) MISSING, playlist/repeat icons will not show"
+                    : "support mask class " + h1.getName());
             if (h1 != null) {
                 XposedHelpers.findAndHookMethod(h1, "a", String.class, new XC_MethodHook() {
                     @Override
@@ -129,7 +137,10 @@ public class YandexLikeHook {
                 }
             };
             sLoader = cl;
+            // the music card helper: o8.u0 on 17.x, e5.k0 on 6.2.7.2
             Class<?> slide = XposedHelpers.findClassIfExists("o8.u0", cl);
+            if (slide == null) slide = XposedHelpers.findClassIfExists("e5.k0", cl);
+            FileDiag.log("YPl-install", "card helper " + (slide == null ? "MISSING" : slide.getName()));
             if (slide != null) {
                 XposedBridge.hookAllConstructors(slide, new XC_MethodHook() {
                     @Override
