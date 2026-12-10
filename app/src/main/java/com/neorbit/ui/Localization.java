@@ -654,6 +654,13 @@ public class Localization {
         ru.put("wx_rain", "Дождь");
         ru.put("wx_snow", "Снег");
         ru.put("wx_thunder", "Гроза");
+        ru.put("beta_w_note_title", "Быстрая заметка 4×2");
+        ru.put("note_title", "Заметка");
+        ru.put("note_hint", "Нажмите на виджет, чтобы записать дела или важную мысль");
+        ru.put("note_save", "Сохранить");
+        ru.put("note_clear", "Очистить");
+        ru.put("note_sample1", "Купить хлеб");
+        ru.put("note_sample2", "Позвонить в 15:00");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1378,6 +1385,13 @@ public class Localization {
         en.put("wx_rain", "Rain");
         en.put("wx_snow", "Snow");
         en.put("wx_thunder", "Thunderstorm");
+        en.put("beta_w_note_title", "Quick note 4×2");
+        en.put("note_title", "Note");
+        en.put("note_hint", "Tap the widget to jot down tasks or an important thought");
+        en.put("note_save", "Save");
+        en.put("note_clear", "Clear");
+        en.put("note_sample1", "Buy bread");
+        en.put("note_sample2", "Call at 15:00");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
