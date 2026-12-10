@@ -602,6 +602,7 @@ public class Localization {
         ru.put("bat_discharging", "Заряд батареи");
         ru.put("beta_battery_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «БАТАРЕЯ»");
         ru.put("beta_battery_tap_settings", "Открыть настройки батареи");
+        ru.put("beta_w_add", "Добавить на рабочий стол");
         ru.put("beta_gallery_hdr", "ВИДЖЕТЫ: ВЫБЕРИТЕ И ДОБАВЬТЕ");
         ru.put("beta_w_icon_title", "Стеклянная иконка 1×1");
         ru.put("beta_w_icon_desc", "Иконка приложения на круглом живом стекле. Выберите приложение, настройки ниже");
@@ -1281,6 +1282,7 @@ public class Localization {
         en.put("bat_discharging", "Battery");
         en.put("beta_battery_tap_hdr", "WHEN TAPPING THE BATTERY WIDGET");
         en.put("beta_battery_tap_settings", "Open battery settings");
+        en.put("beta_w_add", "Add to home screen");
         en.put("beta_gallery_hdr", "WIDGETS: PICK AND ADD");
         en.put("beta_w_icon_title", "Glass icon 1×1");
         en.put("beta_w_icon_desc", "An app icon on round live glass. Pick the app, options below");

@@ -276,7 +276,7 @@ public final class BetaScreen {
             desc.setPadding(0, UiHelper.dp(context, 8), 0, 0);
             card.addView(desc);
 
-            com.neorbit.ui.glass.LiquidTextButton add = UiHelper.createPrimaryButton(context, Localization.get("beta_icon_add"));
+            com.neorbit.ui.glass.LiquidTextButton add = UiHelper.createPrimaryButton(context, Localization.get("beta_w_add"));
             final Class<?> widget = (Class<?>) it[3];
             final String key = (String) it[4];
             add.setOnClickListener(v -> pinWidget(context, prefs, widget, key));
@@ -353,7 +353,7 @@ public final class BetaScreen {
             text.setTypeface(Typeface.DEFAULT);
             text.setTextSize(13 * d);
             text.setAlpha(210);
-            c.drawText(kind == 1 ? "10 December" : Localization.get("bat_discharging"), card.left + 18 * d, card.centerY() + 28 * d, text);
+            c.drawText(kind == 1 ? new java.text.SimpleDateFormat("d MMMM", java.util.Locale.getDefault()).format(new java.util.Date()) : Localization.get("bat_discharging"), card.left + 18 * d, card.centerY() + 28 * d, text);
         }
         return bmp;
     }
