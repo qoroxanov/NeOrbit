@@ -22,6 +22,17 @@ public class UiHelper {
         return (int) (value * density + 0.5f);
     }
 
+    /** The glass drawable, or its flat Material twin while Material Design is chosen. */
+    public static int glass(int glassRes, int materialRes) {
+        return com.neorbit.ui.glass.UiDesign.getMaterial() ? materialRes : glassRes;
+    }
+
+    public static int orb() { return glass(R.drawable.bg_glass_orb, R.drawable.bg_glass_orb_material); }
+
+    public static int hero() { return glass(R.drawable.bg_orbit_hero, R.drawable.bg_orbit_hero_material); }
+
+    public static int inset() { return glass(R.drawable.bg_card_inset, R.drawable.bg_card_inset_material); }
+
     public static LinearLayout createCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -131,8 +142,9 @@ public class UiHelper {
         clp.setMargins(0, 0, 0, dp(context, 10));
         card.setLayoutParams(clp);
         card.setRadius(dp(context, 18));
-        card.setCardElevation(dp(context, 3));
-        card.setStrokeWidth(dp(context, 1));
+        card.setCardElevation(dp(context, com.neorbit.ui.glass.UiDesign.getMaterial() ? 0 : 3));
+        final boolean flat = com.neorbit.ui.glass.UiDesign.getMaterial();
+        card.setStrokeWidth(flat ? 0 : dp(context, 1)); // Material Design: no glass edge
         card.setStrokeColor(Color.parseColor("#8A7CBED5"));
         card.setCardBackgroundColor(Color.TRANSPARENT);
         card.setClipToOutline(true);
@@ -147,10 +159,10 @@ public class UiHelper {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(context, 16), dp(context, 15), dp(context, 16), dp(context, 15));
-        row.setBackgroundResource(R.drawable.bg_glass_module);
+        row.setBackgroundResource(glass(R.drawable.bg_glass_module, R.drawable.bg_glass_module_material));
 
         android.widget.FrameLayout iconFrame = new android.widget.FrameLayout(context);
-        iconFrame.setBackgroundResource(R.drawable.bg_glass_orb);
+        iconFrame.setBackgroundResource(orb());
         android.widget.ImageView iv = new android.widget.ImageView(context);
         iv.setImageResource(iconRes);
         iv.setColorFilter(context.getResources().getColor(R.color.accent_mint, null));
@@ -300,7 +312,7 @@ public class UiHelper {
             LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22));
             LinearLayout iconWrap = new LinearLayout(context);
             iconWrap.setGravity(Gravity.CENTER);
-            iconWrap.setBackgroundResource(R.drawable.bg_glass_orb);
+            iconWrap.setBackgroundResource(orb());
             iconWrap.addView(iv, ilp);
             row.addView(iconWrap, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
         }

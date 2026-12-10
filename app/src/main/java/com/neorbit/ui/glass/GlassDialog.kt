@@ -55,6 +55,15 @@ class GlassDialog(private val context: Context) {
         apply { negative = label.toString() to listener }
 
     fun show() {
+        if (UiDesign.material) {
+            // Material Design: the ordinary dialog
+            android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(title).setMessage(message)
+                .setPositiveButton(positive?.first, positive?.second)
+                .setNegativeButton(negative?.first, negative?.second)
+                .show()
+            return
+        }
         val dialog = ComponentDialog(context, android.R.style.Theme_Translucent_NoTitleBar)
         val source = (context as Activity).findViewById<FrameLayout>(R.id.content_frame)
         val white = Color(context.getColor(R.color.text_primary))

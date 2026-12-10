@@ -217,6 +217,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         mBtnNavAction = findViewById(R.id.btn_nav_action);
+        // flat Material look for the layout-defined glass pieces (hamburger orb, status heroes, inset boxes)
+        if (com.neorbit.ui.glass.UiDesign.getMaterial()) {
+            mBtnNavAction.setBackgroundResource(UiHelper.orb());
+            findViewById(R.id.card_offline_status).setBackgroundResource(UiHelper.hero());
+            findViewById(R.id.card_online_status).setBackgroundResource(UiHelper.hero());
+        }
         mIvNavActionIcon = findViewById(R.id.iv_nav_action_icon);
         mBrandLogo = findViewById(R.id.iv_brand_logo);
         mTvToolbarTitle = findViewById(R.id.tv_toolbar_title);

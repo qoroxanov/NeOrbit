@@ -38,7 +38,7 @@ public class SettingsScreen {
 
         LinearLayout heroCard = UiHelper.createCard(activity);
         heroCard.setPadding(UiHelper.dp(activity, 20), UiHelper.dp(activity, 20), UiHelper.dp(activity, 20), UiHelper.dp(activity, 20));
-        heroCard.setBackgroundResource(R.drawable.bg_orbit_hero);
+        heroCard.setBackgroundResource(UiHelper.hero());
 
         LinearLayout identityRow = new LinearLayout(activity);
         identityRow.setOrientation(LinearLayout.HORIZONTAL);
