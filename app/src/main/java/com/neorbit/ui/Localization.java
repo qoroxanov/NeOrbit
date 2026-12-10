@@ -569,6 +569,8 @@ public class Localization {
         ru.put("beta_glass_style_medium_d", "Сильнее размытие, мягче края");
         ru.put("beta_glass_style_pure", "Чистая линза");
         ru.put("beta_glass_style_pure_d", "Без тонировки, только оптика");
+        ru.put("beta_icons_title", "Живые стеклянные иконки 1×1");
+        ru.put("beta_icons_desc", "Добавляет виджет «NeOrbit glass icon»: иконка выбранного приложения на живом стекле. Добавьте его с рабочего стола");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1208,6 +1210,8 @@ public class Localization {
         en.put("beta_glass_style_medium_d", "More blur, softer edges");
         en.put("beta_glass_style_pure", "Pure lens");
         en.put("beta_glass_style_pure_d", "No tint, optics only");
+        en.put("beta_icons_title", "Live glass icons 1×1");
+        en.put("beta_icons_desc", "Adds the \"NeOrbit glass icon\" widget: an app icon on live glass. Add it from the home screen");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

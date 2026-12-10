@@ -51,6 +51,7 @@ public final class ConfigConstants {
     public static final String KEY_ISLAND_DOWNLOAD_SPEED_PILL = "island_download_speed_pill"; // boolean (default true)
     // Live glass (OriginOS Studio spec): enable switch and style 0=auto from system, 1=strong, 2=medium, 3=pure
     public static final String KEY_OOS7_GLASS = "oos7_live_glass"; // boolean (default false)
+    public static final String KEY_OOS7_GLASS_ICONS = "oos7_glass_icons"; // boolean (default false), enables the 1x1 glass icon widget
     public static final String KEY_OOS7_GLASS_STYLE = "oos7_live_glass_style"; // int (default 0)
     public static final String KEY_COLOROS_CALLSCREEN = "coloros_callscreen"; // boolean (default false)
     public static final String KEY_ISLAND_DOWNLOAD_EXIT_ANIM = "island_download_exit_anim"; // boolean (default true)

@@ -68,6 +68,22 @@ public final class BetaScreen {
                 });
         container.addView(card);
 
+        LinearLayout iconsCard = UiHelper.createCard(context);
+        UiHelper.createSwitchRow(context, iconsCard,
+                Localization.get("beta_icons_title"),
+                Localization.get("beta_icons_desc"),
+                prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, false),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, checked).apply();
+                    // the widget stays out of the picker until the switch is on
+                    context.getPackageManager().setComponentEnabledSetting(
+                            new android.content.ComponentName(context, com.neorbit.glass.GlassIconWidget.class),
+                            checked ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP);
+                });
+        container.addView(iconsCard);
+
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
         String[] keys = {"auto", "strong", "medium", "pure"};

@@ -1,0 +1,113 @@
+package com.neorbit.glass;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
+import android.util.DisplayMetrics;
+import android.widget.RemoteViews;
+
+import com.neorbit.ConfigConstants;
+import com.neorbit.GlassSpec;
+import com.neorbit.R;
+
+/**
+ * Live glass icon 1x1: an app icon on a VivoBlurRender glass tile, as a home screen widget.
+ *
+ * The material parameters come from the guide by OriginOS Studio (used with the author's permission), see {@link GlassSpec}.
+ * Widget pitfalls from the guide: the manifest meta-data, invisible alpha anchors in the glyph bitmap,
+ * and the optics are set on every full update because the launcher drops them on a restart.
+ */
+public class GlassIconWidget extends AppWidgetProvider {
+
+    static final String PREFS = "glass_icons";
+    private static final int GLYPH_PX = 192;
+
+    @Override
+    public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+        for (int id : ids) update(ctx, mgr, id);
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager mgr, int id, Bundle options) {
+        update(ctx, mgr, id);
+    }
+
+    @Override
+    public void onDeleted(Context ctx, int[] ids) {
+        SharedPreferences.Editor e = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        for (int id : ids) e.remove("pkg_" + id);
+        e.apply();
+    }
+
+    public static void update(Context ctx, AppWidgetManager mgr, int id) {
+        String pkg = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("pkg_" + id, null);
+        if (pkg == null) return;
+
+        RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_glass_icon);
+        rv.setImageViewBitmap(R.id.glass_glyph, glyph(ctx, pkg));
+        Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
+        if (launch != null) {
+            rv.setOnClickPendingIntent(R.id.glass_root, PendingIntent.getActivity(ctx, id, launch,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        }
+
+        int style = ctx.getSharedPreferences(ConfigConstants.PREFS_NAME, Context.MODE_PRIVATE)
+                .getInt(ConfigConstants.KEY_OOS7_GLASS_STYLE, 0);
+        GlassSpec spec = GlassSpec.build(ctx, style);
+        if (spec != null) {
+            Bundle o = mgr.getAppWidgetOptions(id);
+            DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+            float minPx = Math.min(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 57),
+                    o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 57)) * dm.density;
+            float radius = minPx * 0.30f; // squircle-ish tile, stays far below 45% so G2 corners are safe
+
+            int r = R.id.glass_root;
+            rv.setBundle(r, "setMaterial", spec.material);
+            rv.setBoolean(r, "setMaterialForceUpdateBg", false);
+            rv.setInt(r, "setMaterialGroupID", 3);
+            rv.setBoolean(r, "enableMaterialG2Style", true);
+            rv.setBundle(r, "setMaterialCustomized", spec.customized);
+            rv.setInt(r, "chooseMaterialBlurIteration", spec.iteration);
+            rv.setFloat(r, "setMaterialCornerRadius", radius);
+            if (!spec.weak) {
+                rv.setBundle(r, "setGlassEffectCustomized", spec.refraction(Math.min(spec.refractionRange, minPx * 0.22f)));
+                rv.setBundle(r, "setGlassEffectInnerStrokeLight", spec.stroke);
+            }
+        }
+        mgr.updateAppWidget(id, rv);
+    }
+
+    /** Transparent glyph: the adaptive foreground without a background plate, so the glass shows through. */
+    private static Bitmap glyph(Context ctx, String pkg) {
+        Bitmap bmp = Bitmap.createBitmap(GLYPH_PX, GLYPH_PX, Bitmap.Config.ARGB_8888);
+        try {
+            Drawable d = ctx.getPackageManager().getApplicationIcon(pkg);
+            Canvas c = new Canvas(bmp);
+            if (d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() != null) {
+                Drawable fg = ((AdaptiveIconDrawable) d).getForeground();
+                int q = GLYPH_PX / 4; // the visible part is the central 72 of 108 dp
+                fg.setBounds(-q, -q, GLYPH_PX + q, GLYPH_PX + q);
+                fg.draw(c);
+            } else {
+                int pad = GLYPH_PX / 10;
+                d.setBounds(pad, pad, GLYPH_PX - pad, GLYPH_PX - pad);
+                d.draw(c);
+            }
+        } catch (Throwable ignored) {}
+        // Invisible alpha anchors: two opposite corners and the middle of each side, otherwise the launcher's
+        // native scanner shrinks the widget bounds to the logo.
+        int e = GLYPH_PX - 1, m = GLYPH_PX / 2, anchor = Color.argb(2, 0, 0, 0);
+        int[][] pts = {{0, 0}, {e, e}, {m, 0}, {m, e}, {0, m}, {e, m}};
+        for (int[] p : pts) if (Color.alpha(bmp.getPixel(p[0], p[1])) == 0) bmp.setPixel(p[0], p[1], anchor);
+        return bmp;
+    }
+}

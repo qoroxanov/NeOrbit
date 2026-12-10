@@ -104,6 +104,33 @@
             </intent-filter>
         </service>
 
+        <!-- Live glass icon 1x1 (OriginOS Studio mechanism). Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassIconWidget"
+            android:label="@string/glass_icon_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_icon_widget_info" />
+            <!-- without this the launcher blocks VivoBlurRender and PixelCopy for the widget -->
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <!-- hides the system caption under the widget -->
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <activity
+            android:name=".glass.GlassIconConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
     </application>
 
 </manifest>
