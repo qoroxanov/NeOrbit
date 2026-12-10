@@ -107,7 +107,7 @@ final class LyricsIsland {
                 String name = view.getClass().getName();
                 if (!name.startsWith("com.vivo.musicwidgetmix.view.")) return;
                 String simple = name.substring(name.lastIndexOf('.') + 1);
-                FileDiag.log("Lyr-view-" + simple, "attached", 1);
+                FileDiag.log("Lyr-view-" + simple, "attached " + name, 1);
                 if (!simple.startsWith("MusicPlayPanel")) return;
                 try {
                     hookPlayerState(view.getClass().getClassLoader());

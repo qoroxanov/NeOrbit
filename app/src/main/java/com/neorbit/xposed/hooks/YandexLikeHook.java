@@ -43,22 +43,44 @@ public class YandexLikeHook {
         }
     };
 
+    // Where vivo keeps its player views; the package differs between musicwidgetmix versions.
+    private static final String[] VIEW_PACKAGES = {
+            "com.vivo.musicwidgetmix.view.",
+            "com.vivo.musicwidgetmix.view.steep.",
+            "com.vivo.musicwidgetmix.view.steep.cardview."};
+
+    static Class<?> findView(ClassLoader cl, String simple) {
+        for (String pkg : VIEW_PACKAGES) {
+            Class<?> c = XposedHelpers.findClassIfExists(pkg + simple, cl);
+            if (c != null) {
+                FileDiag.log("YPl-install", simple + " found as " + c.getName());
+                return c;
+            }
+        }
+        FileDiag.log("YPl-install", simple + " MISSING in " + java.util.Arrays.toString(VIEW_PACKAGES));
+        return null;
+    }
+
     public static void install(ClassLoader cl) {
         try {
-            Class<?> panel = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.MusicControlPanelView", cl);
-            Class<?> item = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.steep.cardview.MenuItemView", cl);
-            if (panel == null || item == null) {
-                XposedBridge.log(TAG + ": classes not found"); FileDiag.log("YPl-install", "classes not found");
+            Class<?> panel = findView(cl, "MusicControlPanelView");
+            if (panel == null) {
+                XposedBridge.log(TAG + ": MusicControlPanelView not found");
                 return;
             }
             XposedHelpers.findAndHookMethod(panel, "isFavoriteEnable", new Mode(Mode.ENABLED));
-            XposedHelpers.findAndHookMethod(panel, "onFavoriteItemClick", item, new Mode(Mode.CLICK));
+            // by name: the MenuItemView parameter type moves between packages
+            XposedBridge.hookAllMethods(panel, "onFavoriteItemClick", new Mode(Mode.CLICK));
             XposedHelpers.findAndHookMethod(panel, "setFavorite", boolean.class, new Mode(Mode.SET));
             XposedBridge.log(TAG + ": hooked favorite button for " + YANDEX_PKG); FileDiag.log("YPl-install", "favorite hooked");
-            hookPlaylist(cl);
+            StringBuilder m = new StringBuilder();
+            for (java.lang.reflect.Method x : panel.getDeclaredMethods()) m.append(x.getName()).append(' ');
+            FileDiag.log("YPl-install", "panel methods: " + m);
         } catch (Throwable t) {
-            XposedBridge.log(TAG + ": hook failed: " + t); FileDiag.log("YPl-install", "hook failed: " + t);
+            XposedBridge.log(TAG + ": hook failed: " + t); FileDiag.log("YPl-install", "favorite hook failed: " + t);
         }
+        // independent of the like button: one failing must not take the other down
+        hookPlaylist(cl);
     }
 
     // Bit of the vivo "support event" mask that shows the playlist (list) icon, see utils.h1.a().
@@ -76,6 +98,7 @@ public class YandexLikeHook {
     private static void hookPlaylist(ClassLoader cl) {
         try {
             Class<?> h1 = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.utils.h1", cl);
+            if (h1 == null) FileDiag.log("YPl-install", "utils.h1 MISSING, playlist/repeat icons will not show");
             if (h1 != null) {
                 XposedHelpers.findAndHookMethod(h1, "a", String.class, new XC_MethodHook() {
                     @Override
@@ -156,10 +179,14 @@ public class YandexLikeHook {
                 }
             };
             for (String name : new String[]{"MusicPlayPanel", "MusicPlayPanelFlip", "MusicPlayPanelLand"}) {
-                Class<?> c = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.steep.cardview." + name, cl);
+                Class<?> c = findView(cl, name);
                 if (c == null) continue;
-                XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
-                XposedHelpers.findAndHookMethod(c, "onLoopModeIconClicked", boolean.class, loop);
+                try {
+                    XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
+                    XposedHelpers.findAndHookMethod(c, "onLoopModeIconClicked", boolean.class, loop);
+                } catch (Throwable t) {
+                    FileDiag.log("YPl-install", name + " click hooks failed: " + t);
+                }
             }
             XposedBridge.log(TAG + ": hooked playlist button for " + YANDEX_PKG); FileDiag.log("YPl-install", "playlist hooked");
         } catch (Throwable t) {
