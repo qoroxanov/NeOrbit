@@ -58,6 +58,7 @@ public class GlassStackService extends RemoteViewsService {
                 rv = new RemoteViews(ctx.getPackageName(), R.layout.item_stack_calendar);
                 rv.setTextColor(R.id.s_month, small);
             }
+            rv.setOnClickFillInIntent(R.id.s_root, new Intent()); // a tap on the page flips it, see the widget template
             rv.setTextColor(R.id.s_big, big);
             rv.setTextColor(R.id.s_small, small);
             return rv;

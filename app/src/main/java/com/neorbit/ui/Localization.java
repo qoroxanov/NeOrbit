@@ -615,7 +615,7 @@ public class Localization {
         ru.put("beta_calendar_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «КАЛЕНДАРЬ»");
         ru.put("beta_calendar_tap_app", "Открыть приложение «Календарь»");
         ru.put("beta_w_stack_title", "Стек виджетов 2×2");
-        ru.put("beta_w_stack_desc", "Часы, батарея и календарь в одной карточке: листайте свайпом или стрелками");
+        ru.put("beta_w_stack_desc", "Часы, батарея и календарь в одной карточке: листайте стрелками или нажатием на страницу");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1301,7 +1301,7 @@ public class Localization {
         en.put("beta_calendar_tap_hdr", "WHEN TAPPING THE CALENDAR WIDGET");
         en.put("beta_calendar_tap_app", "Open the Calendar app");
         en.put("beta_w_stack_title", "Widget stack 2×2");
-        en.put("beta_w_stack_desc", "Clock, battery and calendar in one card: swipe or use the arrows");
+        en.put("beta_w_stack_desc", "Clock, battery and calendar in one card: flip with the arrows or by tapping the page");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

@@ -29,9 +29,12 @@ public class GlassStackWidget extends AppWidgetProvider {
         String a = intent.getAction();
         int id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if ((ACTION_NEXT.equals(a) || ACTION_PREV.equals(a)) && id != AppWidgetManager.INVALID_APPWIDGET_ID) {
-            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_glass_stack);
-            if (ACTION_NEXT.equals(a)) rv.showNext(R.id.stack_view); else rv.showPrevious(R.id.stack_view);
-            AppWidgetManager.getInstance(ctx).partiallyUpdateAppWidget(id, rv); // partial: a full update would reset the glass
+            // The page lives in our own prefs and every update re-applies it, a partial showNext was ignored by the launcher.
+            SharedPreferences st = ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE);
+            int page = st.getInt("page_" + id, 0);
+            page = (page + (ACTION_NEXT.equals(a) ? 1 : 2)) % 3;
+            st.edit().putInt("page_" + id, page).apply();
+            update(ctx, AppWidgetManager.getInstance(ctx), id);
         }
     }
 
@@ -68,6 +71,11 @@ public class GlassStackWidget extends AppWidgetProvider {
         svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
         rv.setRemoteAdapter(R.id.stack_view, svc);
 
+        rv.setDisplayedChild(R.id.stack_view, ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE).getInt("page_" + id, 0));
+        // a tap on a page itself also flips to the next one (the template needs a mutable intent)
+        rv.setPendingIntentTemplate(R.id.stack_view, PendingIntent.getBroadcast(ctx, id * 2 + 1000,
+                new Intent(ACTION_NEXT).setClass(ctx, GlassStackWidget.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         rv.setOnClickPendingIntent(R.id.stack_next, arrow(ctx, id, ACTION_NEXT));
         rv.setOnClickPendingIntent(R.id.stack_prev, arrow(ctx, id, ACTION_PREV));
 
