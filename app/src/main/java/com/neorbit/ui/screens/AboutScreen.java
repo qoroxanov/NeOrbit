@@ -40,7 +40,7 @@ public class AboutScreen {
         GradientDrawable heroBg = new GradientDrawable();
         heroBg.setShape(GradientDrawable.RECTANGLE);
         heroBg.setCornerRadius(UiHelper.dp(context, 22));
-        heroBg.setColors(new int[]{Color.parseColor("#173B54"), Color.parseColor("#251D45")});
+        heroBg.setColors(new int[]{Color.parseColor("#241853"), Color.parseColor("#251D45")});
         heroBg.setOrientation(GradientDrawable.Orientation.TL_BR);
         heroBg.setStroke(UiHelper.dp(context, 1),
                 context.getResources().getColor(R.color.accent_mint_stroke, null));
@@ -200,6 +200,10 @@ public class AboutScreen {
         LinearLayout glassCard = UiHelper.createCard(context);
         createRow(context, glassCard, "OriginOS Studio", com.neorbit.ui.Localization.get("about_glass_value"),
                 context.getResources().getColor(R.color.text_secondary, null), null);
+        UiHelper.addDivider(context, glassCard);
+        createRow(context, glassCard, "holy3holy", com.neorbit.ui.Localization.get("about_holy_value"),
+                context.getResources().getColor(R.color.text_secondary, null),
+                () -> openUrl(context, "https://github.com/Holy3holy-dev"));
         container.addView(glassCard);
     }
 

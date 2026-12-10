@@ -98,7 +98,7 @@ public class AboutPhoneScreen {
         sPreview = new ImageView(activity);
         sPreview.setAdjustViewBounds(true);
         sPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sPreview.setBackgroundColor(0xFF1E232B);
+        sPreview.setBackgroundColor(0xFF211D2C);
         sPreview.setMinimumHeight(UiHelper.dp(activity, 160));
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         plp.topMargin = UiHelper.dp(activity, 14);

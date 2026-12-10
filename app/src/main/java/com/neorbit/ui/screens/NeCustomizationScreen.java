@@ -359,7 +359,7 @@ public class NeCustomizationScreen {
             ivPreview.setAdjustViewBounds(true);
             ivPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
             ivPreview.setImageBitmap(info.previewBitmap);
-            ivPreview.setBackgroundColor(0xFF1E232B);
+            ivPreview.setBackgroundColor(0xFF211D2C);
             LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 180));
             ivLp.bottomMargin = UiHelper.dp(activity, 14);
             content.addView(ivPreview, ivLp);
@@ -476,7 +476,7 @@ public class NeCustomizationScreen {
         // Thumbnail
         ImageView ivThumb = new ImageView(context);
         ivThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        ivThumb.setBackgroundColor(0xFF1E232B);
+        ivThumb.setBackgroundColor(0xFF211D2C);
         if (item.cachedPreview != null) {
             ivThumb.setImageBitmap(item.cachedPreview);
         } else {
@@ -557,7 +557,7 @@ public class NeCustomizationScreen {
 
         sBgPreview = new ImageView(activity);
         sBgPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sBgPreview.setBackgroundColor(0xFF1E232B);
+        sBgPreview.setBackgroundColor(0xFF211D2C);
         LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(UiHelper.dp(activity, 135), UiHelper.dp(activity, 280));
         previewCenter.addView(sBgPreview, previewLp);
         cardCrop.addView(previewCenter);

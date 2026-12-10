@@ -1,45 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- NeOrbit orbital design system -->
-    <color name="bg_main">#090E1A</color>
-    <color name="bg_drawer">#0D1929</color>
-    <color name="bg_nav_bar">#0B1220</color>
-    <color name="bg_surface">#101A2A</color>
-    <color name="bg_surface_card">#152236</color>
-    <color name="bg_surface_inset">#0D1929</color>
-    <color name="card_stroke">#2A4158</color>
-    <color name="divider_color">#223448</color>
+    <color name="bg_main">#0E091A</color>
+    <color name="bg_drawer">#140D29</color>
+    <color name="bg_nav_bar">#110B20</color>
+    <color name="bg_surface">#16102A</color>
+    <color name="bg_surface_card">#1D1536</color>
+    <color name="bg_surface_inset">#140D29</color>
+    <color name="card_stroke">#342959</color>
+    <color name="divider_color">#2A2149</color>
 
-    <color name="card_bg">#152236</color>
-    <color name="card_bg_secondary">#0D1929</color>
-    <color name="surface_card">#152236</color>
-    <color name="surface_card_secondary">#0D1929</color>
-    <color name="card_border">#2A4158</color>
-    <color name="divider">#223448</color>
+    <color name="card_bg">#1D1536</color>
+    <color name="card_bg_secondary">#140D29</color>
+    <color name="surface_card">#1D1536</color>
+    <color name="surface_card_secondary">#140D29</color>
+    <color name="card_border">#342959</color>
+    <color name="divider">#2A2149</color>
 
-    <color name="accent_mint">#55D9F6</color>
-    <color name="accent_mint_dim">#2655D9F6</color>
-    <color name="accent_mint_light">#98EAFB</color>
-    <color name="accent_mint_dark">#157892</color>
-    <color name="accent_mint_ripple">#3355D9F6</color>
-    <color name="accent_mint_stroke">#6655D9F6</color>
+    <color name="accent_mint">#7FA2FF</color>
+    <color name="accent_mint_dim">#267FA2FF</color>
+    <color name="accent_mint_light">#ADC3FF</color>
+    <color name="accent_mint_dark">#4A5BFF</color>
+    <color name="accent_mint_ripple">#337FA2FF</color>
+    <color name="accent_mint_stroke">#667FA2FF</color>
 
-    <color name="accent_blue">#92A5FF</color>
-    <color name="accent_blue_dim">#2692A5FF</color>
+    <color name="accent_blue">#95B4FC</color>
+    <color name="accent_blue_dim">#2695B4FC</color>
     <color name="accent_green">#47E0B4</color>
     <color name="accent_green_dim">#2647E0B4</color>
     <color name="accent_red">#FF7287</color>
     <color name="accent_red_dim">#26FF7287</color>
     <color name="accent_amber">#FFC178</color>
-    <color name="accent_cyan">#55D9F6</color>
-    <color name="accent_cyan_dim">#2655D9F6</color>
-    <color name="accent_cyan_container">#2655D9F6</color>
+    <color name="accent_cyan">#7FA2FF</color>
+    <color name="accent_cyan_dim">#267FA2FF</color>
+    <color name="accent_cyan_container">#267FA2FF</color>
 
-    <color name="text_primary">#F6FAFF</color>
-    <color name="text_secondary">#AEC0D1</color>
-    <color name="text_muted">#8298AC</color>
+    <color name="text_primary">#F6F9FF</color>
+    <color name="text_secondary">#B5ADD2</color>
+    <color name="text_muted">#897FAF</color>
 
-    <color name="nav_item_selected">#2655D9F6</color>
+    <color name="nav_item_selected">#267FA2FF</color>
     <color name="nav_item_unselected">#00000000</color>
-    <color name="switch_track_off">#2A4158</color>
+    <color name="switch_track_off">#342959</color>
 </resources>

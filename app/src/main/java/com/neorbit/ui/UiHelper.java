@@ -145,7 +145,7 @@ public class UiHelper {
         card.setCardElevation(dp(context, com.neorbit.ui.glass.UiDesign.getMaterial() ? 0 : 3));
         final boolean flat = com.neorbit.ui.glass.UiDesign.getMaterial();
         card.setStrokeWidth(flat ? 0 : dp(context, 1)); // Material Design: no glass edge
-        card.setStrokeColor(Color.parseColor("#8A7CBED5"));
+        card.setStrokeColor(Color.parseColor("#8A8FA6F2"));
         card.setCardBackgroundColor(Color.TRANSPARENT);
         card.setClipToOutline(true);
         if (onRowClick != null) {

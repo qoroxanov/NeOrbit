@@ -240,7 +240,14 @@ public final class BetaScreen {
         container.addView(styleCard);
 
         TextView credit = new TextView(context);
-        credit.setText(Localization.get("beta_glass_credit"));
+        credit.setText(Localization.get("beta_glass_credit") + "\n" + Localization.get("beta_glass_credit_dev"));
+        // the author's GitHub page, one tap away
+        credit.setOnClickListener(v -> {
+            try {
+                context.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://github.com/Holy3holy-dev")));
+            } catch (Exception ignored) { }
+        });
         credit.setTextSize(12);
         credit.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
         credit.setPadding(UiHelper.dp(context, 4), UiHelper.dp(context, 12), 0, 0);
@@ -467,7 +474,7 @@ public final class BetaScreen {
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bmp);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setShader(new android.graphics.LinearGradient(0, 0, w, h, 0xFF2F5FD0, 0xFF8FB4E8, android.graphics.Shader.TileMode.CLAMP));
+        p.setShader(new android.graphics.LinearGradient(0, 0, w, h, 0xFF3361CC, 0xFF91ABE6, android.graphics.Shader.TileMode.CLAMP));
         c.drawRoundRect(new RectF(0, 0, w, h), 16 * d, 16 * d, p);
         p.setShader(null);
 

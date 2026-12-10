@@ -553,6 +553,8 @@ public class Localization {
         ru.put("about_sec_thanks", "ОТДЕЛЬНАЯ БЛАГОДАРНОСТЬ");
         ru.put("about_sec_testers", "ТЕСТИРОВЩИКИ");
         ru.put("about_sec_glass", "ЖИВОЕ СТЕКЛО");
+        ru.put("about_holy_value", "Разработчик OriginOS Studio · github.com/Holy3holy-dev");
+        ru.put("beta_glass_credit_dev", "Автор: holy3holy, разработчик OriginOS Studio. Живое стекло, иконки и виджеты сделаны по его описанию.");
         ru.put("about_glass_value", "Механизм живого стекла OriginOS 7");
         ru.put("settings_beta_section", "ЭКСПЕРИМЕНТЫ");
         ru.put("mod_beta_title", "Бета функции");
@@ -1318,6 +1320,8 @@ public class Localization {
         en.put("about_sec_thanks", "SPECIAL THANKS");
         en.put("about_sec_testers", "TESTERS");
         en.put("about_sec_glass", "LIVE GLASS");
+        en.put("about_holy_value", "Developer of OriginOS Studio · github.com/Holy3holy-dev");
+        en.put("beta_glass_credit_dev", "By holy3holy, the developer of OriginOS Studio. Live glass, icons and widgets follow his documentation.");
         en.put("about_glass_value", "OriginOS 7 live glass mechanism");
         en.put("settings_beta_section", "EXPERIMENTS");
         en.put("mod_beta_title", "Beta features");

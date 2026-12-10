@@ -690,9 +690,9 @@ public class MainActivity extends AppCompatActivity {
         float density = getResources().getDisplayMetrics().density;
         GradientDrawable background = new GradientDrawable();
         final boolean material = com.neorbit.ui.glass.UiDesign.getMaterial();
-        background.setColor(material ? 0xFF1C2431 : 0xFF141C2D);
+        background.setColor(material ? 0xFF211B32 : 0xFF1A142D);
         background.setCornerRadius(material ? 0 : 32 * density);
-        if (!material) background.setStroke(Math.round(density), 0x407CBED5);
+        if (!material) background.setStroke(Math.round(density), 0x408FA6F2);
         mPlainNavBar.setBackground(background);
         mPlainNavBar.setElevation(8 * density);
         String[] names = {"nav_home", "nav_modules", "nav_settings"};

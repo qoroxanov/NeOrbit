@@ -1244,7 +1244,7 @@ public class DynamicIslandScreen {
         GradientDrawable artBg = new GradientDrawable();
         artBg.setShape(GradientDrawable.RECTANGLE);
         artBg.setCornerRadius(UiHelper.dp(context, 10));
-        artBg.setColor(Color.parseColor("#1E293B"));
+        artBg.setColor(Color.parseColor("#251D3C"));
         albumArt.setBackground(artBg);
 
         ImageView albumIcon = new ImageView(context);
@@ -1271,7 +1271,7 @@ public class DynamicIslandScreen {
         TextView tvArtist = new TextView(context);
         tvArtist.setText(Localization.get("island_bg_mock_artist"));
         tvArtist.setTextSize(11);
-        tvArtist.setTextColor(Color.parseColor("#90A4AE"));
+        tvArtist.setTextColor(Color.parseColor("#938DB1"));
         tvArtist.setSingleLine(true);
         tvArtist.setPadding(0, UiHelper.dp(context, 2), 0, 0);
         textCol.addView(tvArtist);
@@ -1319,7 +1319,7 @@ public class DynamicIslandScreen {
         GradientDrawable pbDraw = new GradientDrawable();
         pbDraw.setShape(GradientDrawable.RECTANGLE);
         pbDraw.setCornerRadius(UiHelper.dp(context, 2));
-        pbDraw.setColor(Color.parseColor("#455A64"));
+        pbDraw.setColor(Color.parseColor("#494267"));
         progressBg.setBackground(pbDraw);
         LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 3));
         pblp.topMargin = UiHelper.dp(context, 10);
