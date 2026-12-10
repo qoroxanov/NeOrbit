@@ -57,11 +57,11 @@ class GlassDialog(private val context: Context) {
     fun show() {
         if (UiDesign.material) {
             // Material Design: the ordinary dialog
-            android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title).setMessage(message)
-                .setPositiveButton(positive?.first, positive?.second)
-                .setNegativeButton(negative?.first, negative?.second)
-                .show()
+            com.neorbit.ui.UiHelper.showStyled(
+                android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle(title).setMessage(message)
+                    .setPositiveButton(positive?.first, positive?.second)
+                    .setNegativeButton(negative?.first, negative?.second))
             return
         }
         val dialog = ComponentDialog(context, android.R.style.Theme_Translucent_NoTitleBar)

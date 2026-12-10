@@ -364,7 +364,7 @@ public final class BetaScreen {
         final int cur = prefs.getInt(ConfigConstants.KEY_OOS7_STACK_PAGES, 7) & 31;
         final boolean[] on = new boolean[5];
         for (int i = 0; i < 5; i++) on[i] = (cur & (1 << i)) != 0;
-        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        UiHelper.showStyled(new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Localization.get("stack_comp"))
                 .setMultiChoiceItems(names, on, (d, which, checked) -> on[which] = checked)
                 .setPositiveButton(Localization.get("note_save"), (d, w) -> {
@@ -378,7 +378,7 @@ public final class BetaScreen {
                     com.neorbit.glass.GlassStackWidget.refreshAll(context);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                );
     }
 
     /** A grid tile: picture, size badge, name and a round "+" that adds the widget. */
@@ -459,12 +459,12 @@ public final class BetaScreen {
                 m.requestPinAppWidget(new android.content.ComponentName(context, widget), null, done);
             }
         } catch (Throwable ignored) {}
-        new android.app.AlertDialog.Builder(context)
+        UiHelper.showStyled(new android.app.AlertDialog.Builder(context)
                 .setTitle(Localization.get("beta_icon_manual_title"))
                 .setMessage(Localization.get("beta_icon_manual_body") + "\n\n" + label)
                 .setPositiveButton(Localization.get("beta_icon_go_home"), (d, w) -> goHome(context))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                );
     }
 
     /** A drawn picture of the widget on a wallpaper-like backdrop: 0 glass icons, 1 clock card, 2 battery card. */
@@ -682,14 +682,14 @@ public final class BetaScreen {
 
     private static void chooseTap(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs, String key) {
         final String[] items = {Localization.get("tap_default"), Localization.get("tap_neorbit"), Localization.get("tap_pick")};
-        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        UiHelper.showStyled(new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Localization.get("tap_choose"))
                 .setItems(items, (d, which) -> {
                     if (which == 2) { pickApp(activity, context, container, prefs, key); return; }
                     saveTap(activity, context, container, prefs, key, which == 1 ? "neorbit" : "default");
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                );
     }
 
     private static void pickApp(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs, String key) {
@@ -717,12 +717,12 @@ public final class BetaScreen {
                 return t;
             }
         };
-        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        UiHelper.showStyled(new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Localization.get("tap_pick"))
                 .setAdapter(adapter, (d, which) -> saveTap(activity, context, container, prefs, key,
                         "app:" + apps.get(which).activityInfo.packageName))
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                );
     }
 
     private static void saveTap(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs, String key, String value) {
@@ -769,7 +769,7 @@ public final class BetaScreen {
                 return t;
             }
         });
-        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        UiHelper.showStyled(new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(Localization.get("mass_title"))
                 .setView(lv)
                 .setPositiveButton(Localization.get("mass_go"), (d, w) -> {
@@ -797,6 +797,6 @@ public final class BetaScreen {
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                );
     }
 }

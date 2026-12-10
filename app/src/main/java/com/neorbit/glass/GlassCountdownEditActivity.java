@@ -85,5 +85,6 @@ public class GlassCountdownEditActivity extends Activity {
                 .create();
         dlg.setOnDismissListener(d -> finish());
         dlg.show();
+        com.neorbit.ui.UiHelper.styleDialog(dlg);
     }
 }

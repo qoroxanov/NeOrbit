@@ -22,6 +22,35 @@ public class UiHelper {
         return (int) (value * density + 0.5f);
     }
 
+    /** Shows a system AlertDialog restyled to the app: a rounded dark surface, readable text and brand-coloured buttons. */
+    public static android.app.AlertDialog showStyled(android.app.AlertDialog.Builder builder) {
+        android.app.AlertDialog d = builder.create();
+        d.show();
+        styleDialog(d);
+        return d;
+    }
+
+    public static void styleDialog(android.app.AlertDialog d) {
+        try {
+            Context c = d.getContext();
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(c.getResources().getColor(R.color.bg_surface_card, null));
+            bg.setCornerRadius(dp(c, 28));
+            d.getWindow().setBackgroundDrawable(bg);
+            int primary = c.getResources().getColor(R.color.text_primary, null);
+            int accent = c.getResources().getColor(R.color.accent_mint, null);
+            TextView msg = d.findViewById(android.R.id.message);
+            if (msg != null) msg.setTextColor(c.getResources().getColor(R.color.text_secondary, null));
+            int titleId = c.getResources().getIdentifier("alertTitle", "id", "android");
+            TextView title = titleId != 0 ? (TextView) d.findViewById(titleId) : null;
+            if (title != null) title.setTextColor(primary);
+            for (int which : new int[]{android.app.AlertDialog.BUTTON_POSITIVE, android.app.AlertDialog.BUTTON_NEGATIVE, android.app.AlertDialog.BUTTON_NEUTRAL}) {
+                android.widget.Button b = d.getButton(which);
+                if (b != null) b.setTextColor(accent);
+            }
+        } catch (Throwable ignored) { }
+    }
+
     /** The glass drawable, or its flat Material twin while Material Design is chosen. */
     public static int glass(int glassRes, int materialRes) {
         return com.neorbit.ui.glass.UiDesign.getMaterial() ? materialRes : glassRes;

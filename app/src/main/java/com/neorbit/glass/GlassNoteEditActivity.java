@@ -53,6 +53,7 @@ public class GlassNoteEditActivity extends Activity {
         dlg.setOnDismissListener(d -> finish());
         dlg.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         dlg.show();
+        com.neorbit.ui.UiHelper.styleDialog(dlg);
     }
 
     private void save(SharedPreferences prefs, int id, String text) {
