@@ -48,16 +48,16 @@ public class YandexLikeHook {
             Class<?> panel = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.MusicControlPanelView", cl);
             Class<?> item = XposedHelpers.findClassIfExists("com.vivo.musicwidgetmix.view.steep.cardview.MenuItemView", cl);
             if (panel == null || item == null) {
-                XposedBridge.log(TAG + ": classes not found");
+                XposedBridge.log(TAG + ": classes not found"); FileDiag.log("YPl-install", "classes not found");
                 return;
             }
             XposedHelpers.findAndHookMethod(panel, "isFavoriteEnable", new Mode(Mode.ENABLED));
             XposedHelpers.findAndHookMethod(panel, "onFavoriteItemClick", item, new Mode(Mode.CLICK));
             XposedHelpers.findAndHookMethod(panel, "setFavorite", boolean.class, new Mode(Mode.SET));
-            XposedBridge.log(TAG + ": hooked favorite button for " + YANDEX_PKG);
+            XposedBridge.log(TAG + ": hooked favorite button for " + YANDEX_PKG); FileDiag.log("YPl-install", "favorite hooked");
             hookPlaylist(cl);
         } catch (Throwable t) {
-            XposedBridge.log(TAG + ": hook failed: " + t);
+            XposedBridge.log(TAG + ": hook failed: " + t); FileDiag.log("YPl-install", "hook failed: " + t);
         }
     }
 
@@ -161,9 +161,9 @@ public class YandexLikeHook {
                 XposedHelpers.findAndHookMethod(c, "onListIconClicked", int.class, boolean.class, click);
                 XposedHelpers.findAndHookMethod(c, "onLoopModeIconClicked", boolean.class, loop);
             }
-            XposedBridge.log(TAG + ": hooked playlist button for " + YANDEX_PKG);
+            XposedBridge.log(TAG + ": hooked playlist button for " + YANDEX_PKG); FileDiag.log("YPl-install", "playlist hooked");
         } catch (Throwable t) {
-            XposedBridge.log(TAG + ": playlist hook failed: " + t);
+            XposedBridge.log(TAG + ": playlist hook failed: " + t); FileDiag.log("YPl-install", "playlist hook failed: " + t);
         }
     }
 
