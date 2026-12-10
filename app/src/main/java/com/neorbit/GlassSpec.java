@@ -104,30 +104,82 @@ public final class GlassSpec {
 
     /** preferMono: an icon that ships a monochrome layer (Android 13+) gives a clean silhouette for a recoloured glyph. */
     public static Bitmap transparentGlyph(Drawable d, int px, boolean preferMono) {
-        Bitmap bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        // the adaptive foreground is 108 dp with only the central 72 visible; draw all of it so nothing is clipped
+        int s = px * 3 / 2;
+        Bitmap work = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         try {
-            Canvas c = new Canvas(bmp);
+            Canvas c = new Canvas(work);
+            boolean strip = true;
             if (preferMono && android.os.Build.VERSION.SDK_INT >= 33 && d instanceof AdaptiveIconDrawable
                     && ((AdaptiveIconDrawable) d).getMonochrome() != null) {
                 Drawable mono = ((AdaptiveIconDrawable) d).getMonochrome();
-                int q = px / 4;
-                mono.setBounds(-q, -q, px + q, px + q);
+                mono.setBounds(0, 0, s, s);
                 mono.draw(c);
-                return bmp; // no plate to strip
-            }
-            if (d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() != null) {
+                strip = false; // no plate to strip
+            } else if (d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() != null) {
                 Drawable fg = ((AdaptiveIconDrawable) d).getForeground();
-                int q = px / 4; // the visible part is the central 72 of 108 dp
-                fg.setBounds(-q, -q, px + q, px + q);
+                fg.setBounds(0, 0, s, s);
                 fg.draw(c);
             } else {
-                int pad = px / 10;
-                d.setBounds(pad, pad, px - pad, px - pad);
+                int pad = s / 6;
+                d.setBounds(pad, pad, s - pad, s - pad);
                 d.draw(c);
             }
-            stripBackground(bmp); // drop a flat plate from the edges, whether the foreground or a flat icon carries it
+            if (strip) stripBackground(work); // drop a flat plate from the edges, whether the foreground or a flat icon carries it
         } catch (Throwable ignored) {}
-        return bmp;
+        return fitToBox(work, px);
+    }
+
+    /** Crops the glyph to its real bounds and fits it, centred, into a square of the given size. */
+    private static Bitmap fitToBox(Bitmap src, int px) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] a = new int[w * h];
+        src.getPixels(a, 0, w, 0, 0, w, h);
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            if (Color.alpha(a[y * w + x]) > 24) {
+                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+        }
+        Bitmap out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        if (x1 < x0 || y1 < y0) return out;
+        int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+        float k = px * 0.8f / Math.max(bw, bh);
+        float dw = bw * k, dh = bh * k;
+        Canvas c = new Canvas(out);
+        c.drawBitmap(src, new android.graphics.Rect(x0, y0, x1 + 1, y1 + 1),
+                new android.graphics.RectF((px - dw) / 2f, (px - dh) / 2f, (px + dw) / 2f, (px + dh) / 2f),
+                new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG | android.graphics.Paint.ANTI_ALIAS_FLAG));
+        return out;
+    }
+
+    /**
+     * Recolours a coloured glyph with one tint but keeps its inner detail: each pixel's brightness is stretched across
+     * the glyph's own range and shades the tint between half and full strength.
+     */
+    public static Bitmap tintShaded(Bitmap src, int tint) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] a = new int[w * h];
+        src.getPixels(a, 0, w, 0, 0, w, h);
+        float lo = 1f, hi = 0f;
+        for (int p : a) {
+            if (Color.alpha(p) < 200) continue;
+            float l = (0.299f * Color.red(p) + 0.587f * Color.green(p) + 0.114f * Color.blue(p)) / 255f;
+            if (l < lo) lo = l;
+            if (l > hi) hi = l;
+        }
+        float span = hi - lo;
+        for (int i = 0; i < a.length; i++) {
+            int p = a[i], al = Color.alpha(p);
+            if (al == 0) continue;
+            float l = (0.299f * Color.red(p) + 0.587f * Color.green(p) + 0.114f * Color.blue(p)) / 255f;
+            float t = span < 0.08f ? 1f : Math.max(0f, Math.min(1f, (l - lo) / span));
+            float v = 0.68f + 0.32f * t;
+            a[i] = Color.argb(al, Math.round(Color.red(tint) * v), Math.round(Color.green(tint) * v), Math.round(Color.blue(tint) * v));
+        }
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(a, 0, w, 0, 0, w, h);
+        return out;
     }
 
     /**

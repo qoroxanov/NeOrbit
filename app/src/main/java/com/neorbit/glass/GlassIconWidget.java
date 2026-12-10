@@ -141,13 +141,7 @@ public class GlassIconWidget extends AppWidgetProvider {
             if (tint != null && mono) {
                 p.setColorFilter(new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)); // a clean silhouette: one flat colour
             } else if (tint != null) {
-                // a coloured icon: keep its inner detail by shading the tint with the icon's own brightness
-                float k = 0.3f, r = Color.red(tint) / 255f, gr = Color.green(tint) / 255f, b = Color.blue(tint) / 255f;
-                p.setColorFilter(new android.graphics.ColorMatrixColorFilter(new float[]{
-                        r * k * 0.299f, r * k * 0.587f, r * k * 0.114f, 0, r * 0.7f * 255f,
-                        gr * k * 0.299f, gr * k * 0.587f, gr * k * 0.114f, 0, gr * 0.7f * 255f,
-                        b * k * 0.299f, b * k * 0.587f, b * k * 0.114f, 0, b * 0.7f * 255f,
-                        0, 0, 0, 1, 0}));
+                glyph = GlassSpec.tintShaded(glyph, tint); // a coloured icon: keep its inner detail
             }
             c.drawBitmap(glyph, null, new Rect(Math.round(cx - g / 2f), Math.round(cy - g / 2f),
                     Math.round(cx + g / 2f), Math.round(cy + g / 2f)), p);
