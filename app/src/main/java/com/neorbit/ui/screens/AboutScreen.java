@@ -194,6 +194,13 @@ public class AboutScreen {
         addPeople(context, container, "about_sec_thanks",
                 new String[]{"overrtech", "NeFaniZzz", "ProjectEVA02", "mrblacksin", "ChihHreka", "oosthemes", "iqoofurry", "a3xagon", "iqoo15rtech"});
         addPeople(context, container, "about_sec_testers", new String[]{"mrblacksin"});
+
+        // Live glass mechanism: spec by OriginOS Studio, used with the author's permission.
+        UiHelper.addSectionHeader(context, container, com.neorbit.ui.Localization.get("about_sec_glass"));
+        LinearLayout glassCard = UiHelper.createCard(context);
+        createRow(context, glassCard, "OriginOS Studio", com.neorbit.ui.Localization.get("about_glass_value"),
+                context.getResources().getColor(R.color.text_secondary, null), null);
+        container.addView(glassCard);
     }
 
     private static void addPeople(Context context, LinearLayout container, String titleKey, String[] names) {

@@ -89,6 +89,7 @@ public class MainActivity extends AppCompatActivity {
     private ScrollView mScreenShadeDetail;
     private ScrollView mScreenClockDetail;
     private ScrollView mScreenThemesDetail;
+    private ScrollView mScreenBetaDetail;
 
     // Containers
     private LinearLayout mContainerSettings;
@@ -103,6 +104,7 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout mContainerShadeDetail;
     private LinearLayout mContainerClockDetail;
     private LinearLayout mContainerThemesDetail;
+    private LinearLayout mContainerBetaDetail;
 
     // Home views
     private LinearLayout mCardOfflineStatus;
@@ -143,6 +145,7 @@ public class MainActivity extends AppCompatActivity {
             new ModuleDef(12, R.drawable.ic_liquid_glass, "mod_shade_title", "mod_shade_desc", ConfigConstants.KEY_SHADE_BLUR_ENABLED, false),
             new ModuleDef(13, R.drawable.ic_clock, "mod_clock_title", "mod_clock_desc", ConfigConstants.KEY_CLOCK_SECONDS_ENABLED, false),
             new ModuleDef(14, R.drawable.ic_theme, "mod_customization_title", "mod_customization_desc", ConfigConstants.KEY_THEMES_ENABLED, true),
+            new ModuleDef(15, R.drawable.ic_grid, "mod_beta_title", "mod_beta_desc", ConfigConstants.KEY_OOS7_GLASS, false),
     };
 
     // (navigation drawer removed)
@@ -250,6 +253,7 @@ public class MainActivity extends AppCompatActivity {
         mScreenShadeDetail = findViewById(R.id.screen_shade_detail);
         mScreenClockDetail = findViewById(R.id.screen_clock_detail);
         mScreenThemesDetail = findViewById(R.id.screen_themes_detail);
+        mScreenBetaDetail = findViewById(R.id.screen_beta_detail);
 
         // Containers
         mContainerSettings = findViewById(R.id.container_settings);
@@ -264,6 +268,7 @@ public class MainActivity extends AppCompatActivity {
         mContainerShadeDetail = findViewById(R.id.container_shade_detail);
         mContainerClockDetail = findViewById(R.id.container_clock_detail);
         mContainerThemesDetail = findViewById(R.id.container_themes_detail);
+        mContainerBetaDetail = findViewById(R.id.container_beta_detail);
 
         // Home
         mCardOfflineStatus = findViewById(R.id.card_offline_status);
@@ -446,6 +451,7 @@ public class MainActivity extends AppCompatActivity {
             case 12: return mScreenShadeDetail;
             case 13: return mScreenClockDetail;
             case 14: return mScreenThemesDetail;
+            case 15: return mScreenBetaDetail;
             default: return null;
         }
     }
@@ -531,6 +537,7 @@ public class MainActivity extends AppCompatActivity {
         if (mScreenShadeDetail != null) mScreenShadeDetail.setVisibility(View.GONE);
         if (mScreenClockDetail != null) mScreenClockDetail.setVisibility(View.GONE);
         if (mScreenThemesDetail != null) mScreenThemesDetail.setVisibility(View.GONE);
+        if (mScreenBetaDetail != null) mScreenBetaDetail.setVisibility(View.GONE);
 
         // Nav button: back arrow on detail screens, hidden on top-level screens (no drawer anymore)
         if (isDetailScreen()) {
@@ -603,6 +610,10 @@ public class MainActivity extends AppCompatActivity {
             case 14: // NeCustomization Detail
                 mTvToolbarTitle.setText(Localization.get("customization_title"));
                 com.neorbit.ui.screens.NeCustomizationScreen.build(this, mContainerThemesDetail, mPrefs, this::notifySettingsChanged);
+                break;
+            case 15: // Beta features
+                mTvToolbarTitle.setText(Localization.get("beta_title"));
+                com.neorbit.ui.screens.BetaScreen.build(this, mContainerBetaDetail, mPrefs, this::notifySettingsChanged);
                 break;
         }
 
