@@ -56,8 +56,8 @@ public class GlassClockWidget extends AppWidgetProvider {
         rv.setImageViewBitmap(R.id.card_anchors, anchors(Math.round(wDp * d), Math.round(hDp * d)));
 
         // Tap action from the NeOrbit settings: the system Clock app, or NeOrbit itself.
-        Intent tap = null;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
+        Intent tap = TapAction.custom(ctx, cfg, "clock");
+        if (tap == null && cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
             // An implicit alarm intent sent in NeOrbit's name is refused by the vivo Clock, so find the clock app
             // through the system and open it with its own explicit launch intent.
             ResolveInfo ri = ctx.getPackageManager().resolveActivity(new Intent(AlarmClock.ACTION_SHOW_ALARMS), 0);

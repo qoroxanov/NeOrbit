@@ -68,10 +68,13 @@ public class GlassStackWidget extends AppWidgetProvider {
         rv.removeAllViews(R.id.stack_view);
         boolean dark = GlassClockWidget.darkText(ctx, cfg);
         PendingIntent next = arrow(ctx, id, ACTION_NEXT);
+        Intent custom = TapAction.custom(ctx, cfg, "stack"); // a chosen action replaces the flip on a tap; the arrows still flip
+        PendingIntent pageTap = custom != null ? PendingIntent.getActivity(ctx, id + 5000, custom,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT) : next;
         int[] pages = GlassStackService.pages(ctx);
         for (int page : pages) {
             RemoteViews pv = GlassStackService.buildPage(ctx, page, dark);
-            pv.setOnClickPendingIntent(R.id.s_root, next);
+            pv.setOnClickPendingIntent(R.id.s_root, pageTap);
             rv.addView(R.id.stack_view, pv);
         }
         rv.setDisplayedChild(R.id.stack_view, ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE).getInt("page_" + id, 0) % pages.length);

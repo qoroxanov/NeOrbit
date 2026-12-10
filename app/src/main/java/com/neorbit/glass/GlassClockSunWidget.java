@@ -80,8 +80,8 @@ public class GlassClockSunWidget extends AppWidgetProvider {
         rv.setImageViewBitmap(R.id.card_arc, arc(Math.round(96 * d), Math.round(46 * d), frac, dark ? 0xFF16181D : 0xFFFFFFFF, d));
         rv.setTextViewText(R.id.card_badge, label);
 
-        Intent tap = null;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
+        Intent tap = TapAction.custom(ctx, cfg, "clocksun");
+        if (tap == null && cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
             ResolveInfo ri = ctx.getPackageManager().resolveActivity(new Intent(AlarmClock.ACTION_SHOW_ALARMS), 0);
             if (ri != null && ri.activityInfo != null) {
                 tap = ctx.getPackageManager().getLaunchIntentForPackage(ri.activityInfo.packageName);

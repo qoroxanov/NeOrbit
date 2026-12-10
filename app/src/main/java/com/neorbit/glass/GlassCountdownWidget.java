@@ -110,7 +110,8 @@ public class GlassCountdownWidget extends AppWidgetProvider {
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
                 .setData(Uri.parse("neorbit://countdown/" + id))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        PendingIntent pi = PendingIntent.getActivity(ctx, id, edit, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Intent custom = TapAction.custom(ctx, cfg, "countdown");
+        PendingIntent pi = PendingIntent.getActivity(ctx, id, custom != null ? custom : edit, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         rv.setOnClickPendingIntent(R.id.card_anchors, pi);
         rv.setOnClickPendingIntent(R.id.card_root, pi);
         rv.setOnClickPendingIntent(R.id.card_big, pi);

@@ -679,6 +679,11 @@ public class Localization {
         ru.put("stack_p_calendar", "Календарь");
         ru.put("stack_p_monitor", "Монитор системы");
         ru.put("stack_p_weather", "Погода");
+        ru.put("tap_hdr", "ЧТО ОТКРЫВАТЬ ПО НАЖАТИЮ НА ВИДЖЕТ");
+        ru.put("tap_default", "По умолчанию");
+        ru.put("tap_neorbit", "Открыть NeOrbit");
+        ru.put("tap_pick", "Выбрать приложение…");
+        ru.put("tap_choose", "При нажатии");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1428,6 +1433,11 @@ public class Localization {
         en.put("stack_p_calendar", "Calendar");
         en.put("stack_p_monitor", "System monitor");
         en.put("stack_p_weather", "Weather");
+        en.put("tap_hdr", "WHAT A WIDGET OPENS ON A TAP");
+        en.put("tap_default", "Default");
+        en.put("tap_neorbit", "Open NeOrbit");
+        en.put("tap_pick", "Pick an app…");
+        en.put("tap_choose", "On tap");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

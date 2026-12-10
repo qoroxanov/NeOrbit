@@ -70,8 +70,8 @@ public class GlassBatteryWidget extends AppWidgetProvider {
         rv.setTextViewText(R.id.card_small, Localization.get(charging ? "bat_charging" : "bat_discharging"));
 
         // Tap: battery settings or NeOrbit. Settings is opened by its explicit component, like the Clock app.
-        Intent tap = null;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_BATTERY_TAP, 0) == 0) {
+        Intent tap = TapAction.custom(ctx, cfg, "battery");
+        if (tap == null && cfg.getInt(ConfigConstants.KEY_OOS7_BATTERY_TAP, 0) == 0) {
             ResolveInfo ri = ctx.getPackageManager().resolveActivity(new Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS), 0);
             if (ri != null && ri.activityInfo != null) {
                 tap = new Intent().setClassName(ri.activityInfo.packageName, ri.activityInfo.name)

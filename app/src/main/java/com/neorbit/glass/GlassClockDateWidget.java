@@ -55,8 +55,8 @@ public class GlassClockDateWidget extends AppWidgetProvider {
         rv.setTextViewText(R.id.card_badge, week + "\n" + Localization.get("week_short"));
 
         // Tap: the same choice as the clock card (Clock app or NeOrbit), the Clock app opened by its explicit launch intent.
-        Intent tap = null;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
+        Intent tap = TapAction.custom(ctx, cfg, "clockdate");
+        if (tap == null && cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
             ResolveInfo ri = ctx.getPackageManager().resolveActivity(new Intent(AlarmClock.ACTION_SHOW_ALARMS), 0);
             if (ri != null && ri.activityInfo != null) {
                 tap = ctx.getPackageManager().getLaunchIntentForPackage(ri.activityInfo.packageName);

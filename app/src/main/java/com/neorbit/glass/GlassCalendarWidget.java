@@ -46,8 +46,8 @@ public class GlassCalendarWidget extends AppWidgetProvider {
         rv.setImageViewBitmap(R.id.card_anchors, GlassClockWidget.overlay(Math.round(wDp * d), Math.round(hDp * d)));
 
         // Tap: the Calendar app (found through the system, opened by its explicit launch intent) or NeOrbit.
-        Intent tap = null;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_CALENDAR_TAP, 0) == 0) {
+        Intent tap = TapAction.custom(ctx, cfg, "calendar");
+        if (tap == null && cfg.getInt(ConfigConstants.KEY_OOS7_CALENDAR_TAP, 0) == 0) {
             ResolveInfo ri = ctx.getPackageManager().resolveActivity(
                     new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR), 0);
             if (ri != null && ri.activityInfo != null) {

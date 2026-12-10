@@ -177,48 +177,7 @@ public final class BetaScreen {
             });
         }
         container.addView(cardStyleCard);
-        UiHelper.addSectionHeader(context, container, Localization.get("beta_clock_tap_hdr"));
-        LinearLayout tapCard = UiHelper.createCard(context);
-        String[] tapKeys = {"beta_clock_tap_clock", "beta_clock_tap_neorbit"};
-        int curTap = prefs.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0);
-        for (int i = 0; i < tapKeys.length; i++) {
-            final int tp = i;
-            if (i > 0) UiHelper.addDivider(context, tapCard);
-            UiHelper.createSelectableRow(context, tapCard, Localization.get(tapKeys[i]), "", curTap == i, v -> {
-                prefs.edit().putInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, tp).apply();
-                com.neorbit.glass.GlassClockWidget.refreshAll(context);
-                build(activity, container, prefs, onSettingsChanged);
-            });
-        }
-        container.addView(tapCard);
-        UiHelper.addSectionHeader(context, container, Localization.get("beta_battery_tap_hdr"));
-        LinearLayout batTapCard = UiHelper.createCard(context);
-        String[] batKeys = {"beta_battery_tap_settings", "beta_clock_tap_neorbit"};
-        int curBat = prefs.getInt(ConfigConstants.KEY_OOS7_BATTERY_TAP, 0);
-        for (int i = 0; i < batKeys.length; i++) {
-            final int bt = i;
-            if (i > 0) UiHelper.addDivider(context, batTapCard);
-            UiHelper.createSelectableRow(context, batTapCard, Localization.get(batKeys[i]), "", curBat == i, v -> {
-                prefs.edit().putInt(ConfigConstants.KEY_OOS7_BATTERY_TAP, bt).apply();
-                com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
-                build(activity, container, prefs, onSettingsChanged);
-            });
-        }
-        container.addView(batTapCard);
-        UiHelper.addSectionHeader(context, container, Localization.get("beta_calendar_tap_hdr"));
-        LinearLayout calTapCard = UiHelper.createCard(context);
-        String[] calKeys = {"beta_calendar_tap_app", "beta_clock_tap_neorbit"};
-        int curCal = prefs.getInt(ConfigConstants.KEY_OOS7_CALENDAR_TAP, 0);
-        for (int i = 0; i < calKeys.length; i++) {
-            final int ct = i;
-            if (i > 0) UiHelper.addDivider(context, calTapCard);
-            UiHelper.createSelectableRow(context, calTapCard, Localization.get(calKeys[i]), "", curCal == i, v -> {
-                prefs.edit().putInt(ConfigConstants.KEY_OOS7_CALENDAR_TAP, ct).apply();
-                com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
-                build(activity, container, prefs, onSettingsChanged);
-            });
-        }
-        container.addView(calTapCard);
+        addTapSection(activity, context, container, prefs);
         UiHelper.addSectionHeader(context, container, Localization.get("beta_sun_hdr"));
         LinearLayout sunCard = UiHelper.createCard(context);
         sunCard.setOrientation(LinearLayout.VERTICAL);
@@ -256,34 +215,6 @@ public final class BetaScreen {
         ssLp.topMargin = UiHelper.dp(context, 10);
         sunCard.addView(sunSave, ssLp);
         container.addView(sunCard);
-        UiHelper.addSectionHeader(context, container, Localization.get("beta_monitor_tap_hdr"));
-        LinearLayout monTapCard = UiHelper.createCard(context);
-        String[] monKeys = {"beta_monitor_tap_settings", "beta_clock_tap_neorbit"};
-        int curMon = prefs.getInt(ConfigConstants.KEY_OOS7_MONITOR_TAP, 0);
-        for (int i = 0; i < monKeys.length; i++) {
-            final int mt = i;
-            if (i > 0) UiHelper.addDivider(context, monTapCard);
-            UiHelper.createSelectableRow(context, monTapCard, Localization.get(monKeys[i]), "", curMon == i, v -> {
-                prefs.edit().putInt(ConfigConstants.KEY_OOS7_MONITOR_TAP, mt).apply();
-                com.neorbit.glass.GlassMonitorWidget.refreshAll(context);
-                build(activity, container, prefs, onSettingsChanged);
-            });
-        }
-        container.addView(monTapCard);
-        UiHelper.addSectionHeader(context, container, Localization.get("beta_weather_tap_hdr"));
-        LinearLayout wxTapCard = UiHelper.createCard(context);
-        String[] wxKeys = {"beta_weather_tap_refresh", "beta_clock_tap_neorbit"};
-        int curWx = prefs.getInt(ConfigConstants.KEY_OOS7_WEATHER_TAP, 0);
-        for (int i = 0; i < wxKeys.length; i++) {
-            final int wt = i;
-            if (i > 0) UiHelper.addDivider(context, wxTapCard);
-            UiHelper.createSelectableRow(context, wxTapCard, Localization.get(wxKeys[i]), "", curWx == i, v -> {
-                prefs.edit().putInt(ConfigConstants.KEY_OOS7_WEATHER_TAP, wt).apply();
-                com.neorbit.glass.GlassWeatherWidget.refreshAll(context);
-                build(activity, container, prefs, onSettingsChanged);
-            });
-        }
-        container.addView(wxTapCard);
 
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
@@ -713,5 +644,99 @@ public final class BetaScreen {
         et.setHintTextColor(context.getResources().getColor(R.color.text_secondary, null));
         et.setSingleLine(true);
         return et;
+    }
+
+    // ---- what a widget opens on a tap: default, NeOrbit or any app, chosen per widget kind ----
+
+    private static void addTapSection(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs) {
+        UiHelper.addSectionHeader(context, container, Localization.get("tap_hdr"));
+        LinearLayout card = UiHelper.createCard(context);
+        String[][] kinds = {
+                {"clock", "beta_w_clock_title"}, {"clockdate", "beta_w_clockdate_title"}, {"clocksun", "beta_w_clocksun_title"},
+                {"battery", "beta_w_battery_title"}, {"calendar", "beta_w_calendar_title"}, {"monitor", "beta_w_monitor_title"},
+                {"weather", "beta_w_weather_title"}, {"note", "beta_w_note_title"}, {"countdown", "beta_w_countdown_title"},
+                {"stack", "beta_w_stack_title"}};
+        for (int i = 0; i < kinds.length; i++) {
+            final String key = kinds[i][0];
+            if (i > 0) UiHelper.addDivider(context, card);
+            UiHelper.createSelectableRow(context, card, Localization.get(kinds[i][1]), tapLabel(context, prefs.getString(TapPrefix + key, "default")),
+                    false, v -> chooseTap(activity, context, container, prefs, key));
+        }
+        container.addView(card);
+    }
+
+    private static final String TapPrefix = com.neorbit.glass.TapAction.PREFIX;
+
+    private static String tapLabel(Context context, String v) {
+        if ("neorbit".equals(v)) return Localization.get("tap_neorbit");
+        if (v.startsWith("app:")) {
+            try {
+                android.content.pm.PackageManager pm = context.getPackageManager();
+                return pm.getApplicationLabel(pm.getApplicationInfo(v.substring(4), 0)).toString();
+            } catch (Throwable t) {
+                return Localization.get("tap_default");
+            }
+        }
+        return Localization.get("tap_default");
+    }
+
+    private static void chooseTap(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs, String key) {
+        final String[] items = {Localization.get("tap_default"), Localization.get("tap_neorbit"), Localization.get("tap_pick")};
+        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Localization.get("tap_choose"))
+                .setItems(items, (d, which) -> {
+                    if (which == 2) { pickApp(activity, context, container, prefs, key); return; }
+                    saveTap(activity, context, container, prefs, key, which == 1 ? "neorbit" : "default");
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void pickApp(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs, String key) {
+        final android.content.pm.PackageManager pm = context.getPackageManager();
+        final java.util.List<android.content.pm.ResolveInfo> apps = pm.queryIntentActivities(
+                new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER), 0);
+        java.util.Collections.sort(apps, (x, y) -> x.loadLabel(pm).toString().compareToIgnoreCase(y.loadLabel(pm).toString()));
+        final float dens = context.getResources().getDisplayMetrics().density;
+        android.widget.ListAdapter adapter = new android.widget.BaseAdapter() {
+            public int getCount() { return apps.size(); }
+            public Object getItem(int i) { return apps.get(i); }
+            public long getItemId(int i) { return i; }
+            public android.view.View getView(int i, android.view.View v, ViewGroup parent) {
+                TextView t = v instanceof TextView ? (TextView) v : new TextView(context);
+                android.content.pm.ResolveInfo ri = apps.get(i);
+                android.graphics.drawable.Drawable icon = ri.loadIcon(pm);
+                int s = (int) (36 * dens);
+                icon.setBounds(0, 0, s, s);
+                t.setCompoundDrawables(icon, null, null, null);
+                t.setCompoundDrawablePadding((int) (14 * dens));
+                t.setPadding((int) (20 * dens), (int) (8 * dens), (int) (20 * dens), (int) (8 * dens));
+                t.setTextSize(16);
+                t.setTextColor(0xFFEDEDF4);
+                t.setText(ri.loadLabel(pm));
+                return t;
+            }
+        };
+        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Localization.get("tap_pick"))
+                .setAdapter(adapter, (d, which) -> saveTap(activity, context, container, prefs, key,
+                        "app:" + apps.get(which).activityInfo.packageName))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void saveTap(MainActivity activity, Context context, LinearLayout container, SharedPreferences prefs, String key, String value) {
+        prefs.edit().putString(TapPrefix + key, value).apply();
+        com.neorbit.glass.GlassClockWidget.refreshAll(context);
+        com.neorbit.glass.GlassClockDateWidget.refreshAll(context);
+        com.neorbit.glass.GlassClockSunWidget.refreshAll(context);
+        com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
+        com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
+        com.neorbit.glass.GlassMonitorWidget.refreshAll(context);
+        com.neorbit.glass.GlassWeatherWidget.refreshAll(context);
+        com.neorbit.glass.GlassNoteWidget.refreshAll(context);
+        com.neorbit.glass.GlassCountdownWidget.refreshAll(context);
+        com.neorbit.glass.GlassStackWidget.refreshAll(context);
+        build(activity, container, prefs, null);
     }
 }

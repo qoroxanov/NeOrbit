@@ -92,8 +92,8 @@ public class GlassMonitorWidget extends AppWidgetProvider {
         rv.setImageViewBitmap(R.id.card_gauges, gauges(Math.round(132 * d), Math.round(68 * d), ram, rom,
                 dark ? 0xFF16181D : 0xFFFFFFFF, d));
 
-        Intent tap = null;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_MONITOR_TAP, 0) == 0) {
+        Intent tap = TapAction.custom(ctx, cfg, "monitor");
+        if (tap == null && cfg.getInt(ConfigConstants.KEY_OOS7_MONITOR_TAP, 0) == 0) {
             ResolveInfo ri = ctx.getPackageManager().resolveActivity(new Intent(Settings.ACTION_DEVICE_INFO_SETTINGS), 0);
             if (ri != null && ri.activityInfo != null) {
                 tap = new Intent().setClassName(ri.activityInfo.packageName, ri.activityInfo.name)

@@ -146,7 +146,10 @@ public class GlassWeatherWidget extends AppWidgetProvider {
 
         // Tap: refresh now (default) or open NeOrbit. Refreshing is useful because the system period is 30 minutes at best.
         PendingIntent pi;
-        if (cfg.getInt(ConfigConstants.KEY_OOS7_WEATHER_TAP, 0) == 0) {
+        Intent custom = TapAction.custom(ctx, cfg, "weather");
+        if (custom != null) {
+            pi = PendingIntent.getActivity(ctx, id, custom, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        } else if (cfg.getInt(ConfigConstants.KEY_OOS7_WEATHER_TAP, 0) == 0) {
             pi = PendingIntent.getBroadcast(ctx, id, new Intent(ACTION_REFRESH).setClass(ctx, GlassWeatherWidget.class),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         } else {
