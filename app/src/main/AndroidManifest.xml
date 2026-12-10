@@ -183,7 +183,7 @@
             <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
         </receiver>
 
-        <!-- Glass card stack 2x2 with its pages service. Disabled until the Beta features switch turns it on. -->
+        <!-- Glass card stack 2x2. Disabled until the Beta features switch turns it on. -->
         <receiver
             android:name=".glass.GlassStackWidget"
             android:label="@string/glass_stack_widget_label"
@@ -198,11 +198,6 @@
             <meta-data android:name="vivo.support.material.widget" android:value="true" />
             <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
         </receiver>
-
-        <service
-            android:name=".glass.GlassStackService"
-            android:exported="false"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <!-- Glass card clock and date 4x2. Disabled until the Beta features switch turns it on. -->
         <receiver

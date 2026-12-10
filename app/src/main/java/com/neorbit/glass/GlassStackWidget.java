@@ -7,7 +7,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Bundle;
 import android.widget.RemoteViews;
 
@@ -16,7 +15,7 @@ import com.neorbit.R;
 
 /**
  * Glass card stack 2x2: one card from the shared card styling with a stack inside that pages through the clock,
- * battery and calendar cards (the arrows). Mechanism by OriginOS Studio, see GlassSpec.
+ * battery and calendar cards (arrows, or a tap on the page). Mechanism by OriginOS Studio, see GlassSpec.
  */
 public class GlassStackWidget extends AppWidgetProvider {
 
@@ -32,7 +31,8 @@ public class GlassStackWidget extends AppWidgetProvider {
             // The page lives in our own prefs and every update re-applies it, a partial showNext was ignored by the launcher.
             SharedPreferences st = ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE);
             int page = st.getInt("page_" + id, 0);
-            page = (page + (ACTION_NEXT.equals(a) ? 1 : 2)) % 3;
+            int count = GlassStackService.pages(ctx).length;
+            page = (page + (ACTION_NEXT.equals(a) ? 1 : count - 1)) % count;
             st.edit().putInt("page_" + id, page).apply();
             update(ctx, AppWidgetManager.getInstance(ctx), id);
         }
@@ -51,9 +51,7 @@ public class GlassStackWidget extends AppWidgetProvider {
     /** Re-render every placed stack after the card style changed. */
     public static void refreshAll(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, GlassStackWidget.class));
-        for (int id : ids) update(ctx, mgr, id);
-        mgr.notifyAppWidgetViewDataChanged(ids, R.id.stack_view);
+        for (int id : mgr.getAppWidgetIds(new ComponentName(ctx, GlassStackWidget.class))) update(ctx, mgr, id);
     }
 
     public static void update(Context ctx, AppWidgetManager mgr, int id) {
@@ -66,16 +64,17 @@ public class GlassStackWidget extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_glass_stack);
         rv.setImageViewBitmap(R.id.card_anchors, GlassClockWidget.overlay(Math.round(wDp * d), Math.round(hDp * d)));
 
-        Intent svc = new Intent(ctx, GlassStackService.class);
-        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
-        svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
-        rv.setRemoteAdapter(R.id.stack_view, svc);
-
-        rv.setDisplayedChild(R.id.stack_view, ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE).getInt("page_" + id, 0));
-        // a tap on a page itself also flips to the next one (the template needs a mutable intent)
-        rv.setPendingIntentTemplate(R.id.stack_view, PendingIntent.getBroadcast(ctx, id * 2 + 1000,
-                new Intent(ACTION_NEXT).setClass(ctx, GlassStackWidget.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
-                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        // The pages are children of a ViewFlipper. Each one flips to the next on a tap, like the right arrow.
+        rv.removeAllViews(R.id.stack_view);
+        boolean dark = GlassClockWidget.darkText(ctx, cfg);
+        PendingIntent next = arrow(ctx, id, ACTION_NEXT);
+        int[] pages = GlassStackService.pages(ctx);
+        for (int page : pages) {
+            RemoteViews pv = GlassStackService.buildPage(ctx, page, dark);
+            pv.setOnClickPendingIntent(R.id.s_root, next);
+            rv.addView(R.id.stack_view, pv);
+        }
+        rv.setDisplayedChild(R.id.stack_view, ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE).getInt("page_" + id, 0) % pages.length);
         rv.setOnClickPendingIntent(R.id.stack_next, arrow(ctx, id, ACTION_NEXT));
         rv.setOnClickPendingIntent(R.id.stack_prev, arrow(ctx, id, ACTION_PREV));
 

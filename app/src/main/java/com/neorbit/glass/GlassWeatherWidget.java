@@ -32,7 +32,7 @@ import java.util.Locale;
  */
 public class GlassWeatherWidget extends AppWidgetProvider {
 
-    private static final String PREFS = "glass_weather";
+    static final String PREFS = "glass_weather";
     private static final String ACTION_REFRESH = "com.neorbit.glass.WEATHER_REFRESH";
     private static final long STALE_MS = 30 * 60 * 1000L;
 
@@ -164,13 +164,13 @@ public class GlassWeatherWidget extends AppWidgetProvider {
         mgr.updateAppWidget(id, rv);
     }
 
-    private static String temp(double t) {
+    static String temp(double t) {
         long r = Math.round(t);
         return (r > 0 ? "+" : "") + r + "°";
     }
 
     /** WMO weather code to a short key. */
-    private static String condKey(int c) {
+    static String condKey(int c) {
         if (c == 0) return "wx_clear";
         if (c <= 2) return "wx_partly";
         if (c == 3) return "wx_cloud";

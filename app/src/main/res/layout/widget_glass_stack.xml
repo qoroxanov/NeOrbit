@@ -10,13 +10,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- A flipper shows exactly one page. A StackView draws the neighbouring pages through the transparent card. -->
-        <AdapterViewFlipper
+        <!-- A plain ViewFlipper: the pages are added from code, so clicks work like on any widget
+             (a collection adapter makes the launcher open the app on a tap). -->
+        <ViewFlipper
             android:id="@+id/stack_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:inAnimation="@android:animator/fade_in"
-            android:outAnimation="@android:animator/fade_out" />
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out" />
     </FrameLayout>
 
     <ImageView

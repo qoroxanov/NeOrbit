@@ -406,7 +406,36 @@ public final class BetaScreen {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
         alp.topMargin = UiHelper.dp(context, 12);
         card.addView(add, alp);
+        com.neorbit.ui.glass.LiquidTextButton comp = UiHelper.createGlassButton(context, Localization.get("stack_comp"));
+        comp.setOnClickListener(v -> chooseStackPages(context, prefs));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 44));
+        clp.topMargin = UiHelper.dp(context, 8);
+        card.addView(comp, clp);
         container.addView(card);
+    }
+
+    /** The "Composition" dialog of the stack: which pages the stack flips through, at least one. */
+    private static void chooseStackPages(Context context, SharedPreferences prefs) {
+        final String[] names = {Localization.get("stack_p_clock"), Localization.get("stack_p_battery"), Localization.get("stack_p_calendar"),
+                Localization.get("stack_p_monitor"), Localization.get("stack_p_weather")};
+        final int cur = prefs.getInt(ConfigConstants.KEY_OOS7_STACK_PAGES, 7) & 31;
+        final boolean[] on = new boolean[5];
+        for (int i = 0; i < 5; i++) on[i] = (cur & (1 << i)) != 0;
+        new android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Localization.get("stack_comp"))
+                .setMultiChoiceItems(names, on, (d, which, checked) -> on[which] = checked)
+                .setPositiveButton(Localization.get("note_save"), (d, w) -> {
+                    int mask = 0;
+                    for (int i = 0; i < 5; i++) if (on[i]) mask |= 1 << i;
+                    if (mask == 0) {
+                        android.widget.Toast.makeText(context, Localization.get("stack_comp_min"), android.widget.Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    prefs.edit().putInt(ConfigConstants.KEY_OOS7_STACK_PAGES, mask).apply();
+                    com.neorbit.glass.GlassStackWidget.refreshAll(context);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     /** A grid tile: picture, size badge, name and a round "+" that adds the widget. */
