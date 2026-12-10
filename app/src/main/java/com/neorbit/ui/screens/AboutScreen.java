@@ -192,17 +192,15 @@ public class AboutScreen {
         container.addView(detailsCard);
 
         addPeople(context, container, "about_sec_thanks",
-                new String[]{"overrtech", "NeFaniZzz", "ProjectEVA02", "mrblacksin", "ChihHreka", "oosthemes", "iqoofurry", "a3xagon", "iqoo15rtech"});
-        addPeople(context, container, "about_sec_testers", new String[]{"mrblacksin"});
+                new String[]{"overrtech", "NeFaniZzz", "ProjectEVA02", "ChihHreka", "oosthemes", "iqoofurry", "a3xagon", "iqoo15rtech"});
+        addPeople(context, container, "about_sec_testers", new String[]{"ChihHreka"});
 
         // Live glass mechanism: spec by OriginOS Studio, used with the author's permission.
         UiHelper.addSectionHeader(context, container, com.neorbit.ui.Localization.get("about_sec_glass"));
         LinearLayout glassCard = UiHelper.createCard(context);
-        createRow(context, glassCard, "OriginOS Studio", com.neorbit.ui.Localization.get("about_glass_value"),
-                context.getResources().getColor(R.color.text_secondary, null), null);
+        createInfoRow(context, glassCard, "OriginOS Studio", com.neorbit.ui.Localization.get("about_glass_value"), null);
         UiHelper.addDivider(context, glassCard);
-        createRow(context, glassCard, "holy3holy", com.neorbit.ui.Localization.get("about_holy_value"),
-                context.getResources().getColor(R.color.text_secondary, null),
+        createInfoRow(context, glassCard, "holy3holy", com.neorbit.ui.Localization.get("about_holy_value"),
                 () -> openUrl(context, "https://github.com/Holy3holy-dev"));
         container.addView(glassCard);
     }
@@ -217,6 +215,30 @@ public class AboutScreen {
                     () -> openUrl(context, "https://t.me/" + n));
         }
         container.addView(card);
+    }
+
+    /** Name on top and a wrapping description below it, for values that are too long to sit on one line. */
+    private static void createInfoRow(Context context, LinearLayout parent, String label, String info, Runnable onClick) {
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 14), UiHelper.dp(context, 16), UiHelper.dp(context, 14));
+        TextView tvLabel = new TextView(context);
+        tvLabel.setText(label);
+        tvLabel.setTextSize(14);
+        tvLabel.setTextColor(context.getResources().getColor(R.color.text_primary, null));
+        tvLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        row.addView(tvLabel);
+        TextView tvInfo = new TextView(context);
+        tvInfo.setText(info);
+        tvInfo.setTextSize(12);
+        tvInfo.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
+        tvInfo.setPadding(0, UiHelper.dp(context, 3), 0, 0);
+        row.addView(tvInfo);
+        if (onClick != null) {
+            row.setOnClickListener(v -> onClick.run());
+            row.setBackgroundResource(android.R.drawable.list_selector_background);
+        }
+        parent.addView(row);
     }
 
     private static void createRow(Context context, LinearLayout parent, String label, String value, int valueColor, Runnable onClick) {
