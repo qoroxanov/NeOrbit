@@ -25,7 +25,7 @@ public class UiHelper {
     public static LinearLayout createCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card);
+        card.setBackgroundResource(com.neorbit.ui.glass.UiDesign.getMaterial() ? R.drawable.bg_card_material : R.drawable.bg_card);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(context, 14));
@@ -36,7 +36,7 @@ public class UiHelper {
     public static LinearLayout createInsetCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card_inset);
+        card.setBackgroundResource(com.neorbit.ui.glass.UiDesign.getMaterial() ? R.drawable.bg_card_inset_material : R.drawable.bg_card_inset);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         card.setLayoutParams(lp);

@@ -690,6 +690,11 @@ public class Localization {
         ru.put("mass_none", "Выберите хотя бы одно приложение");
         ru.put("mass_started", "Выбрано: %d. На каждой карточке нажмите «Добавить», остальное сделаю сам");
         ru.put("mass_next", "Добавлено. Осталось: %s");
+        ru.put("settings_design_section", "ДИЗАЙН ИНТЕРФЕЙСА");
+        ru.put("design_glass", "Liquid Glass");
+        ru.put("design_glass_d", "Стеклянные кнопки, ползунки, переключатели и панель");
+        ru.put("design_material", "Material Design");
+        ru.put("design_material_d", "Обычные кнопки, ползунки, переключатели и плоские карточки без стекла");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1450,6 +1455,11 @@ public class Localization {
         en.put("mass_none", "Pick at least one app");
         en.put("mass_started", "Picked: %d. Tap Add on each card, I do the rest");
         en.put("mass_next", "Added. Left: %s");
+        en.put("settings_design_section", "INTERFACE DESIGN");
+        en.put("design_glass", "Liquid Glass");
+        en.put("design_glass_d", "Glass buttons, sliders, switches and bar");
+        en.put("design_material", "Material Design");
+        en.put("design_material_d", "Ordinary buttons, sliders, switches and flat cards, no glass");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

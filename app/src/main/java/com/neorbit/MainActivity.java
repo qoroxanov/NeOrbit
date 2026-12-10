@@ -164,6 +164,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mPrefs = getSharedPreferences(ConfigConstants.PREFS_NAME, Context.MODE_PRIVATE);
+        com.neorbit.ui.glass.UiDesign.setMaterial(mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false));
 
         // Initialize localization & ModuleStatus
         Localization.init(this);
@@ -682,9 +683,10 @@ public class MainActivity extends AppCompatActivity {
         mPlainNavBar.setPadding(pad, pad, pad, pad);
         float density = getResources().getDisplayMetrics().density;
         GradientDrawable background = new GradientDrawable();
-        background.setColor(0xFF141C2D);
-        background.setCornerRadius(32 * density);
-        background.setStroke(Math.round(density), 0x407CBED5);
+        final boolean material = com.neorbit.ui.glass.UiDesign.getMaterial();
+        background.setColor(material ? 0xFF1C2431 : 0xFF141C2D);
+        background.setCornerRadius(material ? 0 : 32 * density);
+        if (!material) background.setStroke(Math.round(density), 0x407CBED5);
         mPlainNavBar.setBackground(background);
         mPlainNavBar.setElevation(8 * density);
         String[] names = {"nav_home", "nav_modules", "nav_settings"};
@@ -709,11 +711,12 @@ public class MainActivity extends AppCompatActivity {
             mPlainNavTabs[i] = tab;
         }
         FrameLayout frame = findViewById(R.id.content_frame);
+        // Material Design: a full-width flat bar on the bottom edge, Liquid Glass: the floating pill
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                Math.round(260 * getResources().getDisplayMetrics().density),
-                Math.round(64 * getResources().getDisplayMetrics().density),
+                material ? FrameLayout.LayoutParams.MATCH_PARENT : Math.round(260 * getResources().getDisplayMetrics().density),
+                Math.round((material ? 76 : 64) * getResources().getDisplayMetrics().density),
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        params.bottomMargin = Math.round(14 * getResources().getDisplayMetrics().density);
+        params.bottomMargin = material ? 0 : Math.round(14 * getResources().getDisplayMetrics().density);
         frame.addView(mPlainNavBar, params);
         updatePlainNavTabs();
     }
@@ -739,7 +742,8 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateNavigationVisibility() {
         if (mBottomNavBar == null || mPlainNavBar == null) return;
-        boolean glass = mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true);
+        // Material Design turns the glass look off everywhere: the switches, the bottom bar, the buttons
+        boolean glass = mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true) && !mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false);
         com.neorbit.ui.glass.LiquidSwitch.setGlass(glass);
         mBottomNavBar.setVisibility(!isDetailScreen() && glass ? View.VISIBLE : View.GONE);
         mPlainNavBar.setVisibility(!isDetailScreen() && !glass ? View.VISIBLE : View.GONE);

@@ -11,6 +11,10 @@ import android.widget.FrameLayout
 import android.widget.ScrollView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -64,6 +68,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.key
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+
+/** The app-wide look: Liquid Glass (default) or plain Material Design. Compose state, so open screens follow it live. */
+object UiDesign {
+    @JvmStatic
+    var material by mutableStateOf(false)
+}
 
 fun interface OnToggle {
     fun onToggle(checked: Boolean)
@@ -269,6 +279,25 @@ class GlassSlider(context: Context) : AbstractComposeView(context) {
 
     @Composable
     override fun Content() {
+        if (UiDesign.material) {
+            // Material Design: the ordinary Material slider with whole steps
+            val from = range.start
+            val to = if (range.endInclusive > range.start) range.endInclusive else range.start + 1f
+            AndroidView(
+                modifier = Modifier.padding(horizontal = 4.dp),
+                factory = { com.google.android.material.slider.Slider(it) },
+                update = { view ->
+                    view.clearOnChangeListeners()
+                    view.valueFrom = from
+                    view.valueTo = to
+                    view.stepSize = 1f
+                    view.value = current.coerceIn(from, to)
+                    view.contentDescription = this@GlassSlider.contentDescription
+                    view.addOnChangeListener { _, v, fromUser -> if (fromUser) userSet(v) }
+                }
+            )
+            return
+        }
         val backdrop = remember { orbitBackdrop(context) }
         val value = remember { { current } }
         // the drag animation keeps the range it was created with
@@ -340,6 +369,22 @@ class LiquidTextButton @JvmOverloads constructor(context: Context, attrs: Attrib
 
     @Composable
     override fun Content() {
+        if (UiDesign.material) {
+            // Material Design: a filled pill in the accent colour, or a tonal one without a tint
+            val fill = if (tint.isSpecified) tint else Color.White.copy(0.12f)
+            Box(
+                Modifier
+                    .padding(4.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(fill)
+                    .clickable { performClick() }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicText(label, style = TextStyle(textColor, 14.sp, FontWeight.Bold, textAlign = TextAlign.Center))
+            }
+            return
+        }
         val backdrop = remember { orbitBackdrop(context) }
         Box(Modifier.padding(4.dp), propagateMinConstraints = true) {
             val surface = if (tint.isSpecified) Color.Unspecified else Color.White.copy(0.08f)

@@ -27,6 +27,7 @@ public class SettingsScreen {
     public static final String PREF_THEME = "pref_theme"; // Legacy preference; the app now uses dark mode only.
     public static final String PREF_LANG = "pref_lang";   // "ru", "en"
     public static final String PREF_NAV_GLASS = "pref_nav_glass";
+    public static final String PREF_UI_MATERIAL = "pref_ui_material"; // boolean, Material Design instead of Liquid Glass (default false)
 
     public static void build(MainActivity activity, LinearLayout container, SharedPreferences prefs, Runnable onAboutClick) {
         container.removeAllViews();
@@ -149,8 +150,26 @@ public class SettingsScreen {
         });
         glassRow.addView(glassSwitch);
         glassRow.setOnClickListener(v -> glassSwitch.toggle());
+        // Material Design replaces the glass look everywhere, so this switch has nothing to do while it is chosen
+        if (prefs.getBoolean(PREF_UI_MATERIAL, false)) {
+            glassSwitch.setEnabled(false);
+            glassRow.setEnabled(false);
+            glassRow.setOnClickListener(null);
+            glassRow.setAlpha(0.45f);
+        }
         glassCard.addView(glassRow);
         container.addView(glassCard);
+
+        // The design choice: Liquid Glass or plain Material Design (buttons, sliders, cards, switches, bottom bar).
+        UiHelper.addSectionHeader(activity, container, Localization.get("settings_design_section"));
+        LinearLayout designCard = UiHelper.createCard(activity);
+        final boolean material = prefs.getBoolean(PREF_UI_MATERIAL, false);
+        UiHelper.createSelectableRow(activity, designCard, Localization.get("design_glass"), Localization.get("design_glass_d"),
+                !material, v -> { if (material) setDesign(activity, prefs, false); });
+        UiHelper.addDivider(activity, designCard);
+        UiHelper.createSelectableRow(activity, designCard, Localization.get("design_material"), Localization.get("design_material_d"),
+                material, v -> { if (!material) setDesign(activity, prefs, true); });
+        container.addView(designCard);
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_system_section"));
         LinearLayout sysCard = UiHelper.createCard(activity);
@@ -284,5 +303,11 @@ public class SettingsScreen {
             LocaleListCompat appLocales = LocaleListCompat.forLanguageTags(lang);
             AppCompatDelegate.setApplicationLocales(appLocales);
         } catch (Throwable ignored) {}
+    }
+
+    private static void setDesign(MainActivity activity, SharedPreferences prefs, boolean material) {
+        prefs.edit().putBoolean(PREF_UI_MATERIAL, material).apply();
+        com.neorbit.ui.glass.UiDesign.setMaterial(material);
+        activity.recreate(); // cards are drawn at build time, so rebuild every screen with the new look
     }
 }
