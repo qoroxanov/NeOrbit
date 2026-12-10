@@ -62,6 +62,7 @@ public final class ConfigConstants {
     public static final String KEY_OOS7_CALENDAR_TAP = "oos7_calendar_tap"; // int: 0 Calendar app, 1 NeOrbit (default 0)
     public static final String KEY_OOS7_LAT = "oos7_lat"; // float, sunrise latitude (default Tashkent)
     public static final String KEY_OOS7_LON = "oos7_lon"; // float, sunrise longitude
+    public static final String KEY_OOS7_MONITOR_TAP = "oos7_monitor_tap"; // int: 0 device info settings, 1 NeOrbit (default 0)
     public static final String KEY_OOS7_ICON_COLOR = "oos7_icon_color";
     public static final String KEY_OOS7_ICON_SHAPE = "oos7_icon_shape";
     public static final String KEY_OOS7_ICON_SIZE = "oos7_icon_size";

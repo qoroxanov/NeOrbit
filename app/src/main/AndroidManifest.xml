@@ -234,6 +234,22 @@
             <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
         </receiver>
 
+        <!-- Glass card system monitor 4x2. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassMonitorWidget"
+            android:label="@string/glass_monitor_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_monitor_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
         <activity
             android:name=".glass.GlassIconConfigActivity"
             android:exported="true"
