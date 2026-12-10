@@ -101,6 +101,7 @@ public class GlassIconWidget extends AppWidgetProvider {
                 int pad = GLYPH_PX / 10;
                 d.setBounds(pad, pad, GLYPH_PX - pad, GLYPH_PX - pad);
                 d.draw(c);
+                stripBackground(bmp); // non-adaptive icon has its own plate; clear it so the glass shows through
             }
         } catch (Throwable ignored) {}
         // Invisible alpha anchors: two opposite corners and the middle of each side, otherwise the launcher's
@@ -109,5 +110,36 @@ public class GlassIconWidget extends AppWidgetProvider {
         int[][] pts = {{0, 0}, {e, e}, {m, 0}, {m, e}, {0, m}, {e, m}};
         for (int[] p : pts) if (Color.alpha(bmp.getPixel(p[0], p[1])) == 0) bmp.setPixel(p[0], p[1], anchor);
         return bmp;
+    }
+
+    /** Flood fill from the edges, clearing the icon's uniform background so only the glyph stays opaque. */
+    private static void stripBackground(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight(), n = w * h;
+        int[] px = new int[n];
+        bmp.getPixels(px, 0, w, 0, 0, w, h);
+        int bg = px[0];
+        if (Color.alpha(bg) < 250) return; // already has transparency: nothing to strip
+        boolean[] seen = new boolean[n];
+        int[] stack = new int[n * 4]; // up to 4 neighbours pushed per pop before seen[] guards them
+        int sp = 0;
+        for (int x = 0; x < w; x++) { stack[sp++] = x; stack[sp++] = (h - 1) * w + x; }
+        for (int y = 0; y < h; y++) { stack[sp++] = y * w; stack[sp++] = y * w + w - 1; }
+        while (sp > 0) {
+            int i = stack[--sp];
+            if (i < 0 || i >= n || seen[i] || !near(px[i], bg)) continue;
+            seen[i] = true;
+            px[i] = 0;
+            int x = i % w;
+            if (x > 0) stack[sp++] = i - 1;
+            if (x < w - 1) stack[sp++] = i + 1;
+            stack[sp++] = i - w;
+            stack[sp++] = i + w;
+        }
+        bmp.setPixels(px, 0, w, 0, 0, w, h);
+    }
+
+    private static boolean near(int a, int b) {
+        return Math.abs(Color.red(a) - Color.red(b)) + Math.abs(Color.green(a) - Color.green(b))
+                + Math.abs(Color.blue(a) - Color.blue(b)) < 48 && Color.alpha(a) > 250;
     }
 }
