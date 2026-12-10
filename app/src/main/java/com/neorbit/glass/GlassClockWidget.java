@@ -76,12 +76,22 @@ public class GlassClockWidget extends AppWidgetProvider {
             rv.setOnClickPendingIntent(R.id.card_date, pi);
         }
 
+        styleCard(ctx, rv, cfg, wDp, hDp, new int[]{R.id.card_time, R.id.card_date});
+        mgr.updateAppWidget(id, rv);
+    }
+
+    /** Card styling shared by the glass card widgets: text colours, plain/accent/none background, or live glass. */
+    public static void styleCard(Context ctx, RemoteViews rv, SharedPreferences cfg, float wDp, float hDp, int[] texts) {
+        int card = cfg.getInt(ConfigConstants.KEY_OOS7_CARD_STYLE, 0);
+        float d = ctx.getResources().getDisplayMetrics().density;
         // Light glass needs dark text, dark glass and the dark styles need white.
         boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         boolean darkText = (card == 0 || card == 3) && !night;
-        rv.setTextColor(R.id.card_time, darkText ? 0xFF16181D : Color.WHITE);
-        rv.setTextColor(R.id.card_date, darkText ? 0xCC16181D : 0xCCFFFFFF);
+        for (int i = 0; i < texts.length; i++) {
+            int base = darkText ? 0x16181D : 0xFFFFFF;
+            rv.setTextColor(texts[i], (i == 0 ? 0xFF000000 : 0xCC000000) | base);
+        }
 
         int r = R.id.card_root;
         if (card == 1) rv.setInt(r, "setBackgroundResource", R.drawable.bg_card_plain);
@@ -105,8 +115,10 @@ public class GlassClockWidget extends AppWidgetProvider {
                 }
             }
         }
-        mgr.updateAppWidget(id, rv);
     }
+
+    /** Near-invisible overlay (alpha 2 of 255 everywhere), see the clock. Public for the sibling widgets. */
+    public static Bitmap overlay(int w, int h) { return anchors(w, h); }
 
     /**
      * An almost invisible overlay (alpha 2 of 255 everywhere). It carries the anchors on the widget edges, and because

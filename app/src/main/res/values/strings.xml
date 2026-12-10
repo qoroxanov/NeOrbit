@@ -54,4 +54,5 @@
     <string name="tile_cts_label">Circle to Search</string>
     <string name="glass_icon_widget_label">NeOrbit glass icon</string>
     <string name="glass_clock_widget_label">NeOrbit glass clock</string>
+    <string name="glass_battery_widget_label">NeOrbit glass battery</string>
 </resources>

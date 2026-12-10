@@ -22,6 +22,11 @@ public final class BetaScreen {
 
     public static void build(MainActivity activity, LinearLayout container, SharedPreferences prefs, Runnable onSettingsChanged) {
         container.removeAllViews();
+        // Keep the widget components in step with their switches, so a widget added in a later build shows up too.
+        syncWidget(activity, com.neorbit.glass.GlassIconWidget.class, prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, false));
+        boolean cardsOn = prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, false);
+        syncWidget(activity, com.neorbit.glass.GlassClockWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassBatteryWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -148,11 +153,14 @@ public final class BetaScreen {
                 prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, false),
                 (btn, checked) -> {
                     prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, checked).apply();
-                    context.getPackageManager().setComponentEnabledSetting(
-                            new android.content.ComponentName(context, com.neorbit.glass.GlassClockWidget.class),
-                            checked ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                                    : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                            android.content.pm.PackageManager.DONT_KILL_APP);
+                    Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class};
+                    for (Class<?> w : cardWidgets) {
+                        context.getPackageManager().setComponentEnabledSetting(
+                                new android.content.ComponentName(context, w),
+                                checked ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                                        : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                                android.content.pm.PackageManager.DONT_KILL_APP);
+                    }
                 });
         container.addView(cardsCard);
         UiHelper.addSectionHeader(context, container, Localization.get("beta_card_style_hdr"));
@@ -165,6 +173,7 @@ public final class BetaScreen {
             UiHelper.createSelectableRow(context, cardStyleCard, Localization.get(cardKeys[i]), "", curCard == i, v -> {
                 prefs.edit().putInt(ConfigConstants.KEY_OOS7_CARD_STYLE, cs).apply();
                 com.neorbit.glass.GlassClockWidget.refreshAll(context);
+                com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -183,6 +192,20 @@ public final class BetaScreen {
             });
         }
         container.addView(tapCard);
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_battery_tap_hdr"));
+        LinearLayout batTapCard = UiHelper.createCard(context);
+        String[] batKeys = {"beta_battery_tap_settings", "beta_clock_tap_neorbit"};
+        int curBat = prefs.getInt(ConfigConstants.KEY_OOS7_BATTERY_TAP, 0);
+        for (int i = 0; i < batKeys.length; i++) {
+            final int bt = i;
+            if (i > 0) UiHelper.addDivider(context, batTapCard);
+            UiHelper.createSelectableRow(context, batTapCard, Localization.get(batKeys[i]), "", curBat == i, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_BATTERY_TAP, bt).apply();
+                com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(batTapCard);
 
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
@@ -231,5 +254,12 @@ public final class BetaScreen {
         context.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
                 .addCategory(android.content.Intent.CATEGORY_HOME)
                 .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    private static void syncWidget(Context context, Class<?> widget, boolean on) {
+        context.getPackageManager().setComponentEnabledSetting(new android.content.ComponentName(context, widget),
+                on ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                   : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                android.content.pm.PackageManager.DONT_KILL_APP);
     }
 }

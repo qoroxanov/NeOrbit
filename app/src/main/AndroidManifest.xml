@@ -138,6 +138,26 @@
             <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
         </receiver>
 
+        <!-- Glass card battery 2x1. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassBatteryWidget"
+            android:label="@string/glass_battery_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.BATTERY_LOW" />
+                <action android:name="android.intent.action.BATTERY_OKAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_battery_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
         <activity
             android:name=".glass.GlassIconConfigActivity"
             android:exported="true"

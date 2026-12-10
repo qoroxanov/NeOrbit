@@ -585,7 +585,7 @@ public class Localization {
         ru.put("beta_icon_enable_first", "Сначала включите «Живые стеклянные иконки 1×1»");
         ru.put("beta_icon_pin_unsupported", "Лаунчер не поддерживает быстрое добавление: добавьте виджет с рабочего стола");
         ru.put("beta_cards_title", "Виджеты-карточки на живом стекле");
-        ru.put("beta_cards_desc", "Добавляет виджет «NeOrbit glass clock» (часы 2×1) со стилем карточки. Добавьте его с рабочего стола");
+        ru.put("beta_cards_desc", "Добавляет виджеты «NeOrbit glass clock» (часы) и «NeOrbit glass battery» (батарея) 2×1 со стилем карточки. Добавьте его с рабочего стола");
         ru.put("beta_card_style_hdr", "ОФОРМЛЕНИЕ КАРТОЧЕК ВИДЖЕТОВ");
         ru.put("beta_card_glass", "Живое стекло");
         ru.put("beta_card_plain", "Стекло (плотный тёмный фон)");
@@ -598,6 +598,10 @@ public class Localization {
         ru.put("beta_icon_manual_title", "Добавьте виджет вручную");
         ru.put("beta_icon_manual_body", "Лаунчер не принял быстрое добавление. Долгое нажатие на пустое место рабочего стола → Виджеты → NeOrbit glass icon, затем выберите приложение.");
         ru.put("beta_icon_go_home", "Открыть рабочий стол");
+        ru.put("bat_charging", "Заряжается");
+        ru.put("bat_discharging", "Заряд батареи");
+        ru.put("beta_battery_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «БАТАРЕЯ»");
+        ru.put("beta_battery_tap_settings", "Открыть настройки батареи");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1266,6 +1270,10 @@ public class Localization {
         en.put("beta_icon_manual_title", "Add the widget manually");
         en.put("beta_icon_manual_body", "The launcher did not take the quick add. Long-press an empty spot on the home screen → Widgets → NeOrbit glass icon, then pick the app.");
         en.put("beta_icon_go_home", "Open home screen");
+        en.put("bat_charging", "Charging");
+        en.put("bat_discharging", "Battery");
+        en.put("beta_battery_tap_hdr", "WHEN TAPPING THE BATTERY WIDGET");
+        en.put("beta_battery_tap_settings", "Open battery settings");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
