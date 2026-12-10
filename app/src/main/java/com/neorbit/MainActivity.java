@@ -161,32 +161,11 @@ public class MainActivity extends AppCompatActivity {
         super.attachBaseContext(Localization.wrapContext(newBase));
     }
 
-        /** Diagnostic: copy vivo's music widget APK to Downloads so its class names can be read. */
-    private void exportMusicWidgetApk() {
-        new Thread(() -> {
-            try {
-                android.content.pm.ApplicationInfo ai = getPackageManager().getApplicationInfo("com.vivo.musicwidgetmix", 0);
-                String name = "musicwidgetmix-" + getPackageManager().getPackageInfo("com.vivo.musicwidgetmix", 0).versionName + ".apk";
-                android.content.ContentValues v = new android.content.ContentValues();
-                v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
-                android.net.Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-                if (u == null) return;
-                try (java.io.InputStream in = new java.io.FileInputStream(ai.sourceDir);
-                     java.io.OutputStream out = getContentResolver().openOutputStream(u)) {
-                    byte[] buf = new byte[65536];
-                    int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                }
-            } catch (Throwable ignored) {}
-        }).start();
-    }
-
-@Override
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         mPrefs = getSharedPreferences(ConfigConstants.PREFS_NAME, Context.MODE_PRIVATE);
         com.neorbit.ui.glass.UiDesign.setMaterial(mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false));
 
-        exportMusicWidgetApk();
         // Initialize localization & ModuleStatus
         Localization.init(this);
         ModuleStatus.init(this);
