@@ -296,6 +296,20 @@ public final class BetaScreen {
     private static void pinWidget(Context context, SharedPreferences prefs, Class<?> widget, String key, String label) {
         prefs.edit().putBoolean(key, true).apply(); // adding a widget implies the feature is on
         syncWidget(context, widget, true);
+        // One tap, like OriginOS Studio: jump into the launcher's own "Origin kits" widget page (needs the normal-level
+        // JUMP_ORIGIN permission). Search there for NeOrbit; the page lists all three of our widgets.
+        try {
+            android.net.Uri jump = android.net.Uri.parse("vivo://com.bbk.launcher2/origin").buildUpon()
+                    .appendQueryParameter("mainPkg", context.getPackageName())
+                    .appendQueryParameter("pkg", context.getPackageName())
+                    .appendQueryParameter("classname", widget.getName())
+                    .appendQueryParameter("searchKey", "NeOrbit")
+                    .build();
+            context.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, jump)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
+            return;
+        } catch (Throwable ignored) {} // not an OriginOS launcher: fall back to the pin request and the guide below
         // Ask the launcher to pin it. On this vivo launcher the request is accepted but the widget is not added for a
         // normal app, so the guide dialog below always follows; where pinning does work, the launcher acts on its own.
         try {
