@@ -591,6 +591,9 @@ public class Localization {
         ru.put("beta_card_plain", "Стекло (плотный тёмный фон)");
         ru.put("beta_card_accent", "Акцент");
         ru.put("beta_card_none", "Без фона");
+        ru.put("beta_clock_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «ЧАСЫ»");
+        ru.put("beta_clock_tap_clock", "Открыть приложение «Часы»");
+        ru.put("beta_clock_tap_neorbit", "Открыть NeOrbit");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1252,6 +1255,9 @@ public class Localization {
         en.put("beta_card_plain", "Glass (solid dark background)");
         en.put("beta_card_accent", "Accent");
         en.put("beta_card_none", "No background");
+        en.put("beta_clock_tap_hdr", "WHEN TAPPING THE CLOCK WIDGET");
+        en.put("beta_clock_tap_clock", "Open the Clock app");
+        en.put("beta_clock_tap_neorbit", "Open NeOrbit");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

@@ -155,6 +155,20 @@ public final class BetaScreen {
             });
         }
         container.addView(cardStyleCard);
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_clock_tap_hdr"));
+        LinearLayout tapCard = UiHelper.createCard(context);
+        String[] tapKeys = {"beta_clock_tap_clock", "beta_clock_tap_neorbit"};
+        int curTap = prefs.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0);
+        for (int i = 0; i < tapKeys.length; i++) {
+            final int tp = i;
+            if (i > 0) UiHelper.addDivider(context, tapCard);
+            UiHelper.createSelectableRow(context, tapCard, Localization.get(tapKeys[i]), "", curTap == i, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, tp).apply();
+                com.neorbit.glass.GlassClockWidget.refreshAll(context);
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(tapCard);
 
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);

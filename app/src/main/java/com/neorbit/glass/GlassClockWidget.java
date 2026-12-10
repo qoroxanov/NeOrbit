@@ -1,14 +1,17 @@
 package com.neorbit.glass;
 
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
+import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.provider.AlarmClock;
 import android.widget.RemoteViews;
 
 import com.neorbit.ConfigConstants;
@@ -50,6 +53,18 @@ public class GlassClockWidget extends AppWidgetProvider {
 
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_glass_clock);
         rv.setImageViewBitmap(R.id.card_anchors, anchors(Math.round(wDp * d), Math.round(hDp * d)));
+
+        // Tap action from the NeOrbit settings: the system Clock app, or NeOrbit itself.
+        Intent tap = null;
+        if (cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
+            Intent clock = new Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (clock.resolveActivity(ctx.getPackageManager()) != null) tap = clock;
+        }
+        if (tap == null) tap = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        if (tap != null) {
+            rv.setOnClickPendingIntent(R.id.card_anchors, PendingIntent.getActivity(ctx, id, tap,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        }
 
         // Light glass needs dark text, dark glass and the dark styles need white.
         boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
