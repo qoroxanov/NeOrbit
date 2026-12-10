@@ -596,7 +596,7 @@ public class Localization {
         ru.put("beta_clock_tap_neorbit", "Открыть NeOrbit");
         ru.put("beta_icon_pin_requested", "Подтвердите добавление на рабочем столе");
         ru.put("beta_icon_manual_title", "Добавьте виджет вручную");
-        ru.put("beta_icon_manual_body", "Лаунчер не принял быстрое добавление. Долгое нажатие на пустое место рабочего стола → Виджеты → NeOrbit glass icon, затем выберите приложение.");
+        ru.put("beta_icon_manual_body", "Виджет включён. Долгое нажатие на пустое место рабочего стола → Виджеты → найдите и перетащите на стол:");
         ru.put("beta_icon_go_home", "Открыть рабочий стол");
         ru.put("bat_charging", "Заряжается");
         ru.put("bat_discharging", "Заряд батареи");
@@ -1276,7 +1276,7 @@ public class Localization {
         en.put("beta_clock_tap_neorbit", "Open NeOrbit");
         en.put("beta_icon_pin_requested", "Confirm adding it on the home screen");
         en.put("beta_icon_manual_title", "Add the widget manually");
-        en.put("beta_icon_manual_body", "The launcher did not take the quick add. Long-press an empty spot on the home screen → Widgets → NeOrbit glass icon, then pick the app.");
+        en.put("beta_icon_manual_body", "The widget is on. Long-press an empty spot on the home screen → Widgets → find it and drag it onto the screen:");
         en.put("beta_icon_go_home", "Open home screen");
         en.put("bat_charging", "Charging");
         en.put("bat_discharging", "Battery");

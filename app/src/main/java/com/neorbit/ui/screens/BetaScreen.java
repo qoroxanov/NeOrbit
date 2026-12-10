@@ -279,7 +279,9 @@ public final class BetaScreen {
             com.neorbit.ui.glass.LiquidTextButton add = UiHelper.createPrimaryButton(context, Localization.get("beta_w_add"));
             final Class<?> widget = (Class<?>) it[3];
             final String key = (String) it[4];
-            add.setOnClickListener(v -> pinWidget(context, prefs, widget, key));
+            final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
+                    : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock" : "glass battery");
+            add.setOnClickListener(v -> pinWidget(context, prefs, widget, key, label));
             LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
             alp.topMargin = UiHelper.dp(context, 12);
             card.addView(add, alp);
@@ -287,27 +289,19 @@ public final class BetaScreen {
         }
     }
 
-    /** Turns the widget on, then asks the launcher to pin it; if it will not, explains how to add it by hand. */
-    private static void pinWidget(Context context, SharedPreferences prefs, Class<?> widget, String key) {
+    /**
+     * Turns the widget on and shows how to put it on the home screen. The vivo launcher accepts a pin request but never
+     * shows its confirmation, so the guide dialog is the reliable path, with a shortcut to the home screen.
+     */
+    private static void pinWidget(Context context, SharedPreferences prefs, Class<?> widget, String key, String label) {
         prefs.edit().putBoolean(key, true).apply(); // adding a widget implies the feature is on
         syncWidget(context, widget, true);
-        android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(context);
-        boolean sent = false;
-        try {
-            sent = m.isRequestPinAppWidgetSupported()
-                    && m.requestPinAppWidget(new android.content.ComponentName(context, widget), null, null);
-        } catch (Throwable ignored) {}
-        if (sent) {
-            android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
-            goHome(context);
-        } else {
-            new android.app.AlertDialog.Builder(context)
-                    .setTitle(Localization.get("beta_icon_manual_title"))
-                    .setMessage(Localization.get("beta_icon_manual_body"))
-                    .setPositiveButton(Localization.get("beta_icon_go_home"), (d, w) -> goHome(context))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
-        }
+        new android.app.AlertDialog.Builder(context)
+                .setTitle(Localization.get("beta_icon_manual_title"))
+                .setMessage(Localization.get("beta_icon_manual_body") + "\n\n" + label)
+                .setPositiveButton(Localization.get("beta_icon_go_home"), (d, w) -> goHome(context))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     /** A drawn picture of the widget on a wallpaper-like backdrop: 0 glass icons, 1 clock card, 2 battery card. */
