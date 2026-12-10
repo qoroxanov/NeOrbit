@@ -36,6 +36,7 @@ public class LiveGlassHook {
             protected void afterHookedMethod(MethodHookParam param) {
                 try {
                     View v = (View) param.thisObject;
+                    logIconCandidate(v);
                     if (!(v instanceof ViewGroup) || !isDock(v)) return;
                     Bundle cfg = ConfigReader.getConfig(null);
                     if (cfg == null || !cfg.getBoolean(ConfigConstants.KEY_OOS7_GLASS, false)) return;
@@ -46,6 +47,20 @@ public class LiveGlassHook {
                 }
             }
         });
+    }
+
+    // Diagnostic: log the real launcher icon view classes so the icon hook can target them. Capped, runs once.
+    private static int sIconLogged = 0;
+    private static void logIconCandidate(View v) {
+        if (sIconLogged >= 40) return;
+        String cls = v.getClass().getName();
+        String lc = cls.toLowerCase();
+        if (!lc.contains("icon") && !lc.contains("bubble")) return;
+        String id = "";
+        try { if (v.getId() != View.NO_ID) id = v.getResources().getResourceEntryName(v.getId()); } catch (Throwable ignored) {}
+        String parent = v.getParent() != null ? v.getParent().getClass().getName() : "null";
+        sIconLogged++;
+        FileDiag.log(TAG, "icon candidate class=" + cls + " id=" + id + " parent=" + parent + " isVG=" + (v instanceof ViewGroup));
     }
 
     // shortcut: the dock is found by a view id / class name guess, tune it from the "dock candidate" log lines on the phone.
