@@ -20,13 +20,13 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
  * The mechanism, its parameters and the STRONG / MEDIUM / PURE presets come from the guide
  * "OriginOS7-Liquid-Glass-Guide" by OriginOS Studio, used here with the author's permission.
  *
- * First version: only the dock. Icons need a transparent glyph under a square container (guide section 4),
- * which is the next step. Applied once on attach, the launcher has to be restarted after a settings change.
+ * Only the dock plate (hotseat_background) gets the glass, once per view; the launcher has to be restarted after a settings change.
  */
 public class LiveGlassHook {
 
     private static final String TAG = "LiveGlass";
     private static final int TAG_SIZE = 0x4e4f4701; // view tag key for the last "WxH" the glass was sized for
+    private static final int TAG_APPLIED = 0x4e4f4702; // view tag key: glass already applied to this view
     private static int sLogged = 0;
 
     public static void hook(XC_LoadPackage.LoadPackageParam lpparam) {
@@ -63,17 +63,19 @@ public class LiveGlassHook {
         FileDiag.log(TAG, "icon candidate class=" + cls + " id=" + id + " parent=" + parent + " isVG=" + (v instanceof ViewGroup));
     }
 
-    // shortcut: the dock is found by a view id / class name guess, tune it from the "dock candidate" log lines on the phone.
+    // The launcher has several views with "hotseat" in the id or class (Hotseat, hotseat_background, HotseatCellLayout, the
+    // library cell layout...); glass on all of them draws nested plates. Only the real plate view gets it.
     private static boolean isDock(View v) {
-        String cls = v.getClass().getSimpleName().toLowerCase();
         String id = "";
         try { if (v.getId() != View.NO_ID) id = v.getResources().getResourceEntryName(v.getId()).toLowerCase(); } catch (Throwable ignored) {}
-        boolean hit = id.contains("hotseat") || id.startsWith("dock") || cls.contains("hotseat");
+        boolean hit = "hotseat_background".equals(id);
         if (hit && sLogged++ < 20) FileDiag.log(TAG, "dock candidate class=" + v.getClass().getName() + " id=" + id);
         return hit;
     }
 
     private static void apply(View v, int styleSetting) {
+        if (v.getTag(TAG_APPLIED) != null) return; // already glassed: re-attach must not stack another layer
+        v.setTag(TAG_APPLIED, Boolean.TRUE);
         final GlassSpec spec = GlassSpec.build(v.getContext(), styleSetting);
         if (spec == null) return; // system blur off or super power saving
 
