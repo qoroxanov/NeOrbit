@@ -116,10 +116,24 @@ public final class BetaScreen {
             android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(context);
             if (!prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_ICONS, false)) {
                 android.widget.Toast.makeText(context, Localization.get("beta_icon_enable_first"), android.widget.Toast.LENGTH_LONG).show();
-            } else if (m.isRequestPinAppWidgetSupported()) {
-                m.requestPinAppWidget(new android.content.ComponentName(context, com.neorbit.glass.GlassIconWidget.class), null, null);
             } else {
-                android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_unsupported"), android.widget.Toast.LENGTH_LONG).show();
+                boolean sent = false;
+                try {
+                    sent = m.isRequestPinAppWidgetSupported() && m.requestPinAppWidget(
+                            new android.content.ComponentName(context, com.neorbit.glass.GlassIconWidget.class), null, null);
+                } catch (Throwable ignored) {}
+                if (sent) {
+                    // the launcher shows the confirmation on the home screen, so bring it forward
+                    android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
+                    goHome(context);
+                } else {
+                    new android.app.AlertDialog.Builder(context)
+                            .setTitle(Localization.get("beta_icon_manual_title"))
+                            .setMessage(Localization.get("beta_icon_manual_body"))
+                            .setPositiveButton(Localization.get("beta_icon_go_home"), (d, w) -> goHome(context))
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show();
+                }
             }
         });
         LinearLayout.LayoutParams addLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 52));
@@ -211,5 +225,11 @@ public final class BetaScreen {
             });
         }
         container.addView(card);
+    }
+
+    private static void goHome(Context context) {
+        context.startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_HOME)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 }

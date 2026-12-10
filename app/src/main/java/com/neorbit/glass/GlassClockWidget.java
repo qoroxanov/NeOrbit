@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -57,13 +58,22 @@ public class GlassClockWidget extends AppWidgetProvider {
         // Tap action from the NeOrbit settings: the system Clock app, or NeOrbit itself.
         Intent tap = null;
         if (cfg.getInt(ConfigConstants.KEY_OOS7_CLOCK_TAP, 0) == 0) {
-            Intent clock = new Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (clock.resolveActivity(ctx.getPackageManager()) != null) tap = clock;
+            // An implicit alarm intent sent in NeOrbit's name is refused by the vivo Clock, so find the clock app
+            // through the system and open it with its own explicit launch intent.
+            ResolveInfo ri = ctx.getPackageManager().resolveActivity(new Intent(AlarmClock.ACTION_SHOW_ALARMS), 0);
+            if (ri != null && ri.activityInfo != null) {
+                tap = ctx.getPackageManager().getLaunchIntentForPackage(ri.activityInfo.packageName);
+            }
         }
         if (tap == null) tap = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
         if (tap != null) {
-            rv.setOnClickPendingIntent(R.id.card_anchors, PendingIntent.getActivity(ctx, id, tap,
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            // The launcher ignores taps on the transparent anchor overlay, so the card and its texts carry the click.
+            PendingIntent pi = PendingIntent.getActivity(ctx, id, tap,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            rv.setOnClickPendingIntent(R.id.card_anchors, pi);
+            rv.setOnClickPendingIntent(R.id.card_root, pi);
+            rv.setOnClickPendingIntent(R.id.card_time, pi);
+            rv.setOnClickPendingIntent(R.id.card_date, pi);
         }
 
         // Light glass needs dark text, dark glass and the dark styles need white.
@@ -98,12 +108,13 @@ public class GlassClockWidget extends AppWidgetProvider {
         mgr.updateAppWidget(id, rv);
     }
 
-    /** A transparent bitmap with only the invisible alpha anchors on the widget edges, see GlassIconWidget. */
+    /**
+     * An almost invisible overlay (alpha 2 of 255 everywhere). It carries the anchors on the widget edges, and because
+     * the launcher ignores taps on fully transparent pixels, it also makes the whole card tappable.
+     */
     private static Bitmap anchors(int w, int h) {
         Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        int ex = w - 1, ey = h - 1, mx = w / 2, my = h / 2, a = Color.argb(2, 0, 0, 0);
-        int[][] pts = {{0, 0}, {ex, ey}, {mx, 0}, {mx, ey}, {0, my}, {ex, my}};
-        for (int[] p : pts) bmp.setPixel(p[0], p[1], a);
+        bmp.eraseColor(Color.argb(2, 0, 0, 0));
         return bmp;
     }
 }

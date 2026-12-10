@@ -594,6 +594,10 @@ public class Localization {
         ru.put("beta_clock_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «ЧАСЫ»");
         ru.put("beta_clock_tap_clock", "Открыть приложение «Часы»");
         ru.put("beta_clock_tap_neorbit", "Открыть NeOrbit");
+        ru.put("beta_icon_pin_requested", "Подтвердите добавление на рабочем столе");
+        ru.put("beta_icon_manual_title", "Добавьте виджет вручную");
+        ru.put("beta_icon_manual_body", "Лаунчер не принял быстрое добавление. Долгое нажатие на пустое место рабочего стола → Виджеты → NeOrbit glass icon, затем выберите приложение.");
+        ru.put("beta_icon_go_home", "Открыть рабочий стол");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1258,6 +1262,10 @@ public class Localization {
         en.put("beta_clock_tap_hdr", "WHEN TAPPING THE CLOCK WIDGET");
         en.put("beta_clock_tap_clock", "Open the Clock app");
         en.put("beta_clock_tap_neorbit", "Open NeOrbit");
+        en.put("beta_icon_pin_requested", "Confirm adding it on the home screen");
+        en.put("beta_icon_manual_title", "Add the widget manually");
+        en.put("beta_icon_manual_body", "The launcher did not take the quick add. Long-press an empty spot on the home screen → Widgets → NeOrbit glass icon, then pick the app.");
+        en.put("beta_icon_go_home", "Open home screen");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
