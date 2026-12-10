@@ -322,10 +322,13 @@ public final class BetaScreen {
                     .appendQueryParameter("mainPkg", context.getPackageName())
                     .appendQueryParameter("pkg", context.getPackageName())
                     .appendQueryParameter("classname", widget.getName())
-                    .appendQueryParameter("searchKey", "NeOrbit")
+                    .appendQueryParameter("cmpType", "0")
+                    .appendQueryParameter("locType", "1") // no searchKey: it would open the search instead of the widget card
                     .build();
+            // CLEAR_TOP | MULTIPLE_TASK run onCreate again, so a 2nd, 3rd... widget in a row opens the card too
             context.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, jump)
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+                            | android.content.Intent.FLAG_ACTIVITY_MULTIPLE_TASK));
             android.widget.Toast.makeText(context, Localization.get("beta_icon_pin_requested"), android.widget.Toast.LENGTH_LONG).show();
             return;
         } catch (Throwable ignored) {} // not an OriginOS launcher: fall back to the pin request and the guide below

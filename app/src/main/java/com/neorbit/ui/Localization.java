@@ -594,7 +594,7 @@ public class Localization {
         ru.put("beta_clock_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «ЧАСЫ»");
         ru.put("beta_clock_tap_clock", "Открыть приложение «Часы»");
         ru.put("beta_clock_tap_neorbit", "Открыть NeOrbit");
-        ru.put("beta_icon_pin_requested", "Введите NeOrbit в поиск комплектов и выберите виджет");
+        ru.put("beta_icon_pin_requested", "Нажмите «Добавить» или перетащите виджет на рабочий стол");
         ru.put("beta_icon_manual_title", "Добавьте виджет вручную");
         ru.put("beta_icon_manual_body", "Виджет включён. Долгое нажатие на пустое место рабочего стола → Виджеты → найдите и перетащите на стол:");
         ru.put("beta_icon_go_home", "Открыть рабочий стол");
@@ -1278,7 +1278,7 @@ public class Localization {
         en.put("beta_clock_tap_hdr", "WHEN TAPPING THE CLOCK WIDGET");
         en.put("beta_clock_tap_clock", "Open the Clock app");
         en.put("beta_clock_tap_neorbit", "Open NeOrbit");
-        en.put("beta_icon_pin_requested", "Type NeOrbit in the kit search and pick the widget");
+        en.put("beta_icon_pin_requested", "Tap Add or drag the widget onto the home screen");
         en.put("beta_icon_manual_title", "Add the widget manually");
         en.put("beta_icon_manual_body", "The widget is on. Long-press an empty spot on the home screen → Widgets → find it and drag it onto the screen:");
         en.put("beta_icon_go_home", "Open home screen");
