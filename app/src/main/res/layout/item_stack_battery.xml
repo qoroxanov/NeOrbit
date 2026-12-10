@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A page of the glass stack. Texts shrink to fit (autosize), a tap anywhere on the page flips to the next one. -->
+<!-- A page of the glass stack. Fixed text sizes (autosize clipped the big number in a wrap_content height), sized so
+     "17:24" fits one line in a 2-cell card. A tap anywhere on the page flips to the next one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/s_root"
     android:layout_width="match_parent"
@@ -8,25 +9,21 @@
     android:orientation="vertical"
     android:paddingStart="14dp"
     android:paddingEnd="14dp"
-    android:paddingBottom="22dp">
+    android:paddingBottom="36dp">
         <TextView
             android:id="@+id/s_big"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="38sp"
-            android:autoSizeMinTextSize="16sp"
-            android:autoSizeTextType="uniform"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="#FFFFFFFF" android:textStyle="bold" />
+            android:textColor="#FFFFFFFF"
+            android:textSize="40sp" android:textStyle="bold" />
         <TextView
             android:id="@+id/s_small"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:autoSizeMaxTextSize="14sp"
-            android:autoSizeMinTextSize="9sp"
-            android:autoSizeTextType="uniform"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="#CCFFFFFF" />
+            android:textColor="#CCFFFFFF"
+            android:textSize="15sp" />
 </LinearLayout>
