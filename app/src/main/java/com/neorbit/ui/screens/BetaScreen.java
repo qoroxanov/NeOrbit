@@ -38,6 +38,7 @@ public final class BetaScreen {
         syncWidget(activity, com.neorbit.glass.GlassClockDateWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassClockSunWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassMonitorWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassWeatherWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -140,7 +141,7 @@ public final class BetaScreen {
                     Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class,
                             com.neorbit.glass.GlassCalendarWidget.class, com.neorbit.glass.GlassStackWidget.class,
                             com.neorbit.glass.GlassClockDateWidget.class, com.neorbit.glass.GlassClockSunWidget.class,
-                            com.neorbit.glass.GlassMonitorWidget.class};
+                            com.neorbit.glass.GlassMonitorWidget.class, com.neorbit.glass.GlassWeatherWidget.class};
                     for (Class<?> w : cardWidgets) {
                         context.getPackageManager().setComponentEnabledSetting(
                                 new android.content.ComponentName(context, w),
@@ -166,6 +167,7 @@ public final class BetaScreen {
                 com.neorbit.glass.GlassClockDateWidget.refreshAll(context);
                 com.neorbit.glass.GlassClockSunWidget.refreshAll(context);
                 com.neorbit.glass.GlassMonitorWidget.refreshAll(context);
+                com.neorbit.glass.GlassWeatherWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -223,6 +225,10 @@ public final class BetaScreen {
         sunCard.addView(sunDesc);
         final android.widget.EditText latEt = coordField(context, Localization.get("beta_sun_lat"), prefs.getFloat(ConfigConstants.KEY_OOS7_LAT, 41.2995f));
         final android.widget.EditText lonEt = coordField(context, Localization.get("beta_sun_lon"), prefs.getFloat(ConfigConstants.KEY_OOS7_LON, 69.2401f));
+        final android.widget.EditText nameEt = coordField(context, Localization.get("beta_sun_name"), 0f);
+        nameEt.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        nameEt.setText(prefs.getString(ConfigConstants.KEY_OOS7_PLACE, "Ташкент"));
+        sunCard.addView(nameEt);
         sunCard.addView(latEt);
         sunCard.addView(lonEt);
         com.neorbit.ui.glass.LiquidTextButton sunSave = UiHelper.createPrimaryButton(context, Localization.get("beta_sun_save"));
@@ -231,7 +237,10 @@ public final class BetaScreen {
                 float la = Float.parseFloat(latEt.getText().toString().trim().replace(',', '.'));
                 float lo = Float.parseFloat(lonEt.getText().toString().trim().replace(',', '.'));
                 if (Math.abs(la) > 90 || Math.abs(lo) > 180) throw new NumberFormatException();
-                prefs.edit().putFloat(ConfigConstants.KEY_OOS7_LAT, la).putFloat(ConfigConstants.KEY_OOS7_LON, lo).apply();
+                prefs.edit().putFloat(ConfigConstants.KEY_OOS7_LAT, la).putFloat(ConfigConstants.KEY_OOS7_LON, lo)
+                        .putString(ConfigConstants.KEY_OOS7_PLACE, nameEt.getText().toString().trim()).apply();
+                com.neorbit.glass.GlassWeatherWidget.invalidate(context);
+                com.neorbit.glass.GlassWeatherWidget.refreshAll(context);
                 com.neorbit.glass.GlassClockSunWidget.refreshAll(context);
                 android.widget.Toast.makeText(context, Localization.get("beta_sun_saved"), android.widget.Toast.LENGTH_SHORT).show();
             } catch (NumberFormatException e) {
@@ -256,6 +265,20 @@ public final class BetaScreen {
             });
         }
         container.addView(monTapCard);
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_weather_tap_hdr"));
+        LinearLayout wxTapCard = UiHelper.createCard(context);
+        String[] wxKeys = {"beta_weather_tap_refresh", "beta_clock_tap_neorbit"};
+        int curWx = prefs.getInt(ConfigConstants.KEY_OOS7_WEATHER_TAP, 0);
+        for (int i = 0; i < wxKeys.length; i++) {
+            final int wt = i;
+            if (i > 0) UiHelper.addDivider(context, wxTapCard);
+            UiHelper.createSelectableRow(context, wxTapCard, Localization.get(wxKeys[i]), "", curWx == i, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_WEATHER_TAP, wt).apply();
+                com.neorbit.glass.GlassWeatherWidget.refreshAll(context);
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(wxTapCard);
 
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
@@ -329,6 +352,7 @@ public final class BetaScreen {
                 {"beta_w_clockdate_title", "4×2", 5, "4×2", com.neorbit.glass.GlassClockDateWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_clocksun_title", "4×1", 6, "4×1", com.neorbit.glass.GlassClockSunWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_monitor_title", "4×2", 7, "4×2", com.neorbit.glass.GlassMonitorWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_weather_title", "4×2", 8, "4×2", com.neorbit.glass.GlassWeatherWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
         for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(context);
@@ -419,7 +443,8 @@ public final class BetaScreen {
                 : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery"
                 : widget == com.neorbit.glass.GlassClockDateWidget.class ? "glass clock and date"
                 : widget == com.neorbit.glass.GlassClockSunWidget.class ? "glass clock and sunrise"
-                : widget == com.neorbit.glass.GlassMonitorWidget.class ? "glass system monitor" : "glass calendar");
+                : widget == com.neorbit.glass.GlassMonitorWidget.class ? "glass system monitor"
+                : widget == com.neorbit.glass.GlassWeatherWidget.class ? "glass weather" : "glass calendar");
         View.OnClickListener add = v -> pinWidget(context, prefs, widget, key, label);
         plus.setOnClickListener(add);
         tile.setOnClickListener(add);
@@ -507,6 +532,21 @@ public final class BetaScreen {
                     icon.draw(c);
                 }
             }
+        } else if (kind == 8) {
+            RectF card = new RectF(w * 0.06f, h * 0.10f, w * 0.94f, h * 0.90f);
+            c.drawRoundRect(card, 22 * d, 22 * d, glass);
+            c.drawRoundRect(card, 22 * d, 22 * d, edge);
+            text.setTextSize(Math.min(30 * d, w * 0.15f));
+            c.drawText("+5°", card.left + 12 * d, card.top + 40 * d, text);
+            text.setTypeface(Typeface.DEFAULT);
+            text.setTextSize(Math.min(11 * d, w * 0.05f));
+            text.setAlpha(210);
+            c.drawText(Localization.get("wx_cloud"), card.left + 12 * d, card.top + 56 * d, text);
+            Paint em = new Paint(Paint.ANTI_ALIAS_FLAG);
+            em.setTextSize(Math.min(30 * d, w * 0.14f));
+            c.drawText("⛅", card.right - 14 * d - em.getTextSize(), card.top + 40 * d, em);
+            em.setTextSize(Math.min(13 * d, w * 0.06f));
+            for (int i = 0; i < 4; i++) c.drawText("☁️", card.left + 12 * d + i * (card.width() - 24 * d) / 4f, card.bottom - 12 * d, em);
         } else if (kind == 7) {
             RectF card = new RectF(w * 0.06f, h * 0.14f, w * 0.94f, h * 0.86f);
             c.drawRoundRect(card, 22 * d, 22 * d, glass);
