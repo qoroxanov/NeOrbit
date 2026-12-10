@@ -68,13 +68,13 @@ public class GlassIconWidget extends AppWidgetProvider {
             DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
             float minPx = Math.min(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 57),
                     o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 57)) * dm.density;
-            float radius = minPx * 0.30f; // squircle-ish tile, stays far below 45% so G2 corners are safe
+            float radius = minPx * 0.5f; // full circle, to match the OriginOS Studio glass icons
 
             int r = R.id.glass_root;
             rv.setBundle(r, "setMaterial", spec.material);
             rv.setBoolean(r, "setMaterialForceUpdateBg", false);
             rv.setInt(r, "setMaterialGroupID", 3);
-            rv.setBoolean(r, "enableMaterialG2Style", true);
+            rv.setBoolean(r, "enableMaterialG2Style", false); // off for full circles, else G2 gives 45-degree teeth
             rv.setBundle(r, "setMaterialCustomized", spec.customized);
             rv.setInt(r, "chooseMaterialBlurIteration", spec.iteration);
             rv.setFloat(r, "setMaterialCornerRadius", radius);
