@@ -126,6 +126,10 @@ final class LyricsIsland {
      */
     private static synchronized void hookPlayerState(ClassLoader cl) {
         if (!sCardLoaders.add(cl)) return;
+        if (XposedHelpers.findClassIfExists("x7.k0", cl) == null) {
+            hookLegacyPlayerState(cl);
+            return;
+        }
         Class<?> base = XposedHelpers.findClass("x7.n", cl);
         Class<?> state = XposedHelpers.findClass("x7.k0", cl);
         XposedHelpers.findAndHookMethod(base, "G", new XC_MethodHook() { // supported events
@@ -151,6 +155,35 @@ final class LyricsIsland {
         FileDiag.log("Lyr-hook", "player state hooked");
     }
 
+    // musicwidgetmix 6.x keeps all of it in s4.d0: events W0, LRC L0, music id O0, package field f.
+    private static volatile boolean sLegacy;
+
+    private static void hookLegacyPlayerState(ClassLoader cl) {
+        sLegacy = true;
+        Class<?> state = XposedHelpers.findClass("s4.d0", cl);
+        XposedHelpers.findAndHookMethod(state, "W0", new XC_MethodHook() { // supported events
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                if (lyricsFor(param.thisObject) != null) param.setResult((Integer) param.getResult() | 8);
+            }
+        });
+        XposedHelpers.findAndHookMethod(state, "L0", new XC_MethodHook() { // LRC text
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                String lrc = lyricsFor(param.thisObject);
+                if (lrc != null) param.setResult(lrc);
+            }
+        });
+        XposedHelpers.findAndHookMethod(state, "O0", new XC_MethodHook() { // music id
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                String lrc = lyricsFor(param.thisObject);
+                if (lrc != null) param.setResult("neorbit:" + lrc.hashCode());
+            }
+        });
+        FileDiag.log("Lyr-hook", "player state hooked (6.x)");
+    }
+
     /** Pushes new text into a card's lyric helper, since Vivo itself never announces any for Yandex. */
     private static void follow(View card) {
         WeakReference<View> ref = new WeakReference<>(card);
@@ -168,15 +201,17 @@ final class LyricsIsland {
                 try {
                     Object helper = XposedHelpers.getObjectField(view, "lrcHelper"); // created lazily
                     if (helper != null) {
-                        Class<?> stateClass = XposedHelpers.findClass("x7.k0", view.getClass().getClassLoader());
-                        Object state = XposedHelpers.callStaticMethod(stateClass, "J0", view.getContext());
+                        ClassLoader loader = view.getClass().getClassLoader();
+                        Object state = sLegacy
+                                ? XposedHelpers.callStaticMethod(XposedHelpers.findClass("s4.d0", loader), "J0")
+                                : XposedHelpers.callStaticMethod(XposedHelpers.findClass("x7.k0", loader), "J0", view.getContext());
                         String lrc = lyricsFor(state);
                         if (lrc != null && !lrc.equals(shown)) {
-                            XposedHelpers.callMethod(helper, "X", YANDEX, true, lrc, "neorbit:" + lrc.hashCode());
+                            XposedHelpers.callMethod(helper, sLegacy ? "b0" : "X", YANDEX, true, lrc, "neorbit:" + lrc.hashCode());
                             FileDiag.log("Lyr-sent", "text sent to the player card, " + lrc.length() + " chars");
                         }
                         shown = lrc;
-                        String plain = lrc == null && YANDEX.equals(XposedHelpers.getObjectField(state, "i"))
+                        String plain = lrc == null && YANDEX.equals(XposedHelpers.getObjectField(state, sLegacy ? "f" : "i"))
                                 ? sPlain : null;
                         if (plain != null) list.show(helper, plain);
                         else list.remove();
@@ -204,7 +239,7 @@ final class LyricsIsland {
         void show(Object helper, String text) {
             if (scroll == null) {
                 View lyrics = (View) XposedHelpers.getObjectField(helper, "f");
-                View blank = (View) XposedHelpers.getObjectField(helper, "g");
+                View blank = (View) XposedHelpers.getObjectField(helper, sLegacy ? "h" : "g");
                 if (lyrics == null || !(lyrics.getParent() instanceof ViewGroup)) return;
                 ViewGroup parent = (ViewGroup) lyrics.getParent();
                 lyricView = lyrics;
@@ -253,7 +288,7 @@ final class LyricsIsland {
     /** LRC for Vivo's player state object, or null if it is not on Yandex or we have none. */
     private static String lyricsFor(Object state) {
         try {
-            Object player = XposedHelpers.getObjectField(state, "i"); // package name; "j" is the music id
+            Object player = XposedHelpers.getObjectField(state, sLegacy ? "f" : "i"); // package name; "j" is the music id
             FileDiag.log("Lyr-player", "card state is on " + player);
             if (!YANDEX.equals(player)) return null;
             return currentLyrics(AndroidAppHelper.currentApplication()) == null ? null : sRaw;
