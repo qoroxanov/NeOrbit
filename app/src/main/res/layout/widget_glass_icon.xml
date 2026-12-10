@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live glass icon 1x1. The root gets the VivoBlurRender material through RemoteViews, the glyph sits above it. -->
+<!-- Live glass icon 1x1: a fixed 60dp tile (like OriginOS Studio) centred in the cell, so the corner radius is exact.
+     The tile gets the VivoBlurRender material through RemoteViews, the glyph sits above it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/glass_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <ImageView
-        android:id="@+id/glass_glyph"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="12dp"
-        android:scaleType="fitCenter" />
+    <FrameLayout
+        android:id="@+id/glass_root"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="center">
+
+        <ImageView
+            android:id="@+id/glass_glyph"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="12dp"
+            android:scaleType="fitCenter" />
+    </FrameLayout>
 </FrameLayout>

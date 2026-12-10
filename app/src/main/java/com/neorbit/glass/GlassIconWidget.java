@@ -9,7 +9,6 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 import android.widget.RemoteViews;
 
 import com.neorbit.ConfigConstants;
@@ -61,10 +60,8 @@ public class GlassIconWidget extends AppWidgetProvider {
                 .getInt(ConfigConstants.KEY_OOS7_GLASS_STYLE, 0);
         GlassSpec spec = GlassSpec.build(ctx, style);
         if (spec != null) {
-            Bundle o = mgr.getAppWidgetOptions(id);
-            DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-            float minPx = Math.min(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 57),
-                    o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 57)) * dm.density;
+            // The glass tile is a fixed 60dp square in the layout, so the circle radius is exact.
+            float minPx = 60f * ctx.getResources().getDisplayMetrics().density;
             float radius = minPx * 0.5f; // full circle, to match the OriginOS Studio glass icons
 
             int r = R.id.glass_root;
