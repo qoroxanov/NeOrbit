@@ -55,8 +55,8 @@ class GlassDialog(private val context: Context) {
         apply { negative = label.toString() to listener }
 
     fun show() {
-        if (UiDesign.material) {
-            // Material Design: the ordinary dialog
+        if (UiDesign.material || !UiDesign.navGlass) {
+            // Material Design, or the Liquid Glass switch is off: the ordinary dialog
             com.neorbit.ui.UiHelper.showStyled(
                 android.app.AlertDialog.Builder(context, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle(title).setMessage(message)

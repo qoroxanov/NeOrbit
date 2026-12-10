@@ -73,6 +73,10 @@ import android.view.ViewGroup
 object UiDesign {
     @JvmStatic
     var material by mutableStateOf(false)
+
+    /** The "Liquid Glass navigation" switch: while it is off the glass dialogs are replaced by ordinary ones too. */
+    @JvmStatic
+    var navGlass by mutableStateOf(true)
 }
 
 fun interface OnToggle {

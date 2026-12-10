@@ -761,6 +761,7 @@ public class MainActivity extends AppCompatActivity {
     private void updateNavigationVisibility() {
         if (mBottomNavBar == null || mPlainNavBar == null) return;
         // Material Design turns the glass look off everywhere: the switches, the bottom bar, the buttons
+        com.neorbit.ui.glass.UiDesign.setNavGlass(mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true));
         boolean glass = mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true) && !mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false);
         com.neorbit.ui.glass.LiquidSwitch.setGlass(glass);
         mBottomNavBar.setVisibility(!isDetailScreen() && glass ? View.VISIBLE : View.GONE);
