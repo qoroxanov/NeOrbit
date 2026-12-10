@@ -33,6 +33,7 @@ public final class BetaScreen {
         syncWidget(activity, com.neorbit.glass.GlassClockWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassBatteryWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassCalendarWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassStackWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -133,7 +134,7 @@ public final class BetaScreen {
                 (btn, checked) -> {
                     prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, checked).apply();
                     Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class,
-                            com.neorbit.glass.GlassCalendarWidget.class};
+                            com.neorbit.glass.GlassCalendarWidget.class, com.neorbit.glass.GlassStackWidget.class};
                     for (Class<?> w : cardWidgets) {
                         context.getPackageManager().setComponentEnabledSetting(
                                 new android.content.ComponentName(context, w),
@@ -155,6 +156,7 @@ public final class BetaScreen {
                 com.neorbit.glass.GlassClockWidget.refreshAll(context);
                 com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
                 com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
+                com.neorbit.glass.GlassStackWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -267,6 +269,7 @@ public final class BetaScreen {
                 {"beta_w_clock_title", "beta_w_clock_desc", 1, com.neorbit.glass.GlassClockWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_battery_title", "beta_w_battery_desc", 2, com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_calendar_title", "beta_w_calendar_desc", 3, com.neorbit.glass.GlassCalendarWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_stack_title", "beta_w_stack_desc", 4, com.neorbit.glass.GlassStackWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
         for (Object[] it : items) {
             LinearLayout card = UiHelper.createCard(context);
@@ -299,7 +302,8 @@ public final class BetaScreen {
             final String key = (String) it[4];
             final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
                     : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock"
-                    : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery" : "glass calendar");
+                    : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery"
+                    : widget == com.neorbit.glass.GlassCalendarWidget.class ? "glass calendar" : "glass stack");
             add.setOnClickListener(v -> pinWidget(context, prefs, widget, key, label));
             LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
             alp.topMargin = UiHelper.dp(context, 12);
@@ -385,6 +389,20 @@ public final class BetaScreen {
                     icon.draw(c);
                 }
             }
+        } else if (kind == 4) {
+            for (int i = 2; i >= 0; i--) {
+                float off = i * 9 * d;
+                RectF card = new RectF(w * 0.30f + off, h * 0.10f + off, w * 0.70f + off, h * 0.84f + off);
+                glass.setAlpha(i == 0 ? 90 : 55);
+                c.drawRoundRect(card, 20 * d, 20 * d, glass);
+                c.drawRoundRect(card, 20 * d, 20 * d, edge);
+            }
+            text.setTextSize(34 * d);
+            c.drawText("15:21", w * 0.30f + 14 * d, h * 0.10f + 62 * d, text);
+            text.setTypeface(Typeface.DEFAULT);
+            text.setTextSize(13 * d);
+            text.setAlpha(210);
+            c.drawText("‹   ›", w * 0.30f + 14 * d, h * 0.84f - 6 * d, text);
         } else if (kind == 3) {
             RectF card = new RectF(w * 0.30f, h * 0.06f, w * 0.70f, h * 0.94f);
             c.drawRoundRect(card, 22 * d, 22 * d, glass);

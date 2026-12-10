@@ -117,6 +117,14 @@ public class GlassClockWidget extends AppWidgetProvider {
         }
     }
 
+    /** True when the card text must be dark: light glass or no background in the day theme. */
+    public static boolean darkText(Context ctx, SharedPreferences cfg) {
+        int card = cfg.getInt(ConfigConstants.KEY_OOS7_CARD_STYLE, 0);
+        boolean night = (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        return (card == 0 || card == 3) && !night;
+    }
+
     /** Near-invisible overlay (alpha 2 of 255 everywhere), see the clock. Public for the sibling widgets. */
     public static Bitmap overlay(int w, int h) { return anchors(w, h); }
 

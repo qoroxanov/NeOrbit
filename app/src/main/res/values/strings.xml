@@ -56,4 +56,5 @@
     <string name="glass_clock_widget_label">NeOrbit glass clock</string>
     <string name="glass_battery_widget_label">NeOrbit glass battery</string>
     <string name="glass_calendar_widget_label">NeOrbit glass calendar</string>
+    <string name="glass_stack_widget_label">NeOrbit glass stack</string>
 </resources>

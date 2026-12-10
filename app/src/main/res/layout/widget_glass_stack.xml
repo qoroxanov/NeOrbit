@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass card stack 2x2: card_root is the glass card, the stack inside pages through clock, battery and calendar.
+     The overlay carries the anchors on the real widget edges, the arrows page the stack. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:id="@+id/card_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <StackView
+            android:id="@+id/stack_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:loopViews="true" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/card_anchors"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY" />
+
+    <TextView
+        android:id="@+id/stack_prev"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|start"
+        android:gravity="center"
+        android:text="‹"
+        android:textColor="#CCFFFFFF"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/stack_next"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_gravity="bottom|end"
+        android:gravity="center"
+        android:text="›"
+        android:textColor="#CCFFFFFF"
+        android:textSize="28sp" />
+</FrameLayout>
