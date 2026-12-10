@@ -26,8 +26,8 @@
 
     <color name="accent_blue">#95B4FC</color>
     <color name="accent_blue_dim">#2695B4FC</color>
-    <color name="accent_green">#47E0B4</color>
-    <color name="accent_green_dim">#2647E0B4</color>
+    <color name="accent_green">#7FA2FF</color>
+    <color name="accent_green_dim">#267FA2FF</color>
     <color name="accent_red">#FF7287</color>
     <color name="accent_red_dim">#26FF7287</color>
     <color name="accent_amber">#FFC178</color>

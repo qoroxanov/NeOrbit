@@ -48,8 +48,7 @@ public class AboutScreen {
 
         // Right side: NeOrbit logo badge
         ImageView noEmblemImg = new ImageView(context);
-        noEmblemImg.setImageResource(R.drawable.ic_neorbit_badge);
-        noEmblemImg.setBackgroundResource(R.drawable.bg_brand_logo);
+        noEmblemImg.setImageResource(R.drawable.ic_neorbit_mark);
         noEmblemImg.setClipToOutline(true);
         noEmblemImg.setScaleType(ImageView.ScaleType.FIT_CENTER);
         noEmblemImg.setAdjustViewBounds(true);
@@ -82,7 +81,7 @@ public class AboutScreen {
         textContent.addView(titleTv);
 
         TextView versionTv = new TextView(context);
-        String versionName = "1.2 Beta";
+        String versionName = "1.0.0";
         try {
             versionName = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName;
         } catch (Throwable ignored) {}

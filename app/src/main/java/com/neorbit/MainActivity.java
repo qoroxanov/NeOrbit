@@ -366,6 +366,14 @@ public class MainActivity extends AppCompatActivity {
         SettingsScreen.build(this, mContainerSettings, mPrefs, () -> showScreen(8));
     }
 
+    /** The small coloured square of the pending / inactive badge (the active badge uses a check mark). */
+    private void setStatusDot(int color) {
+        mDotStatusToolbar.setBackgroundColor(color);
+        android.view.ViewGroup.LayoutParams lp = mDotStatusToolbar.getLayoutParams();
+        lp.width = lp.height = UiHelper.dp(this, 7);
+        mDotStatusToolbar.setLayoutParams(lp);
+    }
+
     private void updateStatus() {
         boolean active = ModuleStatus.isCoreActive(this);
         boolean installed = ModuleStatus.isCoreInstalled(this);
@@ -373,7 +381,11 @@ public class MainActivity extends AppCompatActivity {
 
         if (active) {
             mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_active);
-            mDotStatusToolbar.setBackgroundColor(getResources().getColor(R.color.accent_green, null));
+            // active: a check mark in the brand blue instead of a plain dot
+            mDotStatusToolbar.setBackgroundResource(R.drawable.ic_status_check);
+            android.view.ViewGroup.LayoutParams dotLp = mDotStatusToolbar.getLayoutParams();
+            dotLp.width = dotLp.height = UiHelper.dp(this, 14);
+            mDotStatusToolbar.setLayoutParams(dotLp);
             mTextStatusToolbar.setText(Localization.get("core_active", ver));
             mTextStatusToolbar.setTextColor(getResources().getColor(R.color.accent_green, null));
 
@@ -388,7 +400,7 @@ public class MainActivity extends AppCompatActivity {
             int amberColor = getResources().getColor(R.color.accent_amber, null);
 
             mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_pending);
-            mDotStatusToolbar.setBackgroundColor(amberColor);
+            setStatusDot(amberColor);
             mTextStatusToolbar.setText(Localization.get("core_pending"));
             mTextStatusToolbar.setTextColor(amberColor);
 
@@ -411,7 +423,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             // Core is NOT installed on the device
             mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_inactive);
-            mDotStatusToolbar.setBackgroundColor(getResources().getColor(R.color.accent_red, null));
+            setStatusDot(getResources().getColor(R.color.accent_red, null));
             mTextStatusToolbar.setText(Localization.get("core_not_installed"));
             mTextStatusToolbar.setTextColor(getResources().getColor(R.color.accent_red, null));
 

@@ -44,9 +44,7 @@ public class SettingsScreen {
         identityRow.setOrientation(LinearLayout.HORIZONTAL);
         identityRow.setGravity(Gravity.CENTER_VERTICAL);
         ImageView appLogo = new ImageView(activity);
-        appLogo.setImageResource(R.drawable.ic_neorbit_badge);
-        appLogo.setBackgroundResource(R.drawable.bg_brand_logo);
-        appLogo.setClipToOutline(true);
+        appLogo.setImageResource(R.drawable.ic_neorbit_mark);
         appLogo.setContentDescription(Localization.get("app_name"));
         identityRow.addView(appLogo, new LinearLayout.LayoutParams(
                 UiHelper.dp(activity, 54), UiHelper.dp(activity, 54)));
