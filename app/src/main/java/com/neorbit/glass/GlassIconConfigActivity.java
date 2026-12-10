@@ -92,9 +92,14 @@ public class GlassIconConfigActivity extends Activity {
         super.onResume();
         if (!mAuto) return;
         mAuto = false;
-        // the next icon: open the launcher card for it from here, this activity is on screen so the start is allowed
-        if (mAutoNext) OriginJump.start(this, GlassIconWidget.class);
         finish();
         overridePendingTransition(0, 0);
+        // The next card must open only AFTER this screen is closed: started at once, it cancels the widget the launcher is
+        // still adding. The Studio guide waits 550-750 ms after the config activity closes, so do the same.
+        if (mAutoNext) {
+            final android.content.Context app = getApplicationContext();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                    () -> OriginJump.start(app, GlassIconWidget.class), 700);
+        }
     }
 }
