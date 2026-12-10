@@ -192,7 +192,6 @@ public class MainHook implements IXposedHookLoadPackage {
         if ("com.bbk.launcher2".equals(lpparam.packageName)) {
             com.neorbit.xposed.hooks.LauncherIslandHook.hook(lpparam);
             try { com.neorbit.xposed.hooks.LiveGlassHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": LiveGlassHook failed: " + t); }
-            try { com.neorbit.xposed.hooks.LiveGlassIconsHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": LiveGlassIconsHook failed: " + t); }
         }
     }
 }

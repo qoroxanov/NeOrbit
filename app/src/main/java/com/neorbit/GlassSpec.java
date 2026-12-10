@@ -131,7 +131,7 @@ public final class GlassSpec {
         for (int y = 0; y < h; y++) { stack[sp++] = y * w; stack[sp++] = y * w + w - 1; }
         while (sp > 0) {
             int i = stack[--sp];
-            if (i < 0 || i >= n || seen[i] || !near(px[i], bg)) continue;
+            if (i < 0 || i >= n || seen[i] || !near(px[i], bg, 110)) continue; // within 110 of the corner colour: covers a gradient plate
             seen[i] = true;
             px[i] = 0;
             int x = i % w;
@@ -143,8 +143,8 @@ public final class GlassSpec {
         bmp.setPixels(px, 0, w, 0, 0, w, h);
     }
 
-    private static boolean near(int a, int b) {
+    private static boolean near(int a, int b, int tol) {
         return Math.abs(Color.red(a) - Color.red(b)) + Math.abs(Color.green(a) - Color.green(b))
-                + Math.abs(Color.blue(a) - Color.blue(b)) < 48 && Color.alpha(a) > 250;
+                + Math.abs(Color.blue(a) - Color.blue(b)) < tol && Color.alpha(a) > 250;
     }
 }
