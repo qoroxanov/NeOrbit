@@ -16,7 +16,7 @@ import com.neorbit.R;
 
 /**
  * Glass card stack 2x2: one card from the shared card styling with a stack inside that pages through the clock,
- * battery and calendar cards (swipe, or the arrows). Mechanism by OriginOS Studio, see GlassSpec.
+ * battery and calendar cards (the arrows). Mechanism by OriginOS Studio, see GlassSpec.
  */
 public class GlassStackWidget extends AppWidgetProvider {
 
