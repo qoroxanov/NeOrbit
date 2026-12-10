@@ -617,6 +617,8 @@ public class Localization {
         ru.put("beta_w_stack_title", "Стек виджетов 2×2");
         ru.put("beta_w_stack_desc", "Часы, батарея и календарь в одной карточке: листайте стрелками или нажатием на страницу");
         ru.put("beta_w_to_desktop", "На стол");
+        ru.put("beta_w_clockdate_title", "Часы и дата 4×2");
+        ru.put("week_short", "нед.");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1304,6 +1306,8 @@ public class Localization {
         en.put("beta_w_stack_title", "Widget stack 2×2");
         en.put("beta_w_stack_desc", "Clock, battery and calendar in one card: flip with the arrows or by tapping the page");
         en.put("beta_w_to_desktop", "To desktop");
+        en.put("beta_w_clockdate_title", "Clock and date 4×2");
+        en.put("week_short", "wk");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

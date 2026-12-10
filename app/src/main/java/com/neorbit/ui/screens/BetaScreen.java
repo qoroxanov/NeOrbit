@@ -35,6 +35,7 @@ public final class BetaScreen {
         syncWidget(activity, com.neorbit.glass.GlassBatteryWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassCalendarWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassStackWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassClockDateWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -135,7 +136,8 @@ public final class BetaScreen {
                 (btn, checked) -> {
                     prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, checked).apply();
                     Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class,
-                            com.neorbit.glass.GlassCalendarWidget.class, com.neorbit.glass.GlassStackWidget.class};
+                            com.neorbit.glass.GlassCalendarWidget.class, com.neorbit.glass.GlassStackWidget.class,
+                            com.neorbit.glass.GlassClockDateWidget.class};
                     for (Class<?> w : cardWidgets) {
                         context.getPackageManager().setComponentEnabledSetting(
                                 new android.content.ComponentName(context, w),
@@ -158,6 +160,7 @@ public final class BetaScreen {
                 com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
                 com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
                 com.neorbit.glass.GlassStackWidget.refreshAll(context);
+                com.neorbit.glass.GlassClockDateWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -274,6 +277,7 @@ public final class BetaScreen {
                 {"beta_w_clock_title", "2×1", 1, "2×1", com.neorbit.glass.GlassClockWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_battery_title", "2×1", 2, "2×1", com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_calendar_title", "2×2", 3, "2×2", com.neorbit.glass.GlassCalendarWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_clockdate_title", "4×2", 5, "4×2", com.neorbit.glass.GlassClockDateWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
         for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(context);
@@ -361,7 +365,8 @@ public final class BetaScreen {
         final String key = (String) it[5];
         final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
                 : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock"
-                : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery" : "glass calendar");
+                : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery"
+                : widget == com.neorbit.glass.GlassClockDateWidget.class ? "glass clock and date" : "glass calendar");
         View.OnClickListener add = v -> pinWidget(context, prefs, widget, key, label);
         plus.setOnClickListener(add);
         tile.setOnClickListener(add);
@@ -449,6 +454,20 @@ public final class BetaScreen {
                     icon.draw(c);
                 }
             }
+        } else if (kind == 5) {
+            RectF card = new RectF(w * 0.06f, h * 0.14f, w * 0.94f, h * 0.86f);
+            c.drawRoundRect(card, 22 * d, 22 * d, glass);
+            c.drawRoundRect(card, 22 * d, 22 * d, edge);
+            text.setTextSize(Math.min(34 * d, w * 0.2f));
+            c.drawText("15:21", card.left + 12 * d, card.centerY() + 2 * d, text);
+            text.setTypeface(Typeface.DEFAULT);
+            text.setTextSize(Math.min(11 * d, w * 0.07f));
+            text.setAlpha(210);
+            c.drawText(new java.text.SimpleDateFormat("EEEE, d MMMM", java.util.Locale.getDefault()).format(new java.util.Date()),
+                    card.left + 12 * d, card.centerY() + 22 * d, text);
+            float br = Math.min(20 * d, w * 0.11f);
+            c.drawCircle(card.right - br - 10 * d, card.centerY(), br, glass);
+            c.drawCircle(card.right - br - 10 * d, card.centerY(), br, edge);
         } else if (kind == 4) {
             for (int i = 2; i >= 0; i--) {
                 float off = i * 9 * d;
