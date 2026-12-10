@@ -49,10 +49,10 @@ public class GlassIconWidget extends AppWidgetProvider {
         if (pkg == null) return;
 
         RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_glass_icon);
-        rv.setImageViewBitmap(R.id.glass_glyph, glyph(ctx, pkg));
+        rv.setImageViewBitmap(R.id.glass_glyph, glyph(ctx, pkg, mgr.getAppWidgetOptions(id)));
         Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
         if (launch != null) {
-            rv.setOnClickPendingIntent(R.id.glass_root, PendingIntent.getActivity(ctx, id, launch,
+            rv.setOnClickPendingIntent(R.id.glass_glyph, PendingIntent.getActivity(ctx, id, launch,
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         }
 
@@ -80,18 +80,24 @@ public class GlassIconWidget extends AppWidgetProvider {
         mgr.updateAppWidget(id, rv);
     }
 
-    /** Transparent glyph plus invisible alpha anchors the launcher's widget scanner needs. */
-    private static Bitmap glyph(Context ctx, String pkg) {
-        Bitmap bmp;
+    /**
+     * The glyph bitmap covers the whole widget cell, with the glyph centred inside the 60dp glass tile and the
+     * invisible alpha anchors on the real widget edges. Otherwise the launcher's native scanner
+     * (mTransparentRectF) shrinks the widget bounds to the logo and the open/close animation starts from a wrong rect.
+     */
+    private static Bitmap glyph(Context ctx, String pkg, Bundle options) {
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int w = Math.round(Math.max(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 70), 60) * d);
+        int h = Math.round(Math.max(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 70), 60) * d);
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         try {
-            bmp = GlassSpec.transparentGlyph(ctx.getPackageManager().getApplicationIcon(pkg), GLYPH_PX);
-        } catch (Throwable t) {
-            bmp = Bitmap.createBitmap(GLYPH_PX, GLYPH_PX, Bitmap.Config.ARGB_8888);
-        }
-        // Invisible alpha anchors: two opposite corners and the middle of each side, otherwise the launcher's
-        // native scanner shrinks the widget bounds to the logo.
-        int e = GLYPH_PX - 1, m = GLYPH_PX / 2, anchor = Color.argb(2, 0, 0, 0);
-        int[][] pts = {{0, 0}, {e, e}, {m, 0}, {m, e}, {0, m}, {e, m}};
+            int g = Math.round(36f * d); // 60dp tile minus 12dp inset on each side
+            Bitmap glyph = GlassSpec.transparentGlyph(ctx.getPackageManager().getApplicationIcon(pkg), GLYPH_PX);
+            new android.graphics.Canvas(bmp).drawBitmap(glyph, null,
+                    new android.graphics.Rect((w - g) / 2, (h - g) / 2, (w + g) / 2, (h + g) / 2), null);
+        } catch (Throwable ignored) {}
+        int ex = w - 1, ey = h - 1, mx = w / 2, my = h / 2, anchor = Color.argb(2, 0, 0, 0);
+        int[][] pts = {{0, 0}, {ex, ey}, {mx, 0}, {mx, ey}, {0, my}, {ex, my}};
         for (int[] p : pts) if (Color.alpha(bmp.getPixel(p[0], p[1])) == 0) bmp.setPixel(p[0], p[1], anchor);
         return bmp;
     }
