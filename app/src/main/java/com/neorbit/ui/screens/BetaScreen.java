@@ -36,6 +36,7 @@ public final class BetaScreen {
         syncWidget(activity, com.neorbit.glass.GlassCalendarWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassStackWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassClockDateWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassClockSunWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -137,7 +138,7 @@ public final class BetaScreen {
                     prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, checked).apply();
                     Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class,
                             com.neorbit.glass.GlassCalendarWidget.class, com.neorbit.glass.GlassStackWidget.class,
-                            com.neorbit.glass.GlassClockDateWidget.class};
+                            com.neorbit.glass.GlassClockDateWidget.class, com.neorbit.glass.GlassClockSunWidget.class};
                     for (Class<?> w : cardWidgets) {
                         context.getPackageManager().setComponentEnabledSetting(
                                 new android.content.ComponentName(context, w),
@@ -161,6 +162,7 @@ public final class BetaScreen {
                 com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
                 com.neorbit.glass.GlassStackWidget.refreshAll(context);
                 com.neorbit.glass.GlassClockDateWidget.refreshAll(context);
+                com.neorbit.glass.GlassClockSunWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -207,6 +209,36 @@ public final class BetaScreen {
             });
         }
         container.addView(calTapCard);
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_sun_hdr"));
+        LinearLayout sunCard = UiHelper.createCard(context);
+        sunCard.setOrientation(LinearLayout.VERTICAL);
+        sunCard.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 12), UiHelper.dp(context, 16), UiHelper.dp(context, 14));
+        TextView sunDesc = new TextView(context);
+        sunDesc.setText(Localization.get("beta_sun_desc"));
+        sunDesc.setTextSize(12);
+        sunDesc.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
+        sunCard.addView(sunDesc);
+        final android.widget.EditText latEt = coordField(context, Localization.get("beta_sun_lat"), prefs.getFloat(ConfigConstants.KEY_OOS7_LAT, 41.2995f));
+        final android.widget.EditText lonEt = coordField(context, Localization.get("beta_sun_lon"), prefs.getFloat(ConfigConstants.KEY_OOS7_LON, 69.2401f));
+        sunCard.addView(latEt);
+        sunCard.addView(lonEt);
+        com.neorbit.ui.glass.LiquidTextButton sunSave = UiHelper.createPrimaryButton(context, Localization.get("beta_sun_save"));
+        sunSave.setOnClickListener(v -> {
+            try {
+                float la = Float.parseFloat(latEt.getText().toString().trim().replace(',', '.'));
+                float lo = Float.parseFloat(lonEt.getText().toString().trim().replace(',', '.'));
+                if (Math.abs(la) > 90 || Math.abs(lo) > 180) throw new NumberFormatException();
+                prefs.edit().putFloat(ConfigConstants.KEY_OOS7_LAT, la).putFloat(ConfigConstants.KEY_OOS7_LON, lo).apply();
+                com.neorbit.glass.GlassClockSunWidget.refreshAll(context);
+                android.widget.Toast.makeText(context, Localization.get("beta_sun_saved"), android.widget.Toast.LENGTH_SHORT).show();
+            } catch (NumberFormatException e) {
+                android.widget.Toast.makeText(context, Localization.get("beta_sun_bad"), android.widget.Toast.LENGTH_LONG).show();
+            }
+        });
+        LinearLayout.LayoutParams ssLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46));
+        ssLp.topMargin = UiHelper.dp(context, 10);
+        sunCard.addView(sunSave, ssLp);
+        container.addView(sunCard);
 
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
@@ -278,6 +310,7 @@ public final class BetaScreen {
                 {"beta_w_battery_title", "2×1", 2, "2×1", com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_calendar_title", "2×2", 3, "2×2", com.neorbit.glass.GlassCalendarWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_clockdate_title", "4×2", 5, "4×2", com.neorbit.glass.GlassClockDateWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_clocksun_title", "4×1", 6, "4×1", com.neorbit.glass.GlassClockSunWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
         for (int i = 0; i < tiles.length; i += 2) {
             LinearLayout row = new LinearLayout(context);
@@ -366,7 +399,8 @@ public final class BetaScreen {
         final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
                 : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock"
                 : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery"
-                : widget == com.neorbit.glass.GlassClockDateWidget.class ? "glass clock and date" : "glass calendar");
+                : widget == com.neorbit.glass.GlassClockDateWidget.class ? "glass clock and date"
+                : widget == com.neorbit.glass.GlassClockSunWidget.class ? "glass clock and sunrise" : "glass calendar");
         View.OnClickListener add = v -> pinWidget(context, prefs, widget, key, label);
         plus.setOnClickListener(add);
         tile.setOnClickListener(add);
@@ -454,6 +488,18 @@ public final class BetaScreen {
                     icon.draw(c);
                 }
             }
+        } else if (kind == 6) {
+            RectF card = new RectF(w * 0.06f, h * 0.30f, w * 0.94f, h * 0.70f);
+            c.drawRoundRect(card, 20 * d, 20 * d, glass);
+            c.drawRoundRect(card, 20 * d, 20 * d, edge);
+            text.setTextSize(Math.min(24 * d, w * 0.15f));
+            c.drawText("15:21", card.left + 10 * d, card.centerY() + 8 * d, text);
+            float ar = Math.min(18 * d, w * 0.10f), ax = card.right - ar - 12 * d, ay = card.bottom - 10 * d;
+            edge.setStrokeWidth(1.5f * d);
+            c.drawArc(new RectF(ax - ar, ay - ar, ax + ar, ay + ar), 180, 180, false, edge);
+            Paint sun = new Paint(Paint.ANTI_ALIAS_FLAG);
+            sun.setColor(0xFFFFC94D);
+            c.drawCircle(ax + ar * 0.5f, ay - ar * 0.86f, 3.5f * d, sun);
         } else if (kind == 5) {
             RectF card = new RectF(w * 0.06f, h * 0.14f, w * 0.94f, h * 0.86f);
             c.drawRoundRect(card, 22 * d, 22 * d, glass);
@@ -506,5 +552,17 @@ public final class BetaScreen {
             c.drawText(kind == 1 ? new java.text.SimpleDateFormat("d MMMM", java.util.Locale.getDefault()).format(new java.util.Date()) : Localization.get("bat_discharging"), card.left + 18 * d, card.centerY() + 28 * d, text);
         }
         return bmp;
+    }
+
+    private static android.widget.EditText coordField(Context context, String hint, float value) {
+        android.widget.EditText et = new android.widget.EditText(context);
+        et.setHint(hint);
+        et.setText(String.valueOf(value));
+        et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+                | android.text.InputType.TYPE_NUMBER_FLAG_SIGNED);
+        et.setTextColor(context.getResources().getColor(R.color.text_primary, null));
+        et.setHintTextColor(context.getResources().getColor(R.color.text_secondary, null));
+        et.setSingleLine(true);
+        return et;
     }
 }
