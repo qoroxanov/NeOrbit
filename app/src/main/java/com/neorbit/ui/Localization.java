@@ -129,8 +129,8 @@ public class Localization {
         ru.put("cts_tile_label", "Circle to Search");
         ru.put("cts_tile_subtitle", "Поиск по экрану");
 
-        ru.put("core_active", "Активен • v%s");
-        ru.put("core_active_caps", "АКТИВЕН • v%s");
+        ru.put("core_active", "Активен");
+        ru.put("core_active_caps", "АКТИВЕН");
         ru.put("core_pending", "Не активен в LSPosed");
         ru.put("core_pending_caps", "НЕ АКТИВЕН В LSPOSED");
         ru.put("core_not_installed", "Не активен");
@@ -703,7 +703,7 @@ public class Localization {
         ru.put("about_telegram", "Telegram");
         ru.put("about_telegram_channel", "Telegram-канал");
         ru.put("about_core_status", "Статус в LSPosed");
-        ru.put("about_core_active_val", "Активен (v%s)");
+        ru.put("about_core_active_val", "Активен");
 
         // Tiles
         ru.put("tile_on_toast", "144 Hz активирован");
@@ -896,8 +896,8 @@ public class Localization {
         en.put("cts_tile_subtitle", "Screen Search");
 
         // Status Cards (Home Screen)
-        en.put("core_active", "Active • v%s");
-        en.put("core_active_caps", "ACTIVE • v%s");
+        en.put("core_active", "Active");
+        en.put("core_active_caps", "ACTIVE");
         en.put("core_pending", "Inactive in LSPosed");
         en.put("core_pending_caps", "INACTIVE IN LSPOSED");
         en.put("core_not_installed", "Inactive");
@@ -1470,7 +1470,7 @@ public class Localization {
         en.put("about_telegram", "Telegram");
         en.put("about_telegram_channel", "Telegram channel");
         en.put("about_core_status", "LSPosed Status");
-        en.put("about_core_active_val", "Active (v%s)");
+        en.put("about_core_active_val", "Active");
 
         // Tiles
         en.put("tile_on_toast", "144 Hz activated");
@@ -1659,8 +1659,8 @@ public class Localization {
         vi.put("google_info_text", "• Yêu cầu đã cài đặt ứng dụng Google (Google App).\n• Trong cài đặt hệ thống, chọn Google hoặc Gemini làm ứng dụng trợ lý kỹ thuật số mặc định.\n• Trong LSPosed, ở mục Phạm vi (Scope) của mô-đun, hãy tích chọn:\n  1. Khung hệ thống (android)\n  2. System UI (com.android.systemui)\n  3. UpSlide (com.vivo.upslide)\n  4. Ứng dụng Google (com.google.android.googlequicksearchbox)\n• Sau khi bật lần đầu, hãy thực hiện Khởi động lại nhanh (Soft Reboot).");
         vi.put("cts_tile_label", "Circle to Search");
         vi.put("cts_tile_subtitle", "Tìm kiếm trên màn hình");
-        vi.put("core_active", "Đang hoạt động • v%s");
-        vi.put("core_active_caps", "ĐANG HOẠT ĐỘNG • v%s");
+        vi.put("core_active", "Đang hoạt động");
+        vi.put("core_active_caps", "ĐANG HOẠT ĐỘNG");
         vi.put("core_pending", "Chưa kích hoạt trong LSPosed");
         vi.put("core_pending_caps", "CHƯA KÍCH HOẠT TRONG LSPOSED");
         vi.put("core_not_installed", "Chưa kích hoạt");
@@ -2283,7 +2283,7 @@ public class Localization {
         vi.put("about_sec_testers", "NGƯỜI THỬ NGHIỆM");
         vi.put("about_based_on", "Dựa trên");
         vi.put("about_tg_label", "Kênh Telegram chính thức");
-        vi.put("about_core_active_val", "Đang hoạt động (v%s)");
+        vi.put("about_core_active_val", "Đang hoạt động");
         vi.put("about_core_inactive_val", "Chưa kích hoạt");
         vi.put("about_sec_links", "LIÊN HỆ & CỘNG ĐỒNG");
         vi.put("about_sec_thanks", "LỜI CẢM ƠN");

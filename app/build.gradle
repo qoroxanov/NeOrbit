@@ -24,7 +24,7 @@ android {
         applicationId 'com.neorbit'
         minSdk 28
         targetSdk 34
-        versionCode 85
+        versionCode 86
         versionName '1.0.1'
     }
 
