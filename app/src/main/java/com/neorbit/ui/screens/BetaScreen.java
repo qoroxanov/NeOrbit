@@ -32,6 +32,7 @@ public final class BetaScreen {
         boolean cardsOn = prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, false);
         syncWidget(activity, com.neorbit.glass.GlassClockWidget.class, cardsOn);
         syncWidget(activity, com.neorbit.glass.GlassBatteryWidget.class, cardsOn);
+        syncWidget(activity, com.neorbit.glass.GlassCalendarWidget.class, cardsOn);
         Context context = activity;
 
         LinearLayout header = new LinearLayout(context);
@@ -131,7 +132,8 @@ public final class BetaScreen {
                 prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, false),
                 (btn, checked) -> {
                     prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_CARDS, checked).apply();
-                    Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class};
+                    Class<?>[] cardWidgets = {com.neorbit.glass.GlassClockWidget.class, com.neorbit.glass.GlassBatteryWidget.class,
+                            com.neorbit.glass.GlassCalendarWidget.class};
                     for (Class<?> w : cardWidgets) {
                         context.getPackageManager().setComponentEnabledSetting(
                                 new android.content.ComponentName(context, w),
@@ -152,6 +154,7 @@ public final class BetaScreen {
                 prefs.edit().putInt(ConfigConstants.KEY_OOS7_CARD_STYLE, cs).apply();
                 com.neorbit.glass.GlassClockWidget.refreshAll(context);
                 com.neorbit.glass.GlassBatteryWidget.refreshAll(context);
+                com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
                 build(activity, container, prefs, onSettingsChanged);
             });
         }
@@ -184,6 +187,20 @@ public final class BetaScreen {
             });
         }
         container.addView(batTapCard);
+        UiHelper.addSectionHeader(context, container, Localization.get("beta_calendar_tap_hdr"));
+        LinearLayout calTapCard = UiHelper.createCard(context);
+        String[] calKeys = {"beta_calendar_tap_app", "beta_clock_tap_neorbit"};
+        int curCal = prefs.getInt(ConfigConstants.KEY_OOS7_CALENDAR_TAP, 0);
+        for (int i = 0; i < calKeys.length; i++) {
+            final int ct = i;
+            if (i > 0) UiHelper.addDivider(context, calTapCard);
+            UiHelper.createSelectableRow(context, calTapCard, Localization.get(calKeys[i]), "", curCal == i, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_CALENDAR_TAP, ct).apply();
+                com.neorbit.glass.GlassCalendarWidget.refreshAll(context);
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(calTapCard);
 
         // Style: 0 follows the system texture-effects setting, 1..3 force STRONG / MEDIUM / PURE.
         LinearLayout styleCard = UiHelper.createCard(context);
@@ -249,6 +266,7 @@ public final class BetaScreen {
                 {"beta_w_icon_title", "beta_w_icon_desc", 0, com.neorbit.glass.GlassIconWidget.class, ConfigConstants.KEY_OOS7_GLASS_ICONS},
                 {"beta_w_clock_title", "beta_w_clock_desc", 1, com.neorbit.glass.GlassClockWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
                 {"beta_w_battery_title", "beta_w_battery_desc", 2, com.neorbit.glass.GlassBatteryWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
+                {"beta_w_calendar_title", "beta_w_calendar_desc", 3, com.neorbit.glass.GlassCalendarWidget.class, ConfigConstants.KEY_OOS7_GLASS_CARDS},
         };
         for (Object[] it : items) {
             LinearLayout card = UiHelper.createCard(context);
@@ -280,7 +298,8 @@ public final class BetaScreen {
             final Class<?> widget = (Class<?>) it[3];
             final String key = (String) it[4];
             final String label = "NeOrbit " + (widget == com.neorbit.glass.GlassIconWidget.class ? "glass icon"
-                    : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock" : "glass battery");
+                    : widget == com.neorbit.glass.GlassClockWidget.class ? "glass clock"
+                    : widget == com.neorbit.glass.GlassBatteryWidget.class ? "glass battery" : "glass calendar");
             add.setOnClickListener(v -> pinWidget(context, prefs, widget, key, label));
             LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 48));
             alp.topMargin = UiHelper.dp(context, 12);
@@ -363,6 +382,18 @@ public final class BetaScreen {
                     icon.draw(c);
                 }
             }
+        } else if (kind == 3) {
+            RectF card = new RectF(w * 0.30f, h * 0.06f, w * 0.70f, h * 0.94f);
+            c.drawRoundRect(card, 22 * d, 22 * d, glass);
+            c.drawRoundRect(card, 22 * d, 22 * d, edge);
+            java.util.Date now = new java.util.Date();
+            text.setTextSize(44 * d);
+            c.drawText(new java.text.SimpleDateFormat("d", java.util.Locale.getDefault()).format(now), card.left + 16 * d, card.top + 50 * d, text);
+            text.setTypeface(Typeface.DEFAULT);
+            text.setTextSize(13 * d);
+            text.setAlpha(210);
+            c.drawText(new java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format(now), card.left + 16 * d, card.top + 70 * d, text);
+            c.drawText(new java.text.SimpleDateFormat("LLLL", java.util.Locale.getDefault()).format(now), card.left + 16 * d, card.top + 88 * d, text);
         } else {
             RectF card = new RectF(w * 0.12f, h * 0.18f, w * 0.88f, h * 0.82f);
             c.drawRoundRect(card, 22 * d, 22 * d, glass);

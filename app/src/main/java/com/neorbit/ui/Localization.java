@@ -610,6 +610,10 @@ public class Localization {
         ru.put("beta_w_clock_desc", "Время и дата на карточке из живого стекла");
         ru.put("beta_w_battery_title", "Батарея 2×1");
         ru.put("beta_w_battery_desc", "Заряд батареи и состояние зарядки на карточке");
+        ru.put("beta_w_calendar_title", "Календарь 2×2");
+        ru.put("beta_w_calendar_desc", "Число, день недели и месяц на карточке из живого стекла");
+        ru.put("beta_calendar_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «КАЛЕНДАРЬ»");
+        ru.put("beta_calendar_tap_app", "Открыть приложение «Календарь»");
         ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
@@ -1290,6 +1294,10 @@ public class Localization {
         en.put("beta_w_clock_desc", "Time and date on a live glass card");
         en.put("beta_w_battery_title", "Battery 2×1");
         en.put("beta_w_battery_desc", "Battery level and charging state on a card");
+        en.put("beta_w_calendar_title", "Calendar 2×2");
+        en.put("beta_w_calendar_desc", "Day number, weekday and month on a live glass card");
+        en.put("beta_calendar_tap_hdr", "WHEN TAPPING THE CALENDAR WIDGET");
+        en.put("beta_calendar_tap_app", "Open the Calendar app");
         en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");

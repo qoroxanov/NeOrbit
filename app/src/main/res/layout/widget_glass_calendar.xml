@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass card calendar 2x2, same structure as the clock card: card_root is the card, the overlay carries the anchors. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/card_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp">
+
+        <TextClock
+            android:id="@+id/card_big"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="d"
+            android:format24Hour="d"
+            android:includeFontPadding="false"
+            android:textColor="#FFFFFFFF"
+            android:textSize="64sp"
+            android:textStyle="bold" />
+
+        <TextClock
+            android:id="@+id/card_small"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEEE"
+            android:format24Hour="EEEE"
+            android:includeFontPadding="false"
+            android:textColor="#CCFFFFFF"
+            android:textSize="16sp" />
+
+        <TextClock
+            android:id="@+id/card_month"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="LLLL yyyy"
+            android:format24Hour="LLLL yyyy"
+            android:includeFontPadding="false"
+            android:textColor="#CCFFFFFF"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/card_anchors"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY" />
+</FrameLayout>
