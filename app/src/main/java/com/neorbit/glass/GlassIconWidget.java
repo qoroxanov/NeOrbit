@@ -132,9 +132,9 @@ public class GlassIconWidget extends AppWidgetProvider {
             Canvas c = new Canvas(bmp);
             float cx = w / 2f, cy = (h - labelDp * d) / 2f;
             int g = Math.round(tileDp * 0.6f * d); // glyph is 60% of the tile, so the shape never crops it
-            Bitmap glyph = GlassSpec.transparentGlyph(ctx.getPackageManager().getApplicationIcon(pkg), GLYPH_PX);
-            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             Integer tint = glyphTint(ctx, color);
+            Bitmap glyph = GlassSpec.transparentGlyph(ctx.getPackageManager().getApplicationIcon(pkg), GLYPH_PX, tint != null);
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
             if (tint != null) p.setColorFilter(new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN));
             c.drawBitmap(glyph, null, new Rect(Math.round(cx - g / 2f), Math.round(cy - g / 2f),
                     Math.round(cx + g / 2f), Math.round(cy + g / 2f)), p);

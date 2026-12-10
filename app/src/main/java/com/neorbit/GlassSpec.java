@@ -99,9 +99,22 @@ public final class GlassSpec {
      * background plate, or, for a flat icon, the icon with its uniform background flood-filled away from the edges.
      */
     public static Bitmap transparentGlyph(Drawable d, int px) {
+        return transparentGlyph(d, px, false);
+    }
+
+    /** preferMono: an icon that ships a monochrome layer (Android 13+) gives a clean silhouette for a recoloured glyph. */
+    public static Bitmap transparentGlyph(Drawable d, int px, boolean preferMono) {
         Bitmap bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
         try {
             Canvas c = new Canvas(bmp);
+            if (preferMono && android.os.Build.VERSION.SDK_INT >= 33 && d instanceof AdaptiveIconDrawable
+                    && ((AdaptiveIconDrawable) d).getMonochrome() != null) {
+                Drawable mono = ((AdaptiveIconDrawable) d).getMonochrome();
+                int q = px / 4;
+                mono.setBounds(-q, -q, px + q, px + q);
+                mono.draw(c);
+                return bmp; // no plate to strip
+            }
             if (d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() != null) {
                 Drawable fg = ((AdaptiveIconDrawable) d).getForeground();
                 int q = px / 4; // the visible part is the central 72 of 108 dp
@@ -117,13 +130,25 @@ public final class GlassSpec {
         return bmp;
     }
 
-    /** Flood fill from the edges, clearing a uniform background so only the glyph stays opaque. */
+    /**
+     * Flood fill from the edges, clearing a uniform background so only the glyph stays opaque. The plate colour is
+     * sampled just inside the icon (an icon with rounded corners is transparent at the very corner), and already
+     * transparent pixels let the fill pass, so a rounded-square icon loses its whole plate too.
+     */
     public static void stripBackground(Bitmap bmp) {
         int w = bmp.getWidth(), h = bmp.getHeight(), n = w * h;
         int[] px = new int[n];
         bmp.getPixels(px, 0, w, 0, 0, w, h);
-        int bg = px[0];
-        if (Color.alpha(bg) < 250) return; // already has transparency: nothing to strip
+        int bg = 0;
+        // the plate colour: the first opaque pixel met walking in from the middle of each side
+        for (int k = 0; k < 4 && Color.alpha(bg) < 250; k++) {
+            for (int t = 0; t < w / 3; t++) {
+                int x = k == 0 ? t : k == 1 ? w - 1 - t : w / 2, y = k == 2 ? t : k == 3 ? h - 1 - t : h / 2;
+                int c = px[y * w + x];
+                if (Color.alpha(c) >= 250) { bg = c; break; }
+            }
+        }
+        if (Color.alpha(bg) < 250) return; // no opaque plate at all: nothing to strip
         boolean[] seen = new boolean[n];
         int[] stack = new int[n * 4]; // up to 4 neighbours pushed per pop before seen[] guards them
         int sp = 0;
@@ -131,7 +156,8 @@ public final class GlassSpec {
         for (int y = 0; y < h; y++) { stack[sp++] = y * w; stack[sp++] = y * w + w - 1; }
         while (sp > 0) {
             int i = stack[--sp];
-            if (i < 0 || i >= n || seen[i] || !near(px[i], bg, 110)) continue; // within 110 of the corner colour: covers a gradient plate
+            if (i < 0 || i >= n || seen[i]) continue;
+            if (Color.alpha(px[i]) >= 250 && !near(px[i], bg, 110)) continue; // glyph: within 110 of the plate colour covers a gradient plate
             seen[i] = true;
             px[i] = 0;
             int x = i % w;
