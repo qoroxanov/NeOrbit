@@ -935,6 +935,10 @@ public class SuperXNotificationHook {
         CharSequence display = (isMapsNavigation || isRideCard) && title != null && title.length() > 0
                 ? title : instruction;
         String status = display.toString();
+        // The icon already shows the mode ("пешком 500 м" -> "500 м"); keeps the compact island narrow.
+        if (isMapsNavigation) {
+            status = status.replaceFirst("(?iu)^\\s*(пешком|на машине|на автомобиле|на транспорте|транспорт|на велосипеде|на самокате|walk(ing)?|drive|driving|transit|cycling)\\s+(?=\\S)", "");
+        }
         if (status.length() > 22) status = status.substring(0, 20) + "…";
 
         sActiveTrackers.add(key);
