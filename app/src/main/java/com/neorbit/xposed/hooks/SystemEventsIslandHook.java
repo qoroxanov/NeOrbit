@@ -52,7 +52,9 @@ public class SystemEventsIslandHook {
     private static final int NOTIF_ID_CHARGING = 8802;
     private static final int NOTIF_ID_BLUETOOTH = 8803;
 
-    private static final String ACTION_TOGGLE_FLASHLIGHT = "com.neorbit.ACTION_TOGGLE_FLASHLIGHT";
+    static final String ACTION_TOGGLE_FLASHLIGHT = "com.neorbit.ACTION_TOGGLE_FLASHLIGHT";
+    static final String ACTION_FLASH_DOWN = "com.neorbit.ACTION_FLASH_DOWN";
+    static final String ACTION_FLASH_UP = "com.neorbit.ACTION_FLASH_UP";
     private static final String ACTION_COPY_OTP = "com.neorbit.ACTION_COPY_OTP";
     private static final String ACTION_SHOW_LSPOSED_ISLAND = "com.neorbit.ACTION_SHOW_LSPOSED_ISLAND";
     private static final String EXTRA_OTP_CODE = "extra_otp_code";
@@ -90,7 +92,6 @@ public class SystemEventsIslandHook {
 
         // 1. Hook Flashlight Controller & Click handlers
         hookFlashlight(lpparam);
-        hookIslandClicks(lpparam);
 
         // 2. Hook Bluetooth Controller directly for instant headphone detection
         hookBluetoothDirectly(lpparam);
@@ -147,7 +148,9 @@ public class SystemEventsIslandHook {
                 Bundle config = ConfigReader.getConfig(context);
                 boolean islandMaster = config == null || config.getBoolean(ConfigConstants.KEY_ISLAND_ENABLED, true);
 
-                if (ACTION_TOGGLE_FLASHLIGHT.equals(action)) {
+                if (ACTION_FLASH_DOWN.equals(action) || ACTION_FLASH_UP.equals(action)) {
+                    stepTorch(context, ACTION_FLASH_UP.equals(action) ? 1 : -1);
+                } else if (ACTION_TOGGLE_FLASHLIGHT.equals(action)) {
                     toggleFlashlightOff();
                 } else if (ACTION_SHOW_LSPOSED_ISLAND.equals(action)) {
                     boolean enabled = islandMaster && (config == null || config.getBoolean(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true));
@@ -210,6 +213,8 @@ public class SystemEventsIslandHook {
         filter.addAction("com.android.bluetooth.btservice.action.BATTERY_LEVEL_CHANGED");
         filter.addAction("android.bluetooth.headset.action.VENDOR_SPECIFIC_HEADSET_EVENT");
         filter.addAction(ACTION_TOGGLE_FLASHLIGHT);
+        filter.addAction(ACTION_FLASH_DOWN);
+        filter.addAction(ACTION_FLASH_UP);
         filter.addAction(ACTION_COPY_OTP);
         filter.addAction(ACTION_SHOW_LSPOSED_ISLAND);
 
@@ -287,97 +292,90 @@ public class SystemEventsIslandHook {
         } catch (Throwable ignored) {}
     }
 
-    private static void hookIslandClicks(XC_LoadPackage.LoadPackageParam lpparam) {
-        ClassLoader cl = lpparam.classLoader;
-
-        // Hook IslandUtils.startPendingIntent
-        try {
-            Class<?> utilsCls = XposedHelpers.findClassIfExists("com.vivo.island.utils.IslandUtils", cl);
-            if (utilsCls != null) {
-                XposedHelpers.findAndHookMethod(utilsCls, "startPendingIntent", Context.class, PendingIntent.class, new XC_MethodHook() {
-                    @Override
-                    protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                        if (sFlashlightOn) {
-                            toggleFlashlightOff();
-                            param.setResult(null);
-                        }
-                    }
-                });
-            }
-        } catch (Throwable ignored) {}
-
-        // Hook AtomIslandBaseLinearLayout.performClick
-        try {
-            Class<?> baseCls = XposedHelpers.findClassIfExists("com.vivo.island.template.AtomIslandBaseLinearLayout", cl);
-            if (baseCls != null) {
-                XposedHelpers.findAndHookMethod(baseCls, "performClick", new XC_MethodHook() {
-                    @Override
-                    protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                        if (sFlashlightOn) {
-                            toggleFlashlightOff();
-                        }
-                    }
-                });
-            }
-        } catch (Throwable ignored) {}
-
-        // Hook CapsuleContentView.performClick
-        try {
-            Class<?> capCls = XposedHelpers.findClassIfExists("com.vivo.island.view.CapsuleContentView", cl);
-            if (capCls != null) {
-                XposedHelpers.findAndHookMethod(capCls, "performClick", new XC_MethodHook() {
-                    @Override
-                    protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                        if (sFlashlightOn) {
-                            toggleFlashlightOff();
-                        }
-                    }
-                });
-            }
-        } catch (Throwable ignored) {}
-    }
-
     private static void showFlashlightIsland() {
         if (sNotificationManager == null || sContext == null) return;
         try {
-            Icon flashIcon = createColorCircleIcon(0xFFFFCC00, "🔦");
-
-            Intent toggleIntent = new Intent(ACTION_TOGGLE_FLASHLIGHT);
-            PendingIntent pi = PendingIntent.getBroadcast(sContext, 100, toggleIntent,
+            // A plain notification: SuperXNotificationHook.handleFlashlight adds the island and the
+            // card (template 8) when the listener sees it, the same way it does for real apps.
+            // Nothing listens to this action: a tap on the capsule or card body must not turn the torch off.
+            PendingIntent pi = PendingIntent.getBroadcast(sContext, 105, new Intent("com.neorbit.ACTION_NOOP"),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-            Bundle leftInfo = new Bundle();
-            leftInfo.putParcelable("island.superx.leftInfo.icon", flashIcon);
-
-            Bundle rightInfo = new Bundle();
-            rightInfo.putCharSequence("island.superx.rightInfo.content", IslandLocale.getFlashlightIslandContent(sContext));
-            rightInfo.putParcelable("island.superx.rightInfo.clickResp", pi);
-
-            Bundle islandBundle = new Bundle();
-            islandBundle.putInt("island.superx.leftTemplate", 101);
-            islandBundle.putInt("island.superx.rightTemplate", 102);
-            islandBundle.putParcelable("island.superx.leftInfo", leftInfo);
-            islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
-            islandBundle.putParcelable("island.superx.clickResp", pi);
-            islandBundle.putInt("island.superx.islandClick", 1);
-            islandBundle.putBoolean("island.superx.permanent", true);
-            islandBundle.putString("island.superx.business", "FLASHLIGHT");
-
             Notification.Builder nb = new Notification.Builder(sContext, CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_lock_idle_charging)
                     .setContentTitle(IslandLocale.getFlashlightTitle(sContext))
                     .setContentText(IslandLocale.getFlashlightDesc(sContext))
                     .setContentIntent(pi)
                     .setOngoing(true);
-
-            Bundle extras = nb.getExtras();
-            extras.putParcelable("notification.superx.island", islandBundle);
-            extras.putInt("notification.superx.displays", 256 | 16);
-            extras.putBoolean("neorigin.synthetic.island", true);
-
+            nb.getExtras().putBoolean(EXTRA_FLASHLIGHT, true);
             sNotificationManager.notify("neorigin_island", NOTIF_ID_FLASHLIGHT, nb.build());
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Error showFlashlightIsland: " + t);
+        }
+    }
+
+    // ---- torch strength (Android 13+; the phone has levels 1..6) ----
+    static final String EXTRA_FLASHLIGHT = "neorigin.flashlight";
+    private static String sTorchId;
+    private static int sTorchMax = 1;
+
+    private static void findTorch(Context ctx) {
+        if (sTorchId != null) return;
+        try {
+            android.hardware.camera2.CameraManager cm = ctx.getSystemService(android.hardware.camera2.CameraManager.class);
+            for (String id : cm.getCameraIdList()) {
+                android.hardware.camera2.CameraCharacteristics cc = cm.getCameraCharacteristics(id);
+                Boolean flash = cc.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE);
+                Integer max = cc.get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_STRENGTH_MAXIMUM_LEVEL);
+                Integer facing = cc.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING);
+                if (Boolean.TRUE.equals(flash) && max != null && max > 1 && facing != null
+                        && facing == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK) {
+                    sTorchId = id;
+                    sTorchMax = max;
+                    return;
+                }
+            }
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": torch lookup failed: " + t);
+        }
+    }
+
+    /** The card offers three steps (low, medium, max) out of the camera's levels 1..max. */
+    static final int TORCH_STEPS = 3;
+
+    static int torchStepLevel(Context ctx, int step) {
+        findTorch(ctx);
+        return step <= 0 ? 1 : step >= TORCH_STEPS - 1 ? sTorchMax : Math.max(1, sTorchMax / 2);
+    }
+
+    /** The step whose level is nearest to the torch's current level. */
+    static int torchStep(Context ctx) {
+        int level = torchLevel(ctx), best = 0;
+        for (int i = 1; i < TORCH_STEPS; i++)
+            if (Math.abs(torchStepLevel(ctx, i) - level) < Math.abs(torchStepLevel(ctx, best) - level)) best = i;
+        return best;
+    }
+
+    static int torchLevel(Context ctx) {
+        try {
+            findTorch(ctx);
+            return sTorchId == null ? 1
+                    : ctx.getSystemService(android.hardware.camera2.CameraManager.class).getTorchStrengthLevel(sTorchId);
+        } catch (Throwable t) {
+            return 1;
+        }
+    }
+
+    private static void stepTorch(Context ctx, int delta) {
+        if (!"com.android.systemui".equals(ctx.getPackageName())) return; // the island plugin process gets the broadcast too
+        try {
+            findTorch(ctx);
+            if (sTorchId == null || !sFlashlightOn) return;
+            int step = Math.max(0, Math.min(TORCH_STEPS - 1, torchStep(ctx) + delta));
+            ctx.getSystemService(android.hardware.camera2.CameraManager.class)
+                    .turnOnTorchWithStrengthLevel(sTorchId, torchStepLevel(ctx, step));
+            showFlashlightIsland(); // re-post so the card shows the new level
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": stepTorch: " + t);
         }
     }
 
@@ -1029,6 +1027,40 @@ public class SystemEventsIslandHook {
                 sHandler.post(() -> Toast.makeText(ctx, IslandLocale.getOtpCopiedToast(ctx, text), Toast.LENGTH_SHORT).show());
             }
         } catch (Throwable ignored) {}
+    }
+
+    /** Vector flashlight (white on the island's yellow circle), drawn in a 96-unit grid at 2x. */
+    static Icon createFlashlightIcon(int color) {
+        try {
+            Bitmap bmp = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bmp);
+            c.scale(2f, 2f);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(color);
+            c.drawCircle(48f, 48f, 48f, p);
+
+            p.setColor(0xFFFFFFFF);
+            android.graphics.Path head = new android.graphics.Path();
+            head.moveTo(33f, 24f); head.lineTo(63f, 24f); head.lineTo(57f, 38f); head.lineTo(39f, 38f);
+            head.close();
+            c.drawPath(head, p);
+            c.drawRoundRect(39f, 41f, 57f, 80f, 5f, 5f, p);
+
+            p.setColor(color); // switch cut-out
+            c.drawRoundRect(45f, 50f, 51f, 62f, 3f, 3f, p);
+
+            p.setColor(0xFFFFFFFF);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(3.5f);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            c.drawLine(48f, 10f, 48f, 16f, p);
+            c.drawLine(31f, 15f, 35f, 19f, p);
+            c.drawLine(65f, 15f, 61f, 19f, p);
+
+            return Icon.createWithBitmap(bmp);
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     private static Icon createColorCircleIcon(int color, String emoji) {

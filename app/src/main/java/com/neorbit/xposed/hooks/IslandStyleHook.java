@@ -492,6 +492,7 @@ public class IslandStyleHook {
                         if (isExpanded) {
                             Bitmap bgBmp = getIslandBgBitmap(ctx);
                             if (bgBmp != null) {
+                                clearMusicCardBlack(containerView);
                                 int alphaPercent = config.getInt(ConfigConstants.KEY_ISLAND_EXPANDED_BG_ALPHA, 80);
                                 drawExpandedIslandBackground(canvas, bounds, boundsRect, bgBmp, alphaPercent, expandFraction);
                                 drewSomething = true;
@@ -1620,6 +1621,31 @@ public class IslandStyleHook {
 
         sIslandBgBitmap = null;
         return null;
+    }
+
+    /** The music card has a full-size opaque black View above the capsule fill, which hides the custom photo. */
+    private static long sLastBlackClear;
+    private static void clearMusicCardBlack(final View root) {
+        if (root == null || SystemClock.uptimeMillis() - sLastBlackClear < 300) return;
+        sLastBlackClear = SystemClock.uptimeMillis();
+        root.post(new Runnable() {
+            @Override public void run() { clearBlack(root); }
+        });
+    }
+
+    private static void clearBlack(View v) {
+        if (v.getClass().getName().endsWith(".IslandMusicWidget") && v instanceof android.view.ViewGroup) {
+            View first = ((android.view.ViewGroup) v).getChildAt(0);
+            if (first != null && first.getBackground() instanceof android.graphics.drawable.ColorDrawable
+                    && ((android.graphics.drawable.ColorDrawable) first.getBackground()).getColor() == 0xFF000000) {
+                first.setBackground(null);
+            }
+            return;
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) clearBlack(g.getChildAt(i));
+        }
     }
 
     private static void drawExpandedIslandBackground(Canvas canvas, Path bounds, RectF boundsRect, Bitmap bmp, int alphaPercent, float expandFraction) {

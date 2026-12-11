@@ -52,6 +52,7 @@ public class AboutPhoneScreen {
     private static EditText sEditStorage;
     private static EditText sEditBattery;
     private static EditText sEditChip;
+    private static EditText sEditHealth;
 
     public static void build(MainActivity activity, LinearLayout container) {
         container.removeAllViews();
@@ -150,6 +151,10 @@ public class AboutPhoneScreen {
         specsCard.addView(createLabel(activity, Localization.get("banner_label_battery")));
         sEditBattery = createInput(activity, Localization.get("banner_hint_new_battery"));
         specsCard.addView(sEditBattery);
+
+        specsCard.addView(createLabel(activity, Localization.get("banner_label_health")));
+        sEditHealth = createInput(activity, Localization.get("banner_hint_new_health"));
+        specsCard.addView(sEditHealth);
 
         // 6. Chip / Graphic Chip
         specsCard.addView(createLabel(activity, Localization.get("banner_label_chip")));
@@ -296,6 +301,8 @@ public class AboutPhoneScreen {
                         sEditStorage.setText(v);
                     } else if ("battery".equalsIgnoreCase(k)) {
                         sEditBattery.setText(v);
+                    } else if ("health".equalsIgnoreCase(k)) {
+                        sEditHealth.setText(v);
                     } else if ("chip".equalsIgnoreCase(k)) {
                         sEditChip.setText(v);
                     }
@@ -347,6 +354,9 @@ public class AboutPhoneScreen {
                 String val = sEditBattery.getText().toString().trim();
                 sb.append("battery==").append(val).append("\n");
             }
+            if (sEditHealth != null && !TextUtils.isEmpty(sEditHealth.getText())) {
+                sb.append("health==").append(sEditHealth.getText().toString().trim()).append("\n");
+            }
             if (sEditChip != null && !TextUtils.isEmpty(sEditChip.getText())) {
                 String val = sEditChip.getText().toString().trim();
                 sb.append("chip==").append(val).append("\n");
@@ -388,6 +398,7 @@ public class AboutPhoneScreen {
         if (sEditStorage != null) sEditStorage.setText("");
         if (sEditBattery != null) sEditBattery.setText("");
         if (sEditChip != null) sEditChip.setText("");
+        if (sEditHealth != null) sEditHealth.setText("");
         Toast.makeText(context, Localization.get("banner_toast_reset"), Toast.LENGTH_SHORT).show();
     }
 }

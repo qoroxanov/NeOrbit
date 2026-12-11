@@ -90,6 +90,7 @@ public class MainActivity extends AppCompatActivity {
     private ScrollView mScreenClockDetail;
     private ScrollView mScreenThemesDetail;
     private ScrollView mScreenBetaDetail;
+    private ScrollView mScreenLangDetail;
 
     // Containers
     private LinearLayout mContainerSettings;
@@ -105,6 +106,7 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout mContainerClockDetail;
     private LinearLayout mContainerThemesDetail;
     private LinearLayout mContainerBetaDetail;
+    private LinearLayout mContainerLangDetail;
 
     // Home views
     private LinearLayout mCardOfflineStatus;
@@ -124,7 +126,12 @@ public class MainActivity extends AppCompatActivity {
         final String descKey;
         final String switchPrefKey;
         final boolean switchDefault;
+        final boolean beta;
         ModuleDef(int screen, int iconRes, String titleKey, String descKey, String switchPrefKey, boolean switchDefault) {
+            this(screen, iconRes, titleKey, descKey, switchPrefKey, switchDefault, false);
+        }
+        ModuleDef(int screen, int iconRes, String titleKey, String descKey, String switchPrefKey, boolean switchDefault, boolean beta) {
+            this.beta = beta;
             this.screen = screen;
             this.iconRes = iconRes;
             this.titleKey = titleKey;
@@ -261,6 +268,7 @@ public class MainActivity extends AppCompatActivity {
         mScreenClockDetail = findViewById(R.id.screen_clock_detail);
         mScreenThemesDetail = findViewById(R.id.screen_themes_detail);
         mScreenBetaDetail = findViewById(R.id.screen_beta_detail);
+        mScreenLangDetail = findViewById(R.id.screen_lang_detail);
 
         // Containers
         mContainerSettings = findViewById(R.id.container_settings);
@@ -276,6 +284,7 @@ public class MainActivity extends AppCompatActivity {
         mContainerClockDetail = findViewById(R.id.container_clock_detail);
         mContainerThemesDetail = findViewById(R.id.container_themes_detail);
         mContainerBetaDetail = findViewById(R.id.container_beta_detail);
+        mContainerLangDetail = findViewById(R.id.container_lang_detail);
 
         // Home
         mCardOfflineStatus = findViewById(R.id.card_offline_status);
@@ -333,7 +342,7 @@ public class MainActivity extends AppCompatActivity {
             View card = UiHelper.createModuleCard(
                     this, def.iconRes,
                     Localization.get(def.titleKey), Localization.get(def.descKey),
-                    false, false, true,
+                    false, false, true, def.beta,
                     v -> checkAndOpenScreen(screen), null);
             mContainerQuickModules.addView(card);
             if (++shown == 3) break;
@@ -350,7 +359,7 @@ public class MainActivity extends AppCompatActivity {
             View card = UiHelper.createModuleCard(
                     this, def.iconRes,
                     Localization.get(def.titleKey), Localization.get(def.descKey),
-                    true, checked, enabled,
+                    true, checked, enabled, def.beta,
                     v -> checkAndOpenScreen(screen),
                     (btn, isChecked) -> {
                         mPrefs.edit().putBoolean(prefKey, isChecked).apply();
@@ -471,6 +480,7 @@ public class MainActivity extends AppCompatActivity {
             case 13: return mScreenClockDetail;
             case 14: return mScreenThemesDetail;
             case 15: return mScreenBetaDetail;
+            case 16: return mScreenLangDetail;
             default: return null;
         }
     }
@@ -557,6 +567,7 @@ public class MainActivity extends AppCompatActivity {
         if (mScreenClockDetail != null) mScreenClockDetail.setVisibility(View.GONE);
         if (mScreenThemesDetail != null) mScreenThemesDetail.setVisibility(View.GONE);
         if (mScreenBetaDetail != null) mScreenBetaDetail.setVisibility(View.GONE);
+        if (mScreenLangDetail != null) mScreenLangDetail.setVisibility(View.GONE);
 
         // Nav button: back arrow on detail screens, hidden on top-level screens (no drawer anymore)
         if (isDetailScreen()) {
@@ -633,6 +644,10 @@ public class MainActivity extends AppCompatActivity {
             case 15: // Beta features
                 mTvToolbarTitle.setText(Localization.get("beta_title"));
                 com.neorbit.ui.screens.BetaScreen.build(this, mContainerBetaDetail, mPrefs, this::notifySettingsChanged);
+                break;
+            case 16: // Languages
+                mTvToolbarTitle.setText(Localization.get("languages_title"));
+                com.neorbit.ui.screens.LanguageScreen.build(this, mContainerLangDetail, mPrefs);
                 break;
         }
 

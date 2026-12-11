@@ -114,30 +114,6 @@ public class NeCustomizationScreen {
 
         container.addView(tabRow);
 
-        LinearLayout warnCard = UiHelper.createCard(activity);
-        warnCard.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 14), UiHelper.dp(activity, 16), UiHelper.dp(activity, 14));
-
-        TextView warnTitle = new TextView(activity);
-        warnTitle.setText(Localization.get("customization_unstable_title"));
-        warnTitle.setTextSize(14);
-        warnTitle.setTypeface(null, Typeface.BOLD);
-        warnTitle.setTextColor(0xFFF59E0B);
-        warnCard.addView(warnTitle);
-
-        TextView warnDesc = new TextView(activity);
-        warnDesc.setText(Localization.get("customization_unstable_desc"));
-        warnDesc.setTextSize(12);
-        warnDesc.setTextColor(activity.getResources().getColor(R.color.text_secondary, null));
-        warnDesc.setPadding(0, UiHelper.dp(activity, 4), 0, 0);
-        warnCard.addView(warnDesc);
-
-        LinearLayout.LayoutParams warnLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        warnLp.bottomMargin = UiHelper.dp(activity, 14);
-        container.addView(warnCard, warnLp);
-
         LinearLayout contentThemes = new LinearLayout(activity);
         contentThemes.setOrientation(LinearLayout.VERTICAL);
         contentThemes.setVisibility(sSelectedTab == 0 ? View.VISIBLE : View.GONE);

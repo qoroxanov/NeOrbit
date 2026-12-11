@@ -65,11 +65,14 @@ public class PowerMenuHook {
             XposedHelpers.findAndHookMethod(dialogCls, "enterAnimator", new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                    Bundle conf = ConfigReader.getConfig(null);
+                    Bundle conf = ConfigReader.reload(((Dialog) param.thisObject).getContext()); // fresh on every open
+                    if (conf == null) conf = ConfigReader.getConfig(null);
                     boolean powerMaster = conf == null || conf.getBoolean(ConfigConstants.KEY_POWER_ENABLED, true);
                     boolean sliderEnabled = conf == null || conf.getBoolean(ConfigConstants.KEY_POWER_SLIDER_ENABLED, true);
                     if (powerMaster && sliderEnabled) {
                         XposedHelpers.setBooleanField(param.thisObject, "mShowUpdate", true);
+                    } else if (powerMaster) {
+                        XposedHelpers.setBooleanField(param.thisObject, "mShowUpdate", false);
                     }
                 }
             });
@@ -78,7 +81,8 @@ public class PowerMenuHook {
             XposedHelpers.findAndHookMethod(dialogCls, "initDialogView", new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) throws Throwable {
-                    Bundle conf = ConfigReader.getConfig(null);
+                    Bundle conf = ConfigReader.reload(((Dialog) param.thisObject).getContext());
+                    if (conf == null) conf = ConfigReader.getConfig(null);
                     boolean powerMaster = conf == null || conf.getBoolean(ConfigConstants.KEY_POWER_ENABLED, true);
                     if (!powerMaster) return;
 
@@ -90,22 +94,30 @@ public class PowerMenuHook {
                     boolean spacingEnabled = conf.getBoolean("power_spacing_enabled", true);
                     boolean tintEnabled = conf.getBoolean("power_tint_enabled", true);
 
+                    if (!sliderEnabled) {
+                        // switch off: hide the 4th slider even if the system would show it
+                        for (String f : new String[]{"mUpdateRoot", "mUpdateDesc"}) {
+                            View v = (View) XposedHelpers.getObjectField(param.thisObject, f);
+                            if (v != null) v.setVisibility(View.GONE);
+                        }
+                    }
+
                     if (sliderEnabled) {
                         TextView updateDesc = (TextView) XposedHelpers.getObjectField(param.thisObject, "mUpdateDesc");
                         if (updateDesc != null) {
                             updateDesc.setText(sliderText);
                         }
 
-                        ImageView updateImg = (ImageView) XposedHelpers.getObjectField(param.thisObject, "mUpdateImageView");
-                        if (tintEnabled && updateImg != null) {
-                            updateImg.setColorFilter(Color.parseColor("#00E5FF"), PorterDuff.Mode.SRC_ATOP);
+                        Object updateImg = XposedHelpers.getObjectField(param.thisObject, "mUpdateImageView");
+                        if (tintEnabled && updateImg instanceof ImageView) { // on some builds it is a VivoSlideAnimFrameLayout
+                            ((ImageView) updateImg).setColorFilter(Color.parseColor("#00E5FF"), PorterDuff.Mode.SRC_ATOP);
                         }
 
                         // Align the 4th slider
                         View rootView = (View) XposedHelpers.getObjectField(param.thisObject, "mRootView");
-                        LinearLayout updateRoot = (LinearLayout) XposedHelpers.getObjectField(param.thisObject, "mUpdateRoot");
-                        LinearLayout shutdownRoot = (LinearLayout) XposedHelpers.getObjectField(param.thisObject, "mShutdownRoot");
-                        LinearLayout rebootRoot = (LinearLayout) XposedHelpers.getObjectField(param.thisObject, "mRebootRoot");
+                        View updateRoot = (View) XposedHelpers.getObjectField(param.thisObject, "mUpdateRoot");
+                        View shutdownRoot = (View) XposedHelpers.getObjectField(param.thisObject, "mShutdownRoot");
+                        View rebootRoot = (View) XposedHelpers.getObjectField(param.thisObject, "mRebootRoot");
 
                         if (rootView != null && updateRoot != null && shutdownRoot != null && rebootRoot != null) {
                             rootView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
@@ -136,7 +148,7 @@ public class PowerMenuHook {
                     }
 
                     if (longPressEnabled) {
-                        ImageView rebootImg = (ImageView) XposedHelpers.getObjectField(param.thisObject, "mRebootImageView");
+                        View rebootImg = (View) XposedHelpers.getObjectField(param.thisObject, "mRebootImageView");
                         if (rebootImg != null) {
                             rebootImg.setOnLongClickListener(new View.OnLongClickListener() {
                                 @Override

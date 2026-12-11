@@ -26,7 +26,8 @@ public class ConfigProvider extends ContentProvider {
             "com.vivo.card", "com.bbk.launcher2", "com.vivo.musicwidgetmix", "com.vivo.aod",
             "com.android.settings", "com.google.android.googlequicksearchbox",
             "com.android.contacts", "com.vivo.contacts", "com.android.dialer", "com.vivo.dialer",
-            "com.android.incallui", "com.android.phone", "com.android.mms", "com.vivo.mms"));
+            "com.android.incallui", "com.android.phone", "com.android.mms", "com.vivo.mms",
+            "com.iqoo.powersaving"));
 
     private boolean isTrustedReader() {
         int uid = Binder.getCallingUid();

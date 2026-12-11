@@ -16,6 +16,21 @@ public class Localization {
     public static final String LANG_RU = "ru";
     public static final String LANG_EN = "en";
     public static final String LANG_VI = "vi";
+    public static final String LANG_ZH = "zh";
+    public static final String LANG_UK = "uk";
+    public static final String LANG_UZ = "uz";
+
+    /** Order of the Languages screen. */
+    public static final String[] LANGS = {LANG_RU, LANG_EN, LANG_UK, LANG_UZ, LANG_ZH, LANG_VI};
+    private static final String[] FLAGS = {"🇷🇺", "🇬🇧", "🇺🇦", "🇺🇿", "🇨🇳", "🇻🇳"};
+    private static final String[] NATIVE = {"Русский", "English", "Українська", "Oʻzbekcha", "中文", "Tiếng Việt"};
+
+    public static String flag(String lang) { return FLAGS[indexOf(lang)]; }
+    public static String nativeName(String lang) { return NATIVE[indexOf(lang)]; }
+    private static int indexOf(String lang) {
+        for (int i = 0; i < LANGS.length; i++) if (LANGS[i].equals(lang)) return i;
+        return 0;
+    }
 
     private static String sCurrentLanguage = LANG_RU;
     private static final Map<String, Map<String, String>> sTranslations = new HashMap<>();
@@ -24,6 +39,9 @@ public class Localization {
         initRussian();
         initEnglish();
         initVietnamese();
+        sTranslations.put(LANG_UK, LocalizationUk.build());
+        sTranslations.put(LANG_UZ, LocalizationUz.build());
+        sTranslations.put(LANG_ZH, LocalizationZh.build());
     }
 
     public static void init(Context context) {
@@ -33,7 +51,7 @@ public class Localization {
     }
 
     public static void setLanguage(Context context, String lang) {
-        if (lang == null || (!LANG_RU.equals(lang) && !LANG_EN.equals(lang) && !LANG_VI.equals(lang))) {
+        if (lang == null || !java.util.Arrays.asList(LANGS).contains(lang)) {
             lang = LANG_RU;
         }
         sCurrentLanguage = lang;
@@ -70,7 +88,11 @@ public class Localization {
         if (langMap != null && langMap.containsKey(key)) {
             return langMap.get(key);
         }
-        // Fallback to Russian
+        // A key the language lacks: English for the newer languages, then Russian
+        Map<String, String> enMap = sTranslations.get(LANG_EN);
+        if (!LANG_RU.equals(sCurrentLanguage) && enMap != null && enMap.containsKey(key)) {
+            return enMap.get(key);
+        }
         Map<String, String> ruMap = sTranslations.get(LANG_RU);
         if (ruMap != null && ruMap.containsKey(key)) {
             return ruMap.get(key);
@@ -192,6 +214,7 @@ public class Localization {
         ru.put("theme_light", "Светлая тема (Белая)");
         ru.put("theme_system", "Системная тема");
         ru.put("settings_lang_section", "ЯЗЫК ИНТЕРФЕЙСА");
+        ru.put("languages_title", "Языки");
         ru.put("settings_appearance_section", "ОФОРМЛЕНИЕ");
         ru.put("settings_nav_glass_title", "Навигация Liquid Glass");
         ru.put("settings_nav_glass_desc", "Стеклянные нижняя панель и переключатели");
@@ -526,6 +549,8 @@ public class Localization {
         ru.put("banner_label_storage", "Память телефона (ROM)");
         ru.put("banner_hint_new_storage", "Новый объем накопителя (например: 512 ГБ / 1 ТБ)");
         ru.put("banner_label_battery", "Емкость батареи");
+        ru.put("banner_label_health", "Максимальная емкость батареи (в «Состоянии батареи»)");
+        ru.put("banner_hint_new_health", "Например: 100% (пусто — не менять)");
         ru.put("banner_hint_new_battery", "Новая емкость (например: 6500 mAh)");
         ru.put("banner_label_chip", "Чип (Графика / NPU)");
         ru.put("banner_hint_new_chip", "Новый чип (например: Графический чип Turbo)");
@@ -733,9 +758,9 @@ public class Localization {
 
         // System Font Module
         ru.put("mod_font_title", "Шрифт системы");
-        ru.put("mod_font_desc", "Замена шрифта во всей системе с историей · НЕСТАБИЛЬНО");
+        ru.put("mod_font_desc", "Замена шрифта во всей системе с историей");
         ru.put("mod_shade_title", "Размытие Центра управления");
-        ru.put("mod_shade_desc", "Регулировка радиуса размытия шторки и Центра управления · НЕСТАБИЛЬНО");
+        ru.put("mod_shade_desc", "Регулировка радиуса размытия шторки и Центра управления");
         ru.put("shade_title", "Размытие Центра управления");
         ru.put("shade_subtitle", "Чистая регулировка радиуса, без артефактов жидкого стекла");
         ru.put("shade_sec_general", "ПАРАМЕТРЫ РАЗМЫТИЯ");
@@ -783,7 +808,7 @@ public class Localization {
 
         // NeCustomization Module
         ru.put("mod_customization_title", "NeCustomization");
-        ru.put("mod_customization_desc", "Темы, кастомный фон приложений и оформление системы · BETA");
+        ru.put("mod_customization_desc", "Темы, кастомный фон приложений и оформление системы");
         ru.put("customization_title", "NeCustomization");
         ru.put("customization_subtitle", "Темы, кастомные фоны приложений и оформление OriginOS");
         ru.put("customization_unstable_title", "⚠️ СТАТУС: BETA");
@@ -792,7 +817,7 @@ public class Localization {
         ru.put("customization_tab_app_bg", "Фон приложений");
 
         ru.put("mod_themes_title", "NeCustomization");
-        ru.put("mod_themes_desc", "Темы, кастомный фон приложений и оформление системы · BETA");
+        ru.put("mod_themes_desc", "Темы, кастомный фон приложений и оформление системы");
         ru.put("themes_title", "NeCustomization");
         ru.put("themes_subtitle", "Управление темами OriginOS и импорт из .itz");
         ru.put("themes_sec_import", "ИМПОРТ И ПРИМЕНЕНИЕ ТЕМЫ");
@@ -959,6 +984,7 @@ public class Localization {
         en.put("theme_light", "Light Theme (White)");
         en.put("theme_system", "System Default");
         en.put("settings_lang_section", "INTERFACE LANGUAGE");
+        en.put("languages_title", "Languages");
         en.put("settings_appearance_section", "APPEARANCE");
         en.put("settings_nav_glass_title", "Liquid Glass navigation");
         en.put("settings_nav_glass_desc", "Glass bottom bar and toggles");
@@ -1293,6 +1319,8 @@ public class Localization {
         en.put("banner_label_storage", "Storage (ROM)");
         en.put("banner_hint_new_storage", "New storage value (e.g. 512 GB / 1 TB)");
         en.put("banner_label_battery", "Battery Capacity");
+        en.put("banner_label_health", "Maximum battery capacity (Battery health screen)");
+        en.put("banner_hint_new_health", "e.g. 100% (empty = unchanged)");
         en.put("banner_hint_new_battery", "New battery value (e.g. 6500 mAh)");
         en.put("banner_label_chip", "Graphic Chip / NPU");
         en.put("banner_hint_new_chip", "New chip name");
@@ -1500,9 +1528,9 @@ public class Localization {
 
         // System Font Module
         en.put("mod_font_title", "System Font");
-        en.put("mod_font_desc", "Replace system-wide font with custom TTF/OTF and history · UNSTABLE");
+        en.put("mod_font_desc", "Replace system-wide font with custom TTF/OTF and history");
         en.put("mod_shade_title", "Control Center Blur");
-        en.put("mod_shade_desc", "Adjust the blur radius of the shade & Control Center · UNSTABLE");
+        en.put("mod_shade_desc", "Adjust the blur radius of the shade & Control Center");
         en.put("shade_title", "Control Center Blur");
         en.put("shade_subtitle", "Clean radius control, no liquid-glass artifacts");
         en.put("shade_sec_general", "BLUR SETTINGS");
@@ -1550,7 +1578,7 @@ public class Localization {
 
         // NeCustomization Module
         en.put("mod_customization_title", "NeCustomization");
-        en.put("mod_customization_desc", "Themes, custom app backgrounds, and UI tweaks · BETA");
+        en.put("mod_customization_desc", "Themes, custom app backgrounds, and UI tweaks");
         en.put("customization_title", "NeCustomization");
         en.put("customization_subtitle", "Themes, custom app backgrounds, and OriginOS styling");
         en.put("customization_unstable_title", "⚠️ STATUS: BETA");
@@ -1559,7 +1587,7 @@ public class Localization {
         en.put("customization_tab_app_bg", "App Background");
 
         en.put("mod_themes_title", "NeCustomization");
-        en.put("mod_themes_desc", "Themes, custom app backgrounds, and UI tweaks · BETA");
+        en.put("mod_themes_desc", "Themes, custom app backgrounds, and UI tweaks");
         en.put("themes_title", "NeCustomization");
         en.put("themes_subtitle", "Manage OriginOS themes and import from .itz");
         en.put("themes_sec_import", "THEME IMPORT & APPLY");
@@ -1702,15 +1730,15 @@ public class Localization {
         vi.put("mod_actions_title", "Thao tác Root");
         vi.put("mod_actions_desc", "Thao tác nhanh và khởi động lại các tiến trình");
         vi.put("mod_font_title", "Phông chữ hệ thống");
-        vi.put("mod_font_desc", "Thay thế phông chữ toàn hệ thống bằng TTF/OTF · KHÔNG ỔN ĐỊNH");
+        vi.put("mod_font_desc", "Thay thế phông chữ toàn hệ thống bằng TTF/OTF");
         vi.put("mod_shade_title", "Làm mờ Trung tâm điều khiển");
-        vi.put("mod_shade_desc", "Điều chỉnh bán kính làm mờ bảng thông báo và Trung tâm điều khiển · KHÔNG ỔN ĐỊNH");
+        vi.put("mod_shade_desc", "Điều chỉnh bán kính làm mờ bảng thông báo và Trung tâm điều khiển");
         vi.put("mod_clock_title", "Đồng hồ hiển thị giây");
         vi.put("mod_clock_desc", "Hiển thị giây trên thanh trạng thái (23:50:23)");
         vi.put("mod_customization_title", "NeCustomization");
-        vi.put("mod_customization_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống · BETA");
+        vi.put("mod_customization_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống");
         vi.put("mod_themes_title", "NeCustomization");
-        vi.put("mod_themes_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống · BETA");
+        vi.put("mod_themes_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống");
         vi.put("btn_restart_systemui", "Khởi động lại SystemUI");
         vi.put("btn_back", "Quay lại");
         vi.put("btn_cancel", "Hủy");
@@ -2238,6 +2266,7 @@ public class Localization {
         vi.put("theme_light", "Giao diện sáng (Light Mode)");
         vi.put("theme_system", "Theo cài đặt hệ thống");
         vi.put("settings_lang_section", "NGÔN NGỮ HIỂN THỊ");
+        vi.put("languages_title", "Ngôn ngữ");
         vi.put("settings_appearance_section", "GIAO DIỆN");
         vi.put("settings_nav_glass_title", "Điều hướng Liquid Glass");
         vi.put("settings_nav_glass_desc", "Thanh dưới và công tắc kiểu kính");

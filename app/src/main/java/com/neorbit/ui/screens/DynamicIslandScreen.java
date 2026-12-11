@@ -454,15 +454,6 @@ public class DynamicIslandScreen {
                     if (onSettingsChanged != null) onSettingsChanged.run();
                 });
 
-        UiHelper.addDivider(context, card);
-
-        UiHelper.createSwitchRow(context, card, "Экран звонка в стиле ColorOS (бета)",
-                "Показывается поверх системного экрана звонка; выкл. — только родной",
-                prefs.getBoolean(ConfigConstants.KEY_COLOROS_CALLSCREEN, false),
-                (btn, isChecked) -> {
-                    prefs.edit().putBoolean(ConfigConstants.KEY_COLOROS_CALLSCREEN, isChecked).apply();
-                    if (onSettingsChanged != null) onSettingsChanged.run();
-                });
 
         container.addView(card);
 

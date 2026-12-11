@@ -321,6 +321,8 @@ public class AboutPhoneHook {
                     specFields.put("storage", val);
                 } else if ("battery".equalsIgnoreCase(key)) {
                     specFields.put("battery", val);
+                } else if ("health".equalsIgnoreCase(key)) {
+                    // handled by BatteryHealthHook
                 } else if ("chip".equalsIgnoreCase(key)) {
                     specFields.put("chip", val);
                 } else if (key.startsWith("device_")) {

@@ -111,6 +111,9 @@ public class YandexLikeHook {
                 XposedHelpers.findAndHookMethod(h1, "a", String.class, new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
+                        if (SPOTIFY_PKG.equals(param.args[0]) && param.getResult() instanceof Integer) {
+                            param.setResult((Integer) param.getResult() | SUPPORT_PLAY_LIST | SUPPORT_LOOP);
+                        }
                         if (YANDEX_PKG.equals(param.args[0]) && param.getResult() instanceof Integer) {
                             FileDiag.log("YPl-mask", "h1.a -> " + param.getResult());
                             param.setResult((Integer) param.getResult() | SUPPORT_PLAY_LIST | SUPPORT_LOOP);
@@ -126,9 +129,11 @@ public class YandexLikeHook {
                         FileDiag.log("YPl-click", "onListIconClicked pkg=" + pkg + " args=" + param.args[0] + "," + param.args[1]);
                         // The panel's package field is only set for players vivo knows, so also
                         // trust a live Yandex session (same idea as the like button).
-                        if (!YANDEX_PKG.equals(pkg) && !yandexSessionLive()) return;
+                        boolean spotify = SPOTIFY_PKG.equals(pkg);
+                        if (!YANDEX_PKG.equals(pkg) && !spotify && !yandexSessionLive()) return;
                         android.view.View panelView = (android.view.View) param.thisObject;
-                        if (!showQueue(panelView)) openYandexPlayer(panelView.getContext());
+                        MediaController pc = spotify ? spotifyCtrl() : ctrl();
+                        if (!showQueue(panelView, pc, spotify ? "Spotify" : "Яндекс Музыку")) openPlayer(panelView.getContext(), pc, spotify ? SPOTIFY_PKG : YANDEX_PKG);
                         param.setResult(null);
                     } catch (Throwable t) {
                         FileDiag.log("YPl-click", "failed: " + t);
@@ -170,6 +175,11 @@ public class YandexLikeHook {
                 protected void beforeHookedMethod(MethodHookParam param) {
                     try {
                         Object pkg = XposedHelpers.getObjectField(param.thisObject, "playPackageName");
+                        if (SPOTIFY_PKG.equals(pkg)) {
+                            spotifyRepeat(param.thisObject);
+                            param.setResult(null);
+                            return;
+                        }
                         if (!YANDEX_PKG.equals(pkg) && !yandexSessionLive()) return;
                         MediaController c = ctrl();
                         if (c == null) return;
@@ -210,8 +220,7 @@ public class YandexLikeHook {
      * the current one; the app does not publish more). Tap = skip to that track.
      * Vivo's own list is bound to its music backend, so it is not reused.
      */
-    private static boolean showQueue(final android.view.View panel) {
-        final MediaController c = ctrl();
+    private static boolean showQueue(final android.view.View panel, final MediaController c, final String appName) {
         List<android.media.session.MediaSession.QueueItem> q = c == null ? null : c.getQueue();
         FileDiag.log("YPl-queue", "size=" + (q == null ? -1 : q.size()));
         if (q == null || q.isEmpty()) return false;
@@ -243,11 +252,11 @@ public class YandexLikeHook {
                         }
                     }));
         }
-        box.addView(row(ctx, d, "Открыть Яндекс Музыку", null, false, new android.view.View.OnClickListener() {
+        box.addView(row(ctx, d, "Открыть " + appName, null, false, new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
                 win[0].dismiss();
-                try { openYandexPlayer(ctx); } catch (Throwable ignored) {}
+                try { openPlayer(ctx, c, "Spotify".equals(appName) ? SPOTIFY_PKG : YANDEX_PKG); } catch (Throwable ignored) {}
                 closeCard(ctx);
             }
         }));
@@ -315,7 +324,10 @@ public class YandexLikeHook {
 
     /** The player screen of the session (queue is one tap away there); the app's launcher as a fallback. */
     private static void openYandexPlayer(Context ctx) throws Exception {
-        MediaController c = ctrl();
+        openPlayer(ctx, ctrl(), YANDEX_PKG);
+    }
+
+    private static void openPlayer(Context ctx, MediaController c, String pkg) throws Exception {
         PendingIntent pi = c == null ? null : c.getSessionActivity();
         FileDiag.log("YPl-open", "ctrl=" + (c != null) + " sessionActivity=" + (pi != null));
         if (pi != null) {
@@ -329,7 +341,7 @@ public class YandexLikeHook {
             }
             return;
         }
-        Intent i = ctx.getPackageManager().getLaunchIntentForPackage(YANDEX_PKG);
+        Intent i = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
         if (i != null) ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
@@ -347,7 +359,7 @@ public class YandexLikeHook {
         @Override
         protected void afterHookedMethod(MethodHookParam param) throws Throwable {
             if (mode != ENABLED) return;
-            watch(ctrl());
+            watch(likeCtrl());
             if (isYandexActive()) param.setResult(Boolean.TRUE);
         }
 
@@ -357,7 +369,7 @@ public class YandexLikeHook {
             try {
                 if (mode == CLICK) {
                     if (!isYandexActive()) return;
-                    MediaController c = ctrl();
+                    MediaController c = likeCtrl();
                     PlaybackState.CustomAction like = likeAction(c);
                     c.getTransportControls().sendCustomAction(like, null);
                     boolean nowLiked = !liked(like);
@@ -371,7 +383,7 @@ public class YandexLikeHook {
                 } else if (mode == SET) {
                     if (sBypass) return;
                     if (!isYandexActive()) return;
-                    param.args[0] = liked(likeAction(ctrl()));
+                    param.args[0] = liked(likeAction(likeCtrl()));
                 }
             } catch (Throwable t) {
                 sBypass = false;
@@ -393,7 +405,7 @@ public class YandexLikeHook {
     static void refreshPanel() {
         Object panel = sPanel.get();
         if (panel == null) return;
-        boolean now = liked(likeAction(ctrl()));
+        boolean now = liked(likeAction(likeCtrl()));
         sBypass = true;
         try {
             XposedHelpers.callMethod(panel, "setFavorite", now);
@@ -414,6 +426,72 @@ public class YandexLikeHook {
         }
     }
 
+    private static final String SPOTIFY_PKG = "com.spotify.music";
+
+    /** The session the like button talks to: the playing one of Yandex Music / Spotify. */
+    static MediaController likeCtrl() {
+        MediaController y = ctrl();
+        MediaController s = null;
+        try {
+            s = MusicIslandHook.findMediaControllerForPackage(null, SPOTIFY_PKG);
+            if (s != null && !SPOTIFY_PKG.equals(s.getPackageName())) s = null;
+        } catch (Throwable ignored) {}
+        if (isPlaying(y)) return y;
+        if (isPlaying(s)) return s;
+        return y != null ? y : s;
+    }
+
+    static MediaController spotifyCtrl() {
+        try {
+            MediaController s = MusicIslandHook.findMediaControllerForPackage(null, SPOTIFY_PKG);
+            return s != null && SPOTIFY_PKG.equals(s.getPackageName()) ? s : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Spotify's repeat is a custom action that cycles off -> all -> one; its name says what the next tap does. */
+    private static void spotifyRepeat(final Object panel) {
+        MediaController c = spotifyCtrl();
+        PlaybackState.CustomAction a = customAction(c, "повтор", "repeat");
+        if (a == null) return;
+        c.getTransportControls().sendCustomAction(a, null);
+        sMain.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    PlaybackState.CustomAction now = customAction(spotifyCtrl(), "повтор", "repeat");
+                    String n = now == null ? "" : now.getName().toString().toLowerCase(Locale.ROOT);
+                    // "next tap switches repeat off" means it is on "one track" now
+                    XposedHelpers.callMethod(panel, "setLoopMode", n.startsWith("выключ") || n.startsWith("turn off") ? 2 : 3);
+                } catch (Throwable ignored) {}
+            }
+        }, 500);
+    }
+
+    private static PlaybackState.CustomAction customAction(MediaController c, String... words) {
+        try {
+            if (c == null || c.getPlaybackState() == null || c.getPlaybackState().getCustomActions() == null) return null;
+            for (PlaybackState.CustomAction a : c.getPlaybackState().getCustomActions()) {
+                if (a.getName() == null) continue;
+                String name = a.getName().toString().toLowerCase(Locale.ROOT);
+                for (String w : words) if (name.contains(w)) return a;
+            }
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private static boolean isPlaying(MediaController c) {
+        return c != null && c.getPlaybackState() != null
+                && c.getPlaybackState().getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** Spotify's like is a custom action whose name says what a tap does ("Удалить из коллекции"). */
+    private static boolean spotifyLike(String name) {
+        return name.contains("коллекц") || name.contains("collection") || name.contains("library")
+                || name.contains("liked songs");
+    }
+
     /** The "like" custom action of the session, or null. */
     static PlaybackState.CustomAction likeAction(MediaController c) {
         try {
@@ -423,7 +501,7 @@ public class YandexLikeHook {
             for (PlaybackState.CustomAction a : actions) {
                 if (a.getName() == null) continue;
                 String name = a.getName().toString().toLowerCase(Locale.ROOT);
-                if (name.startsWith("нравится") || name.startsWith("like")) return a;
+                if (name.startsWith("нравится") || name.startsWith("like") || spotifyLike(name)) return a;
             }
         } catch (Throwable ignored) {}
         return null;
@@ -433,12 +511,17 @@ public class YandexLikeHook {
     static boolean liked(PlaybackState.CustomAction a) {
         if (a == null || a.getName() == null) return false;
         String name = a.getName().toString().toLowerCase(Locale.ROOT);
+        if (spotifyLike(name)) {
+            // the action names what a tap does: add = not liked yet, remove = liked
+            return !(name.startsWith("добав") || name.startsWith("сохран") || name.startsWith("add")
+                    || name.startsWith("save"));
+        }
         return !(name.endsWith("не выбрано") || name.endsWith("not selected"));
     }
 
     static boolean isYandexActive() {
         try {
-            MediaController c = ctrl();
+            MediaController c = likeCtrl();
             if (c == null || c.getPlaybackState() == null) return false;
             int state = c.getPlaybackState().getState();
             if (state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_PAUSED) {

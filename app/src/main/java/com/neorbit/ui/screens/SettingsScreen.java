@@ -71,50 +71,9 @@ public class SettingsScreen {
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_lang_section"));
         LinearLayout langCard = UiHelper.createCard(activity);
-        langCard.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 14), UiHelper.dp(activity, 16), UiHelper.dp(activity, 14));
 
-        RadioGroup rgLang = new RadioGroup(activity);
-        rgLang.setOrientation(RadioGroup.VERTICAL);
-        rgLang.setSaveEnabled(false);
-
-        String currentLang = prefs.getString(PREF_LANG, Localization.LANG_RU);
-        RadioButton rbRu = createRadio(activity, Localization.get("lang_ru"), Localization.LANG_RU);
-        RadioButton rbEn = createRadio(activity, Localization.get("lang_en"), Localization.LANG_EN);
-        RadioButton rbVi = createRadio(activity, Localization.get("lang_vi"), Localization.LANG_VI);
-
-        rgLang.addView(rbRu);
-        rgLang.addView(rbEn);
-        rgLang.addView(rbVi);
-
-        rgLang.clearCheck();
-        if (Localization.LANG_EN.equals(currentLang)) {
-            rgLang.check(rbEn.getId());
-        } else if (Localization.LANG_VI.equals(currentLang)) {
-            rgLang.check(rbVi.getId());
-        } else {
-            rgLang.check(rbRu.getId());
-        }
-
-        rgLang.setOnCheckedChangeListener((group, checkedId) -> {
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                if (child instanceof RadioButton) {
-                    ((RadioButton) child).setChecked(child.getId() == checkedId);
-                }
-            }
-            RadioButton checked = group.findViewById(checkedId);
-            if (checked != null && checked.getTag() != null) {
-                String langVal = checked.getTag().toString();
-                if (!langVal.equals(prefs.getString(PREF_LANG, Localization.LANG_RU))) {
-                    prefs.edit().putString(PREF_LANG, langVal).apply();
-                    prefs.edit().putInt("last_screen", 2).apply();
-                    Localization.setLanguage(activity, langVal);
-                    applyLanguage(langVal);
-                    activity.onLanguageChanged();
-                }
-            }
-        });
-        langCard.addView(rgLang);
+        langCard.setPadding(0, 0, 0, 0);
+        langCard.addView(LanguageScreen.row(activity, Localization.getLanguage(), true, true, v -> activity.showScreen(16)));
         container.addView(langCard);
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_appearance_section"));

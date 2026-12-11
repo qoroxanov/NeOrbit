@@ -777,6 +777,12 @@ public class MusicIslandHook {
     }
 
     private static boolean isAllowedMusicPackage(Context context, String pkg) {
+        // vivo supports Spotify itself; forcing its whitelist checks hides the island, so leave it to vivo
+        if ("com.spotify.music".equals(pkg)) return false;
+        return isAllowedMusicPackage0(context, pkg);
+    }
+
+    private static boolean isAllowedMusicPackage0(Context context, String pkg) {
         if (pkg == null || pkg.isEmpty()) return false;
         String basePkg = pkg.contains(":") ? pkg.substring(0, pkg.indexOf(":")) : pkg;
 

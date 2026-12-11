@@ -243,6 +243,10 @@ public class SuperXNotificationHook {
             Bundle extras = notif.extras;
             String key = sbn.getKey();
 
+            if (handleFlashlight(ctx, config, notif, extras)) {
+                return;
+            }
+
             // Before the messenger branch: an incoming call is not "ongoing" and would be taken for a message.
             if (handleTelegramCall(ctx, config, sbn, notif, extras, key)) {
                 return;
@@ -622,6 +626,73 @@ public class SuperXNotificationHook {
         extras.putInt("notification.superx.displays", 256 | 16);
         extras.putBoolean("neorigin.synthetic.island", true);
         return true;
+    }
+
+    /**
+     * The torch island: a capsule, and a card with torch-strength buttons that opens on a tap.
+     * The notification itself is posted by SystemEventsIslandHook (marked with EXTRA_FLASHLIGHT).
+     */
+    private static boolean handleFlashlight(Context ctx, Bundle config, Notification notif, Bundle extras) {
+        if (!extras.getBoolean(SystemEventsIslandHook.EXTRA_FLASHLIGHT, false)) return false;
+        if (config != null && !config.getBoolean(ConfigConstants.KEY_ISLAND_FLASHLIGHT_ENABLED, true)) return false;
+        boolean ru = "ru".equals(java.util.Locale.getDefault().getLanguage());
+        int step = SystemEventsIslandHook.torchStep(ctx);
+        StringBuilder bars = new StringBuilder();
+        for (int i = 0; i < SystemEventsIslandHook.TORCH_STEPS; i++) bars.append(i <= step ? '\u25CF' : '\u25CB').append(' ');
+        Icon icon = SystemEventsIslandHook.createFlashlightIcon(0xFFFFCC00);
+
+        Bundle leftInfo = new Bundle();
+        leftInfo.putParcelable("island.superx.leftInfo.icon", icon);
+        Bundle rightInfo = new Bundle();
+        rightInfo.putCharSequence("island.superx.rightInfo.content", com.neorbit.xposed.IslandLocale.getFlashlightIslandContent(ctx));
+        Bundle islandBundle = new Bundle();
+        islandBundle.putInt("island.superx.leftTemplate", 101);
+        islandBundle.putInt("island.superx.rightTemplate", 102);
+        islandBundle.putParcelable("island.superx.leftInfo", leftInfo);
+        islandBundle.putParcelable("island.superx.rightInfo", rightInfo);
+        // No island clickResp: a tap expands the card with the buttons.
+        islandBundle.putBoolean("island.superx.permanent", true);
+        islandBundle.putString("island.superx.business", "VOIP_CALL");
+        extras.putParcelable("notification.superx.island", islandBundle);
+        extras.putBoolean("neorigin.synthetic.island", true);
+
+        ArrayList<String> labels = new ArrayList<>();
+        ArrayList<PendingIntent> clicks = new ArrayList<>();
+        labels.add("\u2212");
+        clicks.add(broadcast(ctx, SystemEventsIslandHook.ACTION_FLASH_DOWN, 101));
+        labels.add("+");
+        clicks.add(broadcast(ctx, SystemEventsIslandHook.ACTION_FLASH_UP, 102));
+        labels.add(ru ? "\u0412\u044b\u043a\u043b\u044e\u0447\u0438\u0442\u044c" : "Turn off");
+        clicks.add(broadcast(ctx, SystemEventsIslandHook.ACTION_TOGGLE_FLASHLIGHT, 100));
+        Bundle infos = buttonInfos(labels, clicks, -1);
+        ArrayList<Integer> colors = new ArrayList<>();
+        ArrayList<Integer> textColors = new ArrayList<>();
+        colors.add(0xFF3A3A3C); textColors.add(Color.WHITE);
+        colors.add(0xFF3A3A3C); textColors.add(Color.WHITE);
+        colors.add(0xFFFFCC00); textColors.add(Color.BLACK);
+        infos.putIntegerArrayList("notification.superx.infos.btnColorList", colors);
+        infos.putIntegerArrayList("notification.superx.infos.btnTextColorList", textColors);
+
+        Bundle base = new Bundle();
+        base.putCharSequence("notification.superx.baseInfos.title", com.neorbit.xposed.IslandLocale.getFlashlightTitle(ctx));
+        base.putCharSequence("notification.superx.baseInfos.content",
+                (ru ? "\u042f\u0440\u043a\u043e\u0441\u0442\u044c " : "Strength ") + bars.toString().trim());
+        base.putParcelable("notification.superx.baseInfos.icon", icon);
+        extras.putBundle("notification.superx.baseInfos", base);
+        extras.putBundle("notification.superx.infos", infos);
+        extras.putString("notification.superx.scene", "VOIP_CALL");
+        extras.putInt("notification.superx.template", 8);
+        extras.putInt("notification.superx.operation", 1);
+        extras.putBoolean("notification.superx.showNotify", true);
+        extras.putString("SUPERX_VALUE", "true");
+        if (notif.contentIntent != null) extras.putParcelable("notification.superx.clickResp", notif.contentIntent);
+        extras.putInt("notification.superx.displays", 256 | 16 | 1);
+        return true;
+    }
+
+    private static PendingIntent broadcast(Context ctx, String action, int code) {
+        return PendingIntent.getBroadcast(ctx, code, new Intent(action),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     // key -> start of the talk on the elapsedRealtime clock; a re-post must not restart the timer

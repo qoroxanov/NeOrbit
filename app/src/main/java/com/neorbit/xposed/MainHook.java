@@ -182,6 +182,12 @@ public class MainHook implements IXposedHookLoadPackage {
             return;
         }
 
+        // Battery health text in iQOO power saving ("Maximum battery capacity")
+        if ("com.iqoo.powersaving".equals(lpparam.packageName)) {
+            try { com.neorbit.xposed.hooks.BatteryHealthHook.hook(); } catch (Throwable t) { XposedBridge.log(TAG + ": BatteryHealthHook failed: " + t); }
+            return;
+        }
+
         // AOD
         if ("com.vivo.aod".equals(lpparam.packageName)) {
             com.neorbit.xposed.hooks.AodMusicCoverHook.hook(lpparam);

@@ -44,6 +44,22 @@ import de.robv.android.xposed.XposedHelpers;
 final class LyricsIsland {
     private static final String TAG = "NeOrbit-Lyrics";
     private static final String YANDEX = "ru.yandex.music";
+    private static final String SPOTIFY = "com.spotify.music";
+
+    /** Players we show lyrics for: Yandex (own text first, LRCLIB as fallback) and Spotify (LRCLIB). */
+    private static boolean lyricsPkg(Object pkg) {
+        return YANDEX.equals(pkg) || SPOTIFY.equals(pkg);
+    }
+
+    private static MediaController controllerFor(String pkg) {
+        if (YANDEX.equals(pkg)) return YandexLikeHook.ctrl();
+        try {
+            MediaController c = MusicIslandHook.findMediaControllerForPackage(null, pkg);
+            return c != null && pkg.equals(c.getPackageName()) ? c : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
     private static final Handler sMain = new Handler(Looper.getMainLooper());
     private static final Set<View> sAttached = Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -108,6 +124,11 @@ final class LyricsIsland {
                 if (!name.startsWith("com.vivo.musicwidgetmix.view.")) return;
                 String simple = name.substring(name.lastIndexOf('.') + 1);
                 FileDiag.log("Lyr-view-" + simple, "attached " + name, 1);
+                if (simple.equals("IslandMusicWidget")) {
+                    // the card's own initView hook is not always installed in this process
+                    try { attach(view); } catch (Throwable t) { FileDiag.log("Lyr-card", "island attach failed: " + t); }
+                    return;
+                }
                 if (!simple.startsWith("MusicPlayPanel")) return;
                 try {
                     hookPlayerState(view.getClass().getClassLoader());
@@ -184,6 +205,19 @@ final class LyricsIsland {
         FileDiag.log("Lyr-hook", "player state hooked (6.x)");
     }
 
+    /** The view that holds lrcHelper: the card itself, or the panel inside a MusicPlayPanelContainer. */
+    private static View lrcOwner(View v) {
+        if (XposedHelpers.findFieldIfExists(v.getClass(), "lrcHelper") != null) return v;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View found = lrcOwner(g.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     /** Pushes new text into a card's lyric helper, since Vivo itself never announces any for Yandex. */
     private static void follow(View card) {
         WeakReference<View> ref = new WeakReference<>(card);
@@ -199,15 +233,17 @@ final class LyricsIsland {
                     return;
                 }
                 try {
-                    Object helper = XposedHelpers.getObjectField(view, "lrcHelper"); // created lazily
+                    View owner = lrcOwner(view);
+                    Object helper = owner == null ? null : XposedHelpers.getObjectField(owner, "lrcHelper"); // created lazily
                     if (helper != null) {
                         ClassLoader loader = view.getClass().getClassLoader();
                         Object state = sLegacy
                                 ? XposedHelpers.callStaticMethod(XposedHelpers.findClass("s4.d0", loader), "J0")
                                 : XposedHelpers.callStaticMethod(XposedHelpers.findClass("x7.k0", loader), "J0", view.getContext());
                         String lrc = lyricsFor(state);
+                        Object statePkg = XposedHelpers.getObjectField(state, sLegacy ? "f" : "i");
                         if (lrc != null && !lrc.equals(shown)) {
-                            XposedHelpers.callMethod(helper, sLegacy ? "b0" : "X", YANDEX, true, lrc, "neorbit:" + lrc.hashCode());
+                            XposedHelpers.callMethod(helper, sLegacy ? "b0" : "X", statePkg, true, lrc, "neorbit:" + lrc.hashCode());
                             FileDiag.log("Lyr-sent", "text sent to the player card, " + lrc.length() + " chars");
                         }
                         shown = lrc;
@@ -290,8 +326,8 @@ final class LyricsIsland {
         try {
             Object player = XposedHelpers.getObjectField(state, sLegacy ? "f" : "i"); // package name; "j" is the music id
             FileDiag.log("Lyr-player", "card state is on " + player);
-            if (!YANDEX.equals(player)) return null;
-            return currentLyrics(AndroidAppHelper.currentApplication()) == null ? null : sRaw;
+            if (!lyricsPkg(player)) return null;
+            return currentLyrics(AndroidAppHelper.currentApplication(), (String) player) == null ? null : sRaw;
         } catch (Throwable t) {
             return null;
         }
@@ -299,8 +335,9 @@ final class LyricsIsland {
 
     /** Null when the card must stay as Vivo draws it. */
     private static String currentLine(View widget) {
-        if (!YANDEX.equals(XposedHelpers.getObjectField(widget, "mPackageName"))) return null;
-        PlaybackState state = currentLyrics(widget.getContext());
+        Object pkg = XposedHelpers.getObjectField(widget, "mPackageName");
+        if (!lyricsPkg(pkg)) return null;
+        PlaybackState state = currentLyrics(widget.getContext(), (String) pkg);
         if (state == null) return null;
         long position = state.getPosition();
         if (state.getState() == PlaybackState.STATE_PLAYING) {
@@ -312,11 +349,11 @@ final class LyricsIsland {
     }
 
     /** Loads sLines/sRaw for the playing Yandex track; returns its playback state if there is text. */
-    private static synchronized PlaybackState currentLyrics(Context context) {
+    private static synchronized PlaybackState currentLyrics(Context context, String pkg) {
         if (context == null) return null;
         Bundle config = ConfigReader.getConfig(context);
         if (config == null || !config.getBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false)) return null;
-        MediaController controller = YandexLikeHook.ctrl();
+        MediaController controller = controllerFor(pkg);
         if (controller == null) {
             FileDiag.log("Lyr-session", "no Yandex media session");
             return null;

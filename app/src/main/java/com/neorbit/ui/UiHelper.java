@@ -161,7 +161,7 @@ public class UiHelper {
      */
     public static com.google.android.material.card.MaterialCardView createModuleCard(
             Context context, int iconRes, String title, String desc,
-            boolean showSwitch, boolean switchChecked, boolean switchEnabled,
+            boolean showSwitch, boolean switchChecked, boolean switchEnabled, boolean beta,
             View.OnClickListener onRowClick, CompoundButton.OnCheckedChangeListener onSwitchChange) {
 
         com.google.android.material.card.MaterialCardView card =
@@ -246,6 +246,24 @@ public class UiHelper {
         }
 
         card.addView(row);
+        if (beta) {
+            // corner tag: next to the title it squeezed long names (NeCustomization) onto two lines
+            TextView tag = new TextView(context);
+            tag.setText("BETA");
+            tag.setTextSize(9);
+            tag.setTypeface(Typeface.DEFAULT_BOLD);
+            int amber = context.getResources().getColor(R.color.accent_amber, null);
+            tag.setTextColor(amber);
+            tag.setPadding(dp(context, 6), dp(context, 1), dp(context, 6), dp(context, 1));
+            android.graphics.drawable.GradientDrawable tagBg = new android.graphics.drawable.GradientDrawable();
+            tagBg.setCornerRadius(dp(context, 8));
+            tagBg.setStroke(dp(context, 1), amber);
+            tag.setBackground(tagBg);
+            android.widget.FrameLayout.LayoutParams tagLp = new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+            tagLp.setMargins(0, dp(context, 10), dp(context, 14), 0);
+            card.addView(tag, tagLp);
+        }
         return card;
     }
 
