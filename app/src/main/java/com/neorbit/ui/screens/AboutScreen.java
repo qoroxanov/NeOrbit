@@ -273,8 +273,14 @@ public class AboutScreen {
         Toast.makeText(context, "Читаю лог…", Toast.LENGTH_SHORT).show();
         com.neorbit.ShellUtils.runRootCommandAsync(
                 "id; D=" + dst.getAbsolutePath() + "; S=/data/user_de/0/com.android.systemui/files/neorigin_probe.log; "
-                        // an app's su may see a private /data; try the global mount namespace first
-                        + "( nsenter -t 1 -m -- cp $S $D || cp $S $D ) 2>&1; chmod 666 $D 2>&1; echo rc=$?", (ok, out) ->
+                        + "M=/data/user/0/com.vivo.musicwidgetmix/files/neorigin_probe.log; "
+                        // an app's su may see a private /data; try the global mount namespace first.
+                        // The music widget process keeps its own log; it goes after a marker line.
+                        + "( nsenter -t 1 -m -- cp $S $D || cp $S $D ) 2>&1; "
+                        + "( echo '=== com.vivo.musicwidgetmix process ==='; nsenter -t 1 -m -- cat $M || cat $M ) >> $D 2>&1; "
+                        + "for P in com.android.settings com.iqoo.powersaving com.vivo.systemuiplugin; do for B in user/0 user_de/0; do L=/data/$B/$P/files/neorigin_probe.log; "
+                        + "( nsenter -t 1 -m -- test -f $L || test -f $L ) && ( echo \"=== $P ($B) ===\"; nsenter -t 1 -m -- cat $L || cat $L ) >> $D 2>&1; done; done; "
+                        + "chmod 666 $D 2>&1; echo rc=$?", (ok, out) ->
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
                     if (!dst.exists() || dst.length() == 0) {
                         Toast.makeText(context, "Не удалось прочитать лог (su ok=" + ok + ") " + out,

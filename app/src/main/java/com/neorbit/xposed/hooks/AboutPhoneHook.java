@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import com.neorbit.ConfigConstants;
 import com.neorbit.xposed.ConfigReader;
+import com.neorbit.xposed.FileDiag;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -52,6 +53,7 @@ public class AboutPhoneHook {
         if (!"com.android.settings".equals(lpparam.packageName)) return;
 
         ClassLoader cl = lpparam.classLoader;
+        com.neorbit.xposed.FileDiag.dump("About-install", "settings hook installed");
 
         // 1. Hook Banner Drawable loading in Settings
         try {
@@ -173,6 +175,13 @@ public class AboutPhoneHook {
                     }
 
                     String str = text.toString();
+                    // the chip row id differs between builds: also match "Поддерживается чип V2" by its text
+                    String chip = specFields.get("chip");
+                    if (chip != null && str.matches("(?is).*(чип|chip)\\s*V\\d+.*")) {
+                        param.args[0] = chip.matches("(?i)V\\d+") ? str.replaceAll("V\\d+", chip) : chip;
+                        FileDiag.log("About-chip", "text '" + str + "' -> " + param.args[0]);
+                        return;
+                    }
                     if (textReplacements.containsKey(str)) {
                         param.args[0] = textReplacements.get(str);
                         return;

@@ -31,6 +31,7 @@ public final class ConfigConstants {
     public static final String KEY_POWER_SLIDER_ENABLED = "power_slider_enabled";
     public static final String KEY_POWER_SLIDER_TEXT = "power_slider_text";
     public static final String KEY_POWER_SLIDER_BELOW_REBOOT = "power_slider_below_reboot"; // boolean (default false)
+    public static final String KEY_POWER_HIDE_SOS = "power_hide_sos";
     public static final String KEY_POWER_LONG_PRESS_ENABLED = "power_long_press_enabled";
     public static final String DEFAULT_POWER_SLIDER_TEXT = "soft reboot";
 

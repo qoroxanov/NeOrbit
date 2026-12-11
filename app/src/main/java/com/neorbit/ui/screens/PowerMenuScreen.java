@@ -77,6 +77,16 @@ public class PowerMenuScreen {
 
         UiHelper.addDivider(context, settingsCard);
 
+        UiHelper.createSwitchRow(context, settingsCard, Localization.get("power_hide_sos"),
+                Localization.get("power_hide_sos_desc"),
+                prefs.getBoolean(ConfigConstants.KEY_POWER_HIDE_SOS, false),
+                (btn, isChecked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_POWER_HIDE_SOS, isChecked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+
+        UiHelper.addDivider(context, settingsCard);
+
         UiHelper.createSwitchRow(context, settingsCard, Localization.get("power_longpress"),
                 Localization.get("power_longpress_desc"),
                 prefs.getBoolean(ConfigConstants.KEY_POWER_LONG_PRESS_ENABLED, true),

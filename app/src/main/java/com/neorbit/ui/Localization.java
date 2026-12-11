@@ -470,6 +470,8 @@ public class Localization {
         ru.put("power_master_desc", "Отображать 4-й слайдер быстрой перезагрузки в диалоге");
         ru.put("power_sec_params", "ПАРАМЕТРЫ И ОФОРМЛЕНИЕ");
         ru.put("power_spacing", "Симметричные отступы кнопок");
+        ru.put("power_hide_sos", "Скрыть SOS");
+        ru.put("power_hide_sos_desc", "Убирает слайдер SOS из меню питания, чтобы он не перекрывал другие на маленьком экране");
         ru.put("power_spacing_desc", "Равное расстояние между Soft Reboot, Выключением и Перезагрузкой");
         ru.put("power_slider_below_reboot", "Положение: под кнопкой перезагрузки");
         ru.put("power_slider_below_reboot_desc", "Размещает кнопку Soft Reboot под перезагрузкой вместо верхнего положения над выключением");
@@ -1240,6 +1242,8 @@ public class Localization {
         en.put("power_master_desc", "Display 4th quick reboot slider in power dialog");
         en.put("power_sec_params", "APPEARANCE & SETTINGS");
         en.put("power_spacing", "Symmetric Button Spacing");
+        en.put("power_hide_sos", "Hide SOS");
+        en.put("power_hide_sos_desc", "Removes the SOS slider from the power menu so it does not cover the others on small screens");
         en.put("power_spacing_desc", "Equal spacing between Soft Reboot, Power Off, and Reboot");
         en.put("power_slider_below_reboot", "Position: below Reboot button");
         en.put("power_slider_below_reboot_desc", "Places the Soft Reboot slider below Reboot instead of above Shutdown");

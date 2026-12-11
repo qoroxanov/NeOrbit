@@ -55,6 +55,41 @@ public class PowerMenuHook {
         }
     }
 
+    /** "Скрыть SOS": the SOS slider gives its place to the extra slider on short screens. */
+    private static void hideSosIfAsked(Object dialog, Bundle conf) {
+        if (conf == null || !conf.getBoolean(ConfigConstants.KEY_POWER_HIDE_SOS, false)) return;
+        try {
+            View root = (View) XposedHelpers.getObjectField(dialog, "mRootView");
+            View sos = findByName(root, "vivo_sos_view_root");
+            if (sos != null) sos.setVisibility(View.GONE);
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": hide SOS failed: " + t);
+        }
+    }
+
+    /** Finds a view by its resource entry name, whichever package's resources it was inflated from. */
+    static View findByName(View root, String name) {
+        if (root == null) return null;
+        for (String pkg : new String[]{root.getContext().getPackageName(), "com.vivo.systemuiplugin", "com.android.systemui"}) {
+            int id = root.getResources().getIdentifier(name, "id", pkg);
+            View v = id != 0 ? root.findViewById(id) : null;
+            if (v != null) return v;
+        }
+        if (root.getId() != View.NO_ID) {
+            try {
+                if (name.equals(root.getResources().getResourceEntryName(root.getId()))) return root;
+            } catch (Throwable ignored) {}
+        }
+        if (root instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) root;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View v = findByName(g.getChildAt(i), name);
+                if (v != null) return v;
+            }
+        }
+        return null;
+    }
+
     private synchronized static void hookShutdownDialog(Class<?> dialogCls) {
         if (sIsDialogHooked) return;
         sIsDialogHooked = true;
@@ -69,6 +104,7 @@ public class PowerMenuHook {
                     if (conf == null) conf = ConfigReader.getConfig(null);
                     boolean powerMaster = conf == null || conf.getBoolean(ConfigConstants.KEY_POWER_ENABLED, true);
                     boolean sliderEnabled = conf == null || conf.getBoolean(ConfigConstants.KEY_POWER_SLIDER_ENABLED, true);
+                    if (powerMaster) hideSosIfAsked(param.thisObject, conf);
                     if (powerMaster && sliderEnabled) {
                         XposedHelpers.setBooleanField(param.thisObject, "mShowUpdate", true);
                     } else if (powerMaster) {
@@ -85,6 +121,7 @@ public class PowerMenuHook {
                     if (conf == null) conf = ConfigReader.getConfig(null);
                     boolean powerMaster = conf == null || conf.getBoolean(ConfigConstants.KEY_POWER_ENABLED, true);
                     if (!powerMaster) return;
+                    hideSosIfAsked(param.thisObject, conf);
 
                     boolean sliderEnabled = conf.getBoolean(ConfigConstants.KEY_POWER_SLIDER_ENABLED, true);
                     boolean longPressEnabled = conf.getBoolean(ConfigConstants.KEY_POWER_LONG_PRESS_ENABLED, true);
@@ -93,6 +130,7 @@ public class PowerMenuHook {
                     boolean belowReboot = conf.getBoolean(ConfigConstants.KEY_POWER_SLIDER_BELOW_REBOOT, false);
                     boolean spacingEnabled = conf.getBoolean("power_spacing_enabled", true);
                     boolean tintEnabled = conf.getBoolean("power_tint_enabled", true);
+                    boolean hideSos = conf.getBoolean(ConfigConstants.KEY_POWER_HIDE_SOS, false);
 
                     if (!sliderEnabled) {
                         // switch off: hide the 4th slider even if the system would show it
@@ -119,14 +157,27 @@ public class PowerMenuHook {
                         View shutdownRoot = (View) XposedHelpers.getObjectField(param.thisObject, "mShutdownRoot");
                         View rebootRoot = (View) XposedHelpers.getObjectField(param.thisObject, "mRebootRoot");
 
+                        com.neorbit.xposed.FileDiag.dump("Pow-init", "proc=" + android.app.Application.getProcessName()
+                                + " root=" + (rootView != null) + " update=" + (updateRoot != null) + " shutdown=" + (shutdownRoot != null)
+                                + " reboot=" + (rebootRoot != null) + " sosFound=" + (findByName(rootView, "vivo_sos_view_root") != null)
+                                + " below=" + belowReboot + " spacing=" + spacingEnabled + " hideSos=" + hideSos);
                         if (rootView != null && updateRoot != null && shutdownRoot != null && rebootRoot != null) {
                             rootView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                                 @Override
                                 public void onGlobalLayout() {
+                                    View sos = findByName(rootView, "vivo_sos_view_root");
+                                    if (hideSos && sos != null && sos.getVisibility() != View.GONE) sos.setVisibility(View.GONE);
                                     if (shutdownRoot.getHeight() > 0 && rebootRoot.getHeight() > 0 && updateRoot.getHeight() > 0) {
                                         int rebootGap = rebootRoot.getTop() - shutdownRoot.getBottom();
                                         if (belowReboot) {
-                                            float deltaY = (rebootRoot.getBottom() + rebootGap) - updateRoot.getTop();
+                                            int gap = rebootGap;
+                                            // small screens (6.3"): the SOS slider sits right under reboot, so squeeze the gaps to fit
+                                            if (sos != null && sos.getVisibility() == View.VISIBLE && sos.getHeight() > 0) {
+                                                int free = sos.getTop() - rebootRoot.getBottom() - updateRoot.getHeight();
+                                                int margin = updateRoot.getHeight() / 10;
+                                                if (free < gap + margin) gap = Math.max(margin, free / 2);
+                                            }
+                                            float deltaY = (rebootRoot.getBottom() + gap) - updateRoot.getTop();
                                             updateRoot.setTranslationY(deltaY);
                                             if (updateDesc != null) {
                                                 updateDesc.setTranslationY(deltaY);
@@ -141,6 +192,18 @@ public class PowerMenuHook {
                                                 }
                                             }
                                         }
+                                        // whatever placed it, the extra slider must not sit under SOS: push SOS down by the overlap
+                                        if (sos != null && sos.getVisibility() == View.VISIBLE && updateRoot.getVisibility() == View.VISIBLE) {
+                                            float updBottom = updateRoot.getBottom() + updateRoot.getTranslationY();
+                                            float overlap = updBottom + rebootGap / 4f - sos.getTop();
+                                            sos.setTranslationY(Math.max(0f, overlap));
+                                        }
+                                        com.neorbit.xposed.FileDiag.log("Pow-layout", "below=" + belowReboot + " spacing=" + spacingEnabled
+                                                + " hideSos=" + hideSos + " sos=" + (sos == null ? "null" : sos.getTop() + "/vis" + sos.getVisibility() + "/ty" + sos.getTranslationY())
+                                                + " shutdown=" + shutdownRoot.getTop() + "-" + shutdownRoot.getBottom()
+                                                + " reboot=" + rebootRoot.getTop() + "-" + rebootRoot.getBottom()
+                                                + " update=" + updateRoot.getTop() + "-" + updateRoot.getBottom() + "/ty" + updateRoot.getTranslationY()
+                                                + " root=" + rootView.getHeight());
                                     }
                                 }
                             });

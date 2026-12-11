@@ -21,7 +21,7 @@ public class BatteryHealthHook {
     private static long lastLoad;
 
     public static void hook() {
-        android.util.Log.i("NeOrbitBattery", "hook installed");
+        com.neorbit.xposed.FileDiag.dump("Bat-install", "powersaving hook installed");
         XposedHelpers.findAndHookMethod(TextView.class, "setText", CharSequence.class, TextView.BufferType.class, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) {
@@ -34,7 +34,7 @@ public class BatteryHealthHook {
                     return;
                 }
                 String v = load();
-                android.util.Log.i("NeOrbitBattery", "setText -> " + v);
+                com.neorbit.xposed.FileDiag.log("Bat-set", "battery_screen_result_txt -> " + v);
                 if (v != null) param.args[0] = v;
             }
         });
