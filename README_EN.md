@@ -40,18 +40,35 @@ An LSPosed module for **OriginOS 5 / OriginOS 6** devices. It extends system fea
 ### Root Actions
 - **Soft Reboot** (restarts the Android runtime without a full reboot), restart of `SystemUI` and the music widget.
 
-## Requirements
+## Installation and requirements
 
-- Vivo / iQOO device on **OriginOS 5** or **OriginOS 6** (Android 9+ / `minSdk 28`, target SDK 34).
-- **LSPosed** (Zygisk / Riru) or a compatible Xposed framework.
-- **Root** (Magisk / KernelSU / APatch) for some features: themes, 144 Hz, restarting system services.
+### What you need
 
-## Installation and setup
+- A Vivo / iQOO device on **OriginOS 5** (Android 15) or **OriginOS 6** (Android 16). The module is built around Vivo system apps (`com.vivo.systemuiplugin`, `com.bbk.launcher2`, etc.) and will not work on other ROMs.
+- **Root** with Zygisk support: Magisk (built-in Zygisk), or KernelSU / APatch with a separate Zygisk module (NeoZygisk, ReZygisk or Zygisk Next). Root requires an unlocked bootloader.
+- **Vector** (formerly JingMatrix/LSPosed) as the Xposed framework.
 
-1. Install the APK and enable **NeOrbit** in your module manager (LSPosed or a compatible one).
-2. In the scope, select the system packages: `android`, `com.android.systemui`, `com.vivo.systemuiplugin`, `com.vivo.upslide`, `com.bbk.launcher2`, `com.vivo.musicwidgetmix`, `com.vivo.aod`, `com.android.settings`, `com.google.android.googlequicksearchbox`, and others. System apps may need "show system apps" enabled.
-3. Restart the phone or perform a Soft Reboot.
-4. Open **NeOrbit** and configure the modules you need.
+### Which LSPosed to use
+
+| Variant | Android | Status |
+|---|---|---|
+| Original LSPosed (`LSPosed/LSPosed`) | 8.1 – 14 | Unmaintained, last release v1.9.2 (October 2023). **Not suitable for OriginOS 5 and 6.** |
+| **Vector** (`JingMatrix/Vector`, formerly `JingMatrix/LSPosed`) | 8.1 – 17 | Maintained. Android 16 support announced in v1.10.2, Android 17 added in v2.1. |
+
+There is no separate method for Android 15 and 16: the mechanism is the same (Zygisk + Vector), you just need a current Vector build. Do not use Riru versions.
+
+### Installation steps
+
+1. Unlock the bootloader and get root (Magisk, KernelSU or APatch).
+2. Enable Zygisk: in Magisk it is a toggle in settings. On KernelSU / APatch install NeoZygisk, ReZygisk or Zygisk Next. Do not run two Zygisk implementations at once.
+3. Install the latest stable **Vector** release as a Zygisk module and reboot.
+4. Install the NeOrbit APK and enable the module in the Vector manager.
+5. In the scope, select the system packages: `android`, `com.android.systemui`, `com.vivo.systemuiplugin`, `com.vivo.upslide`, `com.bbk.launcher2`, `com.vivo.musicwidgetmix`, `com.vivo.aod`, `com.android.settings`, `com.google.android.googlequicksearchbox`, and others. System apps may need "show system apps" enabled.
+6. Restart the phone or perform a Soft Reboot, then open **NeOrbit** and configure the modules you need.
+
+Root is also needed for some features: themes, 144 Hz, restarting system services. If "Unmount modules" is enabled in KernelSU / BakaSU, turn it off for modules that hook apps (for example Yandex Music lyrics).
+
+> Compatibility with specific OriginOS 5 and 6 builds has not been verified on every device: the hooks use internal Vivo classes that may change between updates. If something does not work, open an issue with the LSPosed / Vector log.
 
 App interface languages: Russian, English, Vietnamese.
 
@@ -67,14 +84,24 @@ You need the Android SDK (platform 37, build-tools 35) and JDK 17. Set the SDK p
 
 ## Author and origin
 
-- **NeFaniZzz** is the author of the original project [NeOrigin](https://github.com/NeFaniZzz/NeOrigin).
-- NeOrbit is a derivative of NeOrigin with a redesigned interface, security fixes and island improvements.
+- **NeFaniZzz** is the author of the original project [NeOrigin](https://github.com/NeFaniZzz/NeOrigin), on which NeOrbit is based.
+- **qoroxanov (Murodbek)** is the author of NeOrbit: redesigned interface, island, Liquid Glass, CIS navigation and transport, messengers, song lyrics, OriginOS 7 live glass.
+
+## Acknowledgements
+
+- **NeFaniZzz** — NeOrigin.
+- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0).
+- **The author of OriginOS Studio** — the OriginOS 7 "live glass" specification (widgets and dock). Only the specification was used; no Studio code was used.
+- overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — help and ideas.
+- Testers: ChihHreka, Aromat4chai.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Third-party components are listed in [NOTICE](NOTICE).
 
 ## License
 
-The code is distributed under [LICENSE](LICENSE) (NeOrigin Non-Commercial License):
-- Use, modification and redistribution are allowed with credit to the original project (**NeOrigin**) and its author (**NeFaniZzz**).
-- Commercial use, selling, and inclusion in proprietary software are not allowed.
+NeOrigin Non-Commercial License, see [LICENSE](LICENSE). Derivative works must credit NeOrigin and NeFaniZzz and may not be used commercially. vivo, OriginOS, Yandex, 2GIS and other names and trademarks belong to their owners; the project is unofficial.
 
 ---
 
