@@ -134,7 +134,7 @@ public class GlassIconWidget extends AppWidgetProvider {
             int g = Math.round(tileDp * 0.6f * d); // glyph is 60% of the tile, so the shape never crops it
             Integer tint = glyphTint(ctx, color);
             android.graphics.drawable.Drawable appIcon = ctx.getPackageManager().getApplicationIcon(pkg);
-            int own = tint != null ? ownGlyph(pkg) : 0;
+            int own = tint != null ? GlassSpec.ownGlyph(pkg) : 0;
             Bitmap glyph;
             boolean mono = android.os.Build.VERSION.SDK_INT >= 33 && appIcon instanceof android.graphics.drawable.AdaptiveIconDrawable
                     && ((android.graphics.drawable.AdaptiveIconDrawable) appIcon).getMonochrome() != null;
@@ -174,16 +174,6 @@ public class GlassIconWidget extends AppWidgetProvider {
         int[][] pts = {{0, 0}, {ex, ey}, {mx, 0}, {mx, ey}, {0, my}, {ex, my}};
         for (int[] p : pts) if (Color.alpha(bmp.getPixel(p[0], p[1])) == 0) bmp.setPixel(p[0], p[1], anchor);
         return bmp;
-    }
-
-    /** A hand-drawn glyph for system apps whose own icon is too detailed to recolour well; 0 when there is none. */
-    private static int ownGlyph(String pkg) {
-        switch (pkg) {
-            case "com.android.camera": return R.drawable.glyph_camera;
-            case "com.vivo.gallery": return R.drawable.glyph_gallery;
-            case "com.vivo.wallet": return R.drawable.glyph_wallet;
-            default: return 0;
-        }
     }
 
     /** null keeps the icon colours; white crystal or a light wallpaper tint recolours the glyph. */

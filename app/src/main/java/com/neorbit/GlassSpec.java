@@ -125,9 +125,35 @@ public final class GlassSpec {
                 d.setBounds(pad, pad, s - pad, s - pad);
                 d.draw(c);
             }
-            if (strip) stripBackground(work); // drop a flat plate from the edges, whether the foreground or a flat icon carries it
+            if (strip) {
+                stripBackground(work); // drop a flat plate from the edges, whether the foreground or a flat icon carries it
+                // a smooth gradient icon can be eaten whole by the fill: then keep the icon as it was drawn
+                if (coverage(work) < 0.02f) {
+                    work.eraseColor(0);
+                    Canvas again = new Canvas(work);
+                    if (d instanceof AdaptiveIconDrawable && ((AdaptiveIconDrawable) d).getForeground() != null) {
+                        Drawable fg = ((AdaptiveIconDrawable) d).getForeground();
+                        fg.setBounds(0, 0, s, s);
+                        fg.draw(again);
+                    } else {
+                        int pad = s / 6;
+                        d.setBounds(pad, pad, s - pad, s - pad);
+                        d.draw(again);
+                    }
+                }
+            }
         } catch (Throwable ignored) {}
         return fitToBox(work, px);
+    }
+
+    /** Share of the bitmap that is still drawn on. */
+    private static float coverage(Bitmap bmp) {
+        int w = bmp.getWidth(), h = bmp.getHeight();
+        int[] a = new int[w * h];
+        bmp.getPixels(a, 0, w, 0, 0, w, h);
+        int on = 0;
+        for (int p : a) if (Color.alpha(p) > 24) on++;
+        return on / (float) (w * h);
     }
 
     /** Crops the glyph to its real bounds and fits it, centred, into a square of the given size. */
@@ -224,5 +250,16 @@ public final class GlassSpec {
     private static boolean near(int a, int b, int tol) {
         return Math.abs(Color.red(a) - Color.red(b)) + Math.abs(Color.green(a) - Color.green(b))
                 + Math.abs(Color.blue(a) - Color.blue(b)) < tol && Color.alpha(a) > 250;
+    }
+
+    /** A hand-drawn glyph for system apps whose own icon is too detailed to recolour well; 0 when there is none. */
+    public static int ownGlyph(String pkg) {
+        switch (pkg) {
+            case "com.android.camera": return R.drawable.glyph_camera;
+            case "com.vivo.gallery": return R.drawable.glyph_gallery;
+            case "com.vivo.wallet": return R.drawable.glyph_wallet;
+            case "com.bbk.calendar": return R.drawable.glyph_calendar;
+            default: return 0;
+        }
     }
 }

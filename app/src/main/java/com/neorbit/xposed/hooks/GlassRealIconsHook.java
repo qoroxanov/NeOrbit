@@ -66,16 +66,71 @@ public class GlassRealIconsHook {
         synchronized (sDone) {
             if (sDone.contains(d)) return;
         }
-        Bitmap source = ((BitmapDrawable) d).getBitmap();
+        String pkg = packageOf(icon);
+        if (pkg != null) {
+            paint(icon, (BitmapDrawable) d, pkg);
+            return;
+        }
+        // the icon gets its picture before its app info: try again once the launcher has finished binding it
+        icon.post(() -> {
+            try {
+                String late = packageOf(icon);
+                if (late == null) return; // unknown app: leave its own icon rather than draw a muddy glyph
+                paint(icon, (BitmapDrawable) d, late);
+                icon.invalidate();
+            } catch (Throwable t) {
+                FileDiag.log(TAG, "late repaint failed: " + t);
+            }
+        });
+    }
+
+    /** The icon's app: the launcher's info object names it in one of several ways, depending on the item kind. */
+    private static String packageOf(View icon) {
+        Object info = null;
+        try {
+            info = XposedHelpers.callMethod(icon, "getInfo");
+        } catch (Throwable ignored) {}
+        String pkg = packageOf(info);
+        return pkg != null ? pkg : packageOf(icon.getTag());
+    }
+
+    private static String packageOf(Object info) {
+        if (info == null) return null;
+        try {
+            Object name = XposedHelpers.callMethod(info, "getPackageName");
+            if (name instanceof String && !((String) name).isEmpty()) return (String) name;
+        } catch (Throwable ignored) {}
+        try {
+            Object intent = XposedHelpers.callMethod(info, "getIntent");
+            if (intent instanceof android.content.Intent) {
+                android.content.ComponentName cn = ((android.content.Intent) intent).getComponent();
+                if (cn != null) return cn.getPackageName();
+            }
+        } catch (Throwable ignored) {}
+        // obfuscated builds keep the component behind a one-letter name: take any no-argument ComponentName getter
+        for (java.lang.reflect.Method m : info.getClass().getMethods()) {
+            if (m.getParameterTypes().length != 0 || m.getReturnType() != android.content.ComponentName.class) continue;
+            try {
+                android.content.ComponentName cn = (android.content.ComponentName) m.invoke(info);
+                if (cn != null) return cn.getPackageName();
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
+    private static void paint(View icon, BitmapDrawable d, String pkg) {
+        synchronized (sDone) {
+            if (sDone.contains(d)) return;
+        }
+        Bitmap source = d.getBitmap();
         if (source == null || source.getWidth() < 48) return;
-        Bitmap painted = glass(icon, source);
-        XposedHelpers.callMethod(d, "setBitmap", painted);
+        XposedHelpers.callMethod(d, "setBitmap", glass(icon, source, pkg));
         synchronized (sDone) {
             sDone.add(d);
         }
     }
 
-    private static Bitmap glass(View icon, Bitmap source) {
+    private static Bitmap glass(View icon, Bitmap source, String pkg) {
         Bitmap soft = source.getConfig() == Bitmap.Config.HARDWARE ? source.copy(Bitmap.Config.ARGB_8888, false) : source;
         int w = soft.getWidth(), h = soft.getHeight();
         // the plate goes where the icon's own shape was, inside whatever shadow margin the launcher baked in
@@ -110,32 +165,46 @@ public class GlassRealIconsHook {
         c.drawRoundRect(new RectF(plate.left + inset, plate.top + inset, plate.right - inset, plate.bottom - inset),
                 radius - inset, radius - inset, rim);
 
-        Bitmap glyph = glyph(icon, soft);
+        Bitmap glyph = glyph(icon, soft, pkg);
         float side = Math.min(plate.width(), plate.height()) * 0.62f;
         c.drawBitmap(glyph, null, new RectF(plate.centerX() - side / 2, plate.centerY() - side / 2,
                 plate.centerX() + side / 2, plate.centerY() + side / 2), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
         return out;
     }
 
-    /** White glyph: from the app's own adaptive icon when the package is known, else cut out of the launcher bitmap. */
-    private static Bitmap glyph(View icon, Bitmap shown) {
+    /**
+     * White glyph, the same way the 1x1 glass widget draws it: our hand-drawn one for the detailed system apps, else the
+     * app's own adaptive icon (monochrome layer first). Without a package it is cut out of the launcher bitmap.
+     */
+    private static Bitmap glyph(View icon, Bitmap shown, String pkg) {
         Drawable app = null;
-        try {
-            Object info = icon.getTag();
-            String pkg = (String) XposedHelpers.callMethod(info, "getPackageName");
-            app = icon.getContext().getPackageManager().getApplicationIcon(pkg);
-        } catch (Throwable ignored) {}
+        if (pkg != null) {
+            try {
+                int own = GlassSpec.ownGlyph(pkg);
+                if (own != 0) {
+                    Drawable mine = icon.getContext().createPackageContext("com.neorbit", 0).getDrawable(own);
+                    Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
+                    mine.setBounds(19, 19, 173, 173);
+                    mine.draw(new Canvas(b));
+                    return white(b); // the launcher's theme can recolour a vector, so force it
+                }
+                app = icon.getContext().getPackageManager().getApplicationIcon(pkg);
+            } catch (Throwable t) {
+                if (sLogged++ < 10) FileDiag.log(TAG, "icon of " + pkg + ": " + t);
+            }
+        }
         if (app == null) app = new BitmapDrawable(icon.getResources(), shown);
         boolean mono = android.os.Build.VERSION.SDK_INT >= 33 && app instanceof android.graphics.drawable.AdaptiveIconDrawable
                 && ((android.graphics.drawable.AdaptiveIconDrawable) app).getMonochrome() != null;
         Bitmap glyph = GlassSpec.transparentGlyph(app, 192, true);
-        if (mono) {
-            Bitmap white = Bitmap.createBitmap(glyph.getWidth(), glyph.getHeight(), Bitmap.Config.ARGB_8888);
-            Paint p = new Paint();
-            p.setColorFilter(new android.graphics.PorterDuffColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
-            new Canvas(white).drawBitmap(glyph, 0, 0, p);
-            return white;
-        }
-        return GlassSpec.tintShaded(glyph, Color.WHITE);
+        return mono ? white(glyph) : GlassSpec.tintShaded(glyph, Color.WHITE);
+    }
+
+    private static Bitmap white(Bitmap shape) {
+        Bitmap out = Bitmap.createBitmap(shape.getWidth(), shape.getHeight(), Bitmap.Config.ARGB_8888);
+        Paint p = new Paint();
+        p.setColorFilter(new android.graphics.PorterDuffColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
+        new Canvas(out).drawBitmap(shape, 0, 0, p);
+        return out;
     }
 }
