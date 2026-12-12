@@ -599,6 +599,8 @@ public class Localization {
         ru.put("tint_orange", "Оранжевый");
         ru.put("tint_green", "Зелёный");
         ru.put("tint_level", "Сила цвета: %d%%");
+        ru.put("real_icons_title", "Стеклянные иконки приложений");
+        ru.put("real_icons_desc", "Перекрашивает сами иконки на рабочем столе: полупрозрачная плашка и белый значок. Виджеты добавлять не нужно. Перезапустите рабочий стол после смены");
         ru.put("beta_glass_title", "Живое стекло OriginOS 7");
         ru.put("beta_glass_desc", "Док рабочего стола становится настоящим стеклом с размытием и преломлением. Перезапустите рабочий стол после смены");
         ru.put("beta_glass_style_auto", "Как в системе");
@@ -1382,6 +1384,8 @@ public class Localization {
         en.put("tint_orange", "Orange");
         en.put("tint_green", "Green");
         en.put("tint_level", "Colour strength: %d%%");
+        en.put("real_icons_title", "Glass app icons");
+        en.put("real_icons_desc", "Repaints the home screen icons themselves: a translucent plate with a white glyph, no widgets needed. Restart the launcher after changing");
         en.put("beta_glass_title", "OriginOS 7 live glass");
         en.put("beta_glass_desc", "The home screen dock becomes real glass with blur and refraction. Restart the launcher after changing");
         en.put("beta_glass_style_auto", "Follow system");

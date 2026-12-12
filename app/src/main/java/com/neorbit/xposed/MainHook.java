@@ -197,6 +197,7 @@ public class MainHook implements IXposedHookLoadPackage {
         // Vivo Launcher
         if ("com.bbk.launcher2".equals(lpparam.packageName)) {
             com.neorbit.xposed.hooks.LauncherIslandHook.hook(lpparam);
+            try { com.neorbit.xposed.hooks.GlassRealIconsHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": GlassRealIconsHook failed: " + t); }
             try { com.neorbit.xposed.hooks.LiveGlassHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": LiveGlassHook failed: " + t); }
         }
     }

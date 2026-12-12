@@ -88,6 +88,14 @@ public final class BetaScreen {
                 });
         container.addView(card);
 
+        LinearLayout realCard = UiHelper.createCard(context);
+        UiHelper.createSwitchRow(context, realCard, Localization.get("real_icons_title"), Localization.get("real_icons_desc"),
+                prefs.getBoolean(ConfigConstants.KEY_OOS7_REAL_ICONS, false), (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_REAL_ICONS, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+        container.addView(realCard);
+
         addTintSection(activity, context, container, prefs, onSettingsChanged);
 
         LinearLayout iconsCard = UiHelper.createCard(context);
