@@ -1,5 +1,6 @@
 package com.neorbit.xposed.hooks;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -15,9 +16,9 @@ import com.neorbit.GlassSpec;
 import com.neorbit.xposed.ConfigReader;
 import com.neorbit.xposed.FileDiag;
 
-import java.util.Collections;
-import java.util.Set;
+import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
@@ -25,30 +26,76 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 /**
- * Repaints the launcher's own app icons as glass: a translucent rounded plate with a white glyph, no widgets needed.
+ * Glass app icons on the home screen: every icon becomes a white glyph with real OriginOS live glass behind it.
  *
- * Only the pixels of the icon bitmap are swapped, the drawable object stays the same, so the launcher's casts, bounds,
- * badges and labels keep working. The plate is painted (no live blur of the wallpaper). Off by default; the launcher
- * has to be restarted after a change.
- * In the dark theme OriginOS inverts the colours an app paints with, so the plate is written as pixels, not drawn.
+ * The glyph is swapped inside the launcher's own icon cache, so the desktop, the dock, folder previews and open
+ * folders all show it. The plate is the system material (VivoBlurRender) limited by setMaterialRegion to the icon's
+ * square; inside a folder the material is not composited, so there the plate is painted into a copy of the icon.
+ *
+ * Off by default; the launcher has to be restarted after a change.
  */
 public class GlassRealIconsHook {
 
     private static final String TAG = "GlassIcons";
+    private static final int TAG_RETRY = 0x4e4f4704; // view tag key: the icon was already re-set once, waiting for its app info
     private static final int TAG_GLASS = 0x4e4f4703; // view tag key: live glass already set up on this icon
-    private static final Set<Drawable> sDone = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final int GLYPH_PX = 192;
+
+    private static final Map<String, Bitmap> sGlyphs = new ConcurrentHashMap<>();    // app + size -> white glyph
+    private static final Map<Bitmap, Bitmap> sPlated = new WeakHashMap<>();          // glyph -> glyph on a painted plate
     private static int sLogged = 0;
 
     public static void hook(XC_LoadPackage.LoadPackageParam lpparam) {
+        try {
+            // every icon the launcher shows comes from this cache: desktop, dock, folder previews, open folders
+            Class<?> info = XposedHelpers.findClass("com.bbk.launcher2.launcherCommon.mode.e", lpparam.classLoader);
+            XposedHelpers.findAndHookMethod("com.bbk.launcher2.icon.data.iconcache.IconManager", lpparam.classLoader,
+                    "getBitmap", info, new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) {
+                            try {
+                                if (!enabled()) return;
+                                Bitmap src = (Bitmap) param.getResult();
+                                String pkg = packageOf(param.args[0]);
+                                if (src == null || pkg == null || src.getWidth() < 48) return;
+                                param.setResult(glyphIcon(src, pkg));
+                            } catch (Throwable t) {
+                                FileDiag.log(TAG, "icon cache failed: " + t);
+                            }
+                        }
+                    });
+            // the closed folder draws its preview from the drawable form of the same cache
+            XposedHelpers.findAndHookMethod("com.bbk.launcher2.icon.data.iconcache.IconManager", lpparam.classLoader,
+                    "getDrawable", info, new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) {
+                            try {
+                                if (!enabled()) return;
+                                Object res = param.getResult();
+                                String pkg = packageOf(param.args[0]);
+                                if (!(res instanceof BitmapDrawable) || pkg == null) return;
+                                Bitmap src = ((BitmapDrawable) res).getBitmap();
+                                if (src == null || src.getWidth() < 48) return;
+                                Bitmap glyph = glyphIcon(src, pkg);
+                                if (glyph != src) param.setResult(new BitmapDrawable(null, glyph));
+                            } catch (Throwable t) {
+                                FileDiag.log(TAG, "icon cache drawable failed: " + t);
+                            }
+                        }
+                    });
+        } catch (Throwable t) {
+            XposedBridge.log("NeOrigin-" + TAG + ": icon cache: " + t);
+        }
         try {
             XposedHelpers.findAndHookMethod("com.bbk.launcher2.icon.ItemIcon", lpparam.classLoader, "setCompoundDrawables",
                     Drawable.class, Drawable.class, Drawable.class, Drawable.class, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) {
                             try {
-                                repaint((View) param.thisObject, (Drawable) param.args[1]);
+                                Drawable swap = plate((View) param.thisObject, (Drawable) param.args[1]);
+                                if (swap != null) param.args[1] = swap;
                             } catch (Throwable t) {
-                                if (sLogged++ < 10) FileDiag.log(TAG, "repaint failed: " + t);
+                                FileDiag.log(TAG, "plate failed: " + t);
                             }
                         }
                     });
@@ -57,41 +104,198 @@ public class GlassRealIconsHook {
         }
     }
 
-    private static void repaint(View icon, Drawable d) {
-        if (!(d instanceof BitmapDrawable) || icon.getClass().getName().contains("Folder")) return;
+    private static boolean enabled() {
         Bundle cfg = ConfigReader.getConfig(null);
-        if (cfg == null || !cfg.getBoolean(ConfigConstants.KEY_OOS7_REAL_ICONS, false)) return;
-        synchronized (sDone) {
-            if (sDone.contains(d)) return;
+        return cfg != null && cfg.getBoolean(ConfigConstants.KEY_OOS7_REAL_ICONS, false);
+    }
+
+    /**
+     * The icon becomes a white glyph; behind it goes live glass, or, inside a folder, a painted plate.
+     * The launcher keeps its own cached bitmaps, so the swap happens here as well as in the icon cache.
+     */
+    private static Drawable plate(View icon, Drawable d) {
+        if (!(d instanceof BitmapDrawable) || !enabled()) return null;
+        Bitmap b = ((BitmapDrawable) d).getBitmap();
+        if (b == null || b.getWidth() < 48) return null;
+        String pkg = packageOf(infoOf(icon));
+        if (pkg == null) {
+            // the icon gets its picture before its app info: set it again once the launcher has bound the item
+            if (icon.getTag(TAG_RETRY) != null) return null;
+            icon.setTag(TAG_RETRY, Boolean.TRUE);
+            icon.post(() -> {
+                try {
+                    android.widget.TextView tv = (android.widget.TextView) icon;
+                    Drawable[] c = tv.getCompoundDrawables();
+                    tv.setCompoundDrawables(c[0], c[1], c[2], c[3]);
+                } catch (Throwable ignored) {}
+            });
+            return null;
         }
-        String pkg = packageOf(icon);
-        if (pkg != null) {
-            paint(icon, (BitmapDrawable) d, pkg);
-            return;
+        Bitmap glyph = glyphIcon(b, pkg);
+        if (!inFolder(icon)) {
+            liveGlass(icon);
+            return new BitmapDrawable(icon.getResources(), glyph);
         }
-        // the icon gets its picture before its app info: try again once the launcher has finished binding it
-        icon.post(() -> {
+        Bitmap plated;
+        synchronized (sPlated) {
+            plated = sPlated.get(glyph);
+            if (plated == null) {
+                plated = Bitmap.createBitmap(glyph.getWidth(), glyph.getHeight(), Bitmap.Config.ARGB_8888);
+                plated.setDensity(glyph.getDensity());
+                paintPlate(plated, new RectF(0, 0, glyph.getWidth(), glyph.getHeight()));
+                new Canvas(plated).drawBitmap(glyph, 0, 0, null);
+                sPlated.put(glyph, plated);
+            }
+        }
+        return new BitmapDrawable(icon.getResources(), plated);
+    }
+
+    private static Object infoOf(View icon) {
+        try {
+            return XposedHelpers.callMethod(icon, "getInfo");
+        } catch (Throwable ignored) {
+            return icon.getTag();
+        }
+    }
+
+    /**
+     * Real OriginOS glass under the icon: the same VivoBlurRender material as the dock, limited by setMaterialRegion to
+     * the square the icon is drawn in, so the label area below it stays clear.
+     */
+    private static void liveGlass(View icon) {
+        if (icon.getTag(TAG_GLASS) != null) return;
+        icon.setTag(TAG_GLASS, Boolean.TRUE);
+        Bundle cfg = ConfigReader.getConfig(null);
+        GlassSpec spec = GlassSpec.build(icon.getContext(), cfg == null ? 0 : cfg.getInt(ConfigConstants.KEY_OOS7_GLASS_STYLE, 0));
+        if (spec == null) return; // system blur off or super power saving
+        call(icon, "setMaterial", spec.material);
+        call(icon, "setMaterialForceUpdateBg", false);
+        call(icon, "setMaterialGroupID", 3);
+        call(icon, "setMaterialCustomized", spec.customized);
+        call(icon, "chooseMaterialBlurIteration", spec.iteration);
+        if (!spec.weak) {
+            call(icon, "setGlassEffectCustomized", spec.refraction(spec.refractionRange));
+            call(icon, "setGlassEffectInnerStrokeLight", spec.stroke);
+        }
+        icon.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int vw = r - l, vh = b - t;
+            if (vw <= 0 || vh <= 0) return;
+            Drawable top = ((android.widget.TextView) v).getCompoundDrawables()[1];
+            if (top == null) return;
+            // the launcher draws the icon at (getIconToDrawablePaddingLeft, getPaddingTop), not centred in the cell
+            float dw = top.getIntrinsicWidth(), dh = top.getIntrinsicHeight();
+            float x = num(v, "getIconToDrawablePaddingLeft", (vw - dw) / 2f);
+            RectF region = new RectF(x, v.getPaddingTop(), x + dw, v.getPaddingTop() + dh);
+            float radius = Math.min(region.width(), region.height()) * 0.28f;
+            call(v, "setMaterialCornerRadius", radius);
+            call(v, "enableMaterialG2Style", true);
             try {
-                String late = packageOf(icon);
-                if (late == null) return; // unknown app: leave its own icon rather than draw a muddy glyph
-                paint(icon, (BitmapDrawable) d, late);
-                icon.invalidate();
-            } catch (Throwable t) {
-                FileDiag.log(TAG, "late repaint failed: " + t);
+                XposedHelpers.callMethod(v, "setMaterialRegion", region, radius);
+            } catch (Throwable t2) {
+                FileDiag.log(TAG, "setMaterialRegion failed: " + t2);
             }
         });
+        icon.requestLayout();
+    }
+
+    private static boolean inFolder(View icon) {
+        for (android.view.ViewParent p = icon.getParent(); p != null; p = p.getParent()) {
+            if (p.getClass().getName().contains("Folder")) return true;
+        }
+        return false;
+    }
+
+    /** The cached app icon as a white glyph on a transparent square, built once per app and size. */
+    private static Bitmap glyphIcon(Bitmap src, String pkg) {
+        String key = pkg + "@" + src.getWidth();
+        Bitmap done = sGlyphs.get(key);
+        if (done != null) return done;
+        if (sGlyphs.containsValue(src)) return src;
+        Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
+        out.setDensity(src.getDensity());
+        float side = Math.min(src.getWidth(), src.getHeight()) * 0.62f;
+        float cx = src.getWidth() / 2f, cy = src.getHeight() / 2f;
+        new Canvas(out).drawBitmap(glyph(src, pkg), null,
+                new RectF(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2),
+                new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+        sGlyphs.put(key, out);
+        return out;
+    }
+
+    /**
+     * White glyph, the same way the 1x1 glass widget draws it: our own drawing for the detailed system apps, else the
+     * app's adaptive icon (monochrome layer first). Without the app it is cut out of the launcher's own bitmap.
+     */
+    private static Bitmap glyph(Bitmap shown, String pkg) {
+        Context ctx = android.app.AndroidAppHelper.currentApplication();
+        Drawable app = null;
+        if (ctx != null && pkg != null) {
+            try {
+                int own = GlassSpec.ownGlyph(pkg);
+                if (own != 0) {
+                    Drawable mine = ctx.createPackageContext("com.neorbit", 0).getDrawable(own);
+                    Bitmap b = Bitmap.createBitmap(GLYPH_PX, GLYPH_PX, Bitmap.Config.ARGB_8888);
+                    mine.setBounds(GLYPH_PX / 10, GLYPH_PX / 10, GLYPH_PX * 9 / 10, GLYPH_PX * 9 / 10);
+                    mine.draw(new Canvas(b));
+                    return white(b); // the launcher's theme can recolour a vector, so force it
+                }
+                app = ctx.getPackageManager().getApplicationIcon(pkg);
+            } catch (Throwable t) {
+                if (sLogged++ < 10) FileDiag.log(TAG, "icon of " + pkg + ": " + t);
+            }
+        }
+        if (app == null) app = new BitmapDrawable(null, shown);
+        boolean mono = android.os.Build.VERSION.SDK_INT >= 33 && app instanceof android.graphics.drawable.AdaptiveIconDrawable
+                && ((android.graphics.drawable.AdaptiveIconDrawable) app).getMonochrome() != null;
+        Bitmap glyph = GlassSpec.transparentGlyph(app, GLYPH_PX, true);
+        return mono ? white(glyph) : GlassSpec.tintShaded(glyph, Color.WHITE);
+    }
+
+    /** Keeps the shape, forces the colour: a colour filter would be inverted in the dark theme. */
+    private static Bitmap white(Bitmap shape) {
+        int w = shape.getWidth(), h = shape.getHeight();
+        int[] a = new int[w * h];
+        shape.getPixels(a, 0, w, 0, 0, w, h);
+        for (int i = 0; i < a.length; i++) a[i] = (a[i] & 0xFF000000) | 0x00FFFFFF;
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(a, 0, w, 0, 0, w, h);
+        return out;
+    }
+
+    /**
+     * A painted glass plate, written pixel by pixel: in the dark theme OriginOS inverts the colours an app paints
+     * with, which would turn a white plate black, while bitmap pixels are left alone.
+     */
+    private static void paintPlate(Bitmap out, RectF plate) {
+        int w = out.getWidth(), h = out.getHeight();
+        float radius = Math.min(plate.width(), plate.height()) * 0.28f;
+        float rim = Math.max(2f, w / 70f);
+        float cx = plate.centerX(), cy = plate.centerY();
+        float halfW = plate.width() / 2f - radius, halfH = plate.height() / 2f - radius;
+        int[] dst = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                float dx = Math.max(Math.abs(x + 0.5f - cx) - halfW, 0f);
+                float dy = Math.max(Math.abs(y + 0.5f - cy) - halfH, 0f);
+                float dist = (float) Math.sqrt(dx * dx + dy * dy) - radius; // <0 inside the rounded rect
+                float inside = clamp(0.5f - dist);
+                if (inside <= 0f) continue;
+                float down = (y - plate.top) / Math.max(1f, plate.height());
+                float a = (0x72 + (0x38 - 0x72) * down) * inside;         // glass body, brighter at the top
+                float ring = clamp(rim / 2f - Math.abs(dist + rim / 2f));  // a lit edge just inside the border
+                a += (0xF0 - 0x80 * down) * ring;
+                int alpha = Math.min(255, Math.round(a));
+                if (alpha > 0) dst[y * w + x] = (alpha << 24) | 0x00FFFFFF;
+            }
+        }
+        out.setPixels(dst, 0, w, 0, 0, w, h);
+    }
+
+    private static float clamp(float v) {
+        return v < 0f ? 0f : (v > 1f ? 1f : v);
     }
 
     /** The icon's app: the launcher's info object names it in one of several ways, depending on the item kind. */
-    private static String packageOf(View icon) {
-        Object info = null;
-        try {
-            info = XposedHelpers.callMethod(icon, "getInfo");
-        } catch (Throwable ignored) {}
-        String pkg = packageOf(info);
-        return pkg != null ? pkg : packageOf(icon.getTag());
-    }
-
     private static String packageOf(Object info) {
         if (info == null) return null;
         try {
@@ -116,107 +320,6 @@ public class GlassRealIconsHook {
         return null;
     }
 
-    private static void paint(View icon, BitmapDrawable d, String pkg) {
-        synchronized (sDone) {
-            if (sDone.contains(d)) return;
-        }
-        Bitmap source = d.getBitmap();
-        if (source == null || source.getWidth() < 48) return;
-        Bitmap mine = glass(icon, source, pkg);
-        XposedHelpers.callMethod(d, "setBitmap", mine);
-        synchronized (sDone) {
-            sDone.add(d);
-        }
-    }
-
-    /**
-     * Real OriginOS glass under the icon: the same VivoBlurRender material as the dock, limited by setMaterialRegion to
-     * the square the icon bitmap occupies, so the label area below it stays clear.
-     */
-    private static void liveGlass(View icon, RectF plate, int bmpW, int bmpH) {
-        if (icon.getTag(TAG_GLASS) != null) return;
-        icon.setTag(TAG_GLASS, Boolean.TRUE);
-        Bundle cfg = ConfigReader.getConfig(null);
-        GlassSpec spec = GlassSpec.build(icon.getContext(), cfg == null ? 0 : cfg.getInt(ConfigConstants.KEY_OOS7_GLASS_STYLE, 0));
-        if (spec == null) return; // system blur off or super power saving
-        call(icon, "setMaterial", spec.material);
-        call(icon, "setMaterialForceUpdateBg", false);
-        call(icon, "setMaterialGroupID", 3);
-        call(icon, "setMaterialCustomized", spec.customized);
-        call(icon, "chooseMaterialBlurIteration", spec.iteration);
-        if (!spec.weak) {
-            call(icon, "setGlassEffectCustomized", spec.refraction(spec.refractionRange));
-            call(icon, "setGlassEffectInnerStrokeLight", spec.stroke);
-        }
-        final float wide = plate.width() / Math.max(1f, bmpW), tall = plate.height() / Math.max(1f, bmpH);
-        final float left = plate.left / Math.max(1f, bmpW), top0 = plate.top / Math.max(1f, bmpH);
-        icon.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            int vw = r - l, vh = b - t;
-            if (vw <= 0 || vh <= 0) return;
-            Drawable top = ((android.widget.TextView) v).getCompoundDrawables()[1];
-            if (top == null) return;
-            // the launcher draws the icon bitmap at its own offset, not centred in the cell
-            float dw = top.getIntrinsicWidth(), dh = top.getIntrinsicHeight();
-            // the launcher draws the icon at (getIconToDrawablePaddingLeft, getPaddingTop); its own padding-top getter is 0 here
-            float x = num(v, "getIconToDrawablePaddingLeft", (vw - dw) / 2f);
-            float y = v.getPaddingTop();
-            RectF region = new RectF(x + left * dw, y + top0 * dh, x + (left + wide) * dw, y + (top0 + tall) * dh);
-            if (sLogged++ < 5) FileDiag.log(TAG, "view=" + vw + "x" + vh + " pad=" + v.getPaddingLeft() + "," + v.getPaddingTop()
-                    + "," + v.getPaddingRight() + "," + v.getPaddingBottom() + " drawable=" + dw + "x" + dh
-                    + " iconPad=" + num(v, "getIconToDrawablePaddingLeft", -1) + "," + num(v, "getIconToDrawablePaddingTop", -1)
-                    + " region=" + region, 40);
-            float radius = Math.min(region.width(), region.height()) * 0.28f;
-            call(v, "setMaterialCornerRadius", radius);
-            call(v, "enableMaterialG2Style", true);
-            try {
-                XposedHelpers.callMethod(v, "setMaterialRegion", region, radius);
-            } catch (Throwable t2) {
-                FileDiag.log(TAG, "setMaterialRegion failed: " + t2);
-            }
-        });
-        icon.requestLayout();
-    }
-
-    private static boolean inFolder(View icon) {
-        for (android.view.ViewParent p = icon.getParent(); p != null; p = p.getParent()) {
-            if (p.getClass().getName().contains("Folder")) return true;
-        }
-        return false;
-    }
-
-    private static float clamp(float v) {
-        return v < 0f ? 0f : (v > 1f ? 1f : v);
-    }
-
-    /**
-     * A painted glass plate, written pixel by pixel: in the dark theme OriginOS inverts the colours an app paints
-     * with, which would turn a white plate black, while bitmap pixels are left alone.
-     */
-    private static void paintPlate(Bitmap out, RectF plate, int w) {
-        int h = out.getHeight();
-        float radius = Math.min(plate.width(), plate.height()) * 0.28f;
-        float rim = Math.max(1.5f, w / 100f);
-        float cx = plate.centerX(), cy = plate.centerY();
-        float halfW = plate.width() / 2f - radius, halfH = plate.height() / 2f - radius;
-        int[] dst = new int[w * h];
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                float dx = Math.max(Math.abs(x + 0.5f - cx) - halfW, 0f);
-                float dy = Math.max(Math.abs(y + 0.5f - cy) - halfH, 0f);
-                float dist = (float) Math.sqrt(dx * dx + dy * dy) - radius; // <0 inside the rounded rect
-                float inside = clamp(0.5f - dist);
-                if (inside <= 0f) continue;
-                float down = (y - plate.top) / Math.max(1f, plate.height());
-                float a = (0x55 + (0x2A - 0x55) * down) * inside;        // glass body, brighter at the top
-                float ring = clamp(rim / 2f - Math.abs(dist + rim / 2f)); // a lit edge just inside the border
-                a += (0xCC - 0x60 * down) * ring;
-                int alpha = Math.min(255, Math.round(a));
-                if (alpha > 0) dst[y * w + x] = (alpha << 24) | 0x00FFFFFF;
-            }
-        }
-        out.setPixels(dst, 0, w, 0, 0, w, h);
-    }
-
     /** A launcher geometry getter, or the fallback when this build does not have it. */
     private static float num(View v, String method, float fallback) {
         try {
@@ -232,77 +335,5 @@ public class GlassRealIconsHook {
         } catch (Throwable t) {
             FileDiag.log(TAG, name + " failed: " + t);
         }
-    }
-
-    private static Bitmap glass(View icon, Bitmap source, String pkg) {
-        Bitmap soft = source.getConfig() == Bitmap.Config.HARDWARE ? source.copy(Bitmap.Config.ARGB_8888, false) : source;
-        int w = soft.getWidth(), h = soft.getHeight();
-        // the plate goes where the icon's own shape was, inside whatever shadow margin the launcher baked in
-        int x0 = w, y0 = h, x1 = -1, y1 = -1;
-        int[] px = new int[w * h];
-        soft.getPixels(px, 0, w, 0, 0, w, h);
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                if (Color.alpha(px[y * w + x]) > 200) {
-                    if (x < x0) x0 = x;
-                    if (x > x1) x1 = x;
-                    if (y < y0) y0 = y;
-                    if (y > y1) y1 = y;
-                }
-            }
-        }
-        if (x1 <= x0 || y1 <= y0) return source;
-        RectF plate = new RectF(x0, y0, x1 + 1, y1 + 1);
-        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        out.setDensity(source.getDensity());
-        Canvas c = new Canvas(out);
-        if (inFolder(icon)) {
-            paintPlate(out, plate, w); // a folder draws its own container, the system material does not reach inside it
-        } else {
-            liveGlass(icon, plate, w, h); // on the desktop the plate is the system's own live glass, behind the view
-        }
-        Bitmap glyph = glyph(icon, soft, pkg);
-        float side = Math.min(plate.width(), plate.height()) * 0.62f;
-        c.drawBitmap(glyph, null, new RectF(plate.centerX() - side / 2, plate.centerY() - side / 2,
-                plate.centerX() + side / 2, plate.centerY() + side / 2), new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
-        return out;
-    }
-
-    /**
-     * White glyph, the same way the 1x1 glass widget draws it: our hand-drawn one for the detailed system apps, else the
-     * app's own adaptive icon (monochrome layer first). Without a package it is cut out of the launcher bitmap.
-     */
-    private static Bitmap glyph(View icon, Bitmap shown, String pkg) {
-        Drawable app = null;
-        if (pkg != null) {
-            try {
-                int own = GlassSpec.ownGlyph(pkg);
-                if (own != 0) {
-                    Drawable mine = icon.getContext().createPackageContext("com.neorbit", 0).getDrawable(own);
-                    Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
-                    mine.setBounds(19, 19, 173, 173);
-                    mine.draw(new Canvas(b));
-                    return white(b); // the launcher's theme can recolour a vector, so force it
-                }
-                app = icon.getContext().getPackageManager().getApplicationIcon(pkg);
-            } catch (Throwable t) {
-                if (sLogged++ < 10) FileDiag.log(TAG, "icon of " + pkg + ": " + t);
-            }
-        }
-        if (app == null) app = new BitmapDrawable(icon.getResources(), shown);
-        boolean mono = android.os.Build.VERSION.SDK_INT >= 33 && app instanceof android.graphics.drawable.AdaptiveIconDrawable
-                && ((android.graphics.drawable.AdaptiveIconDrawable) app).getMonochrome() != null;
-        Bitmap glyph = GlassSpec.transparentGlyph(app, 192, true);
-        return mono ? white(glyph) : GlassSpec.tintShaded(glyph, Color.WHITE);
-    }
-
-    private static Bitmap white(Bitmap shape) {
-        int w = shape.getWidth(), h = shape.getHeight();
-        int[] a = new int[w * h];
-        shape.getPixels(a, 0, w, 0, 0, w, h);
-        for (int i = 0; i < a.length; i++) a[i] = (a[i] & 0xFF000000) | 0x00FFFFFF;
-        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        out.setPixels(a, 0, w, 0, 0, w, h);
-        return out;
     }
 }
