@@ -535,6 +535,8 @@ public class Localization {
         ru.put("about_motto", "Расширяйте возможности OriginOS 7.");
         ru.put("about_sec_info", "О ПРОГРАММЕ");
         ru.put("about_author_label", "Автор");
+        ru.put("about_sec_thanks", "ОТДЕЛЬНАЯ БЛАГОДАРНОСТЬ");
+        ru.put("about_sec_testers", "ТЕСТИРОВЩИКИ");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
         ru.put("about_telegram", "Telegram");
@@ -1138,6 +1140,8 @@ public class Localization {
         en.put("about_motto", "Expand the limits of OriginOS 7.");
         en.put("about_sec_info", "ABOUT APPLICATION");
         en.put("about_author_label", "Developer");
+        en.put("about_sec_thanks", "SPECIAL THANKS");
+        en.put("about_sec_testers", "TESTERS");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
         en.put("about_telegram", "Telegram");
@@ -1936,6 +1940,8 @@ public class Localization {
         vi.put("about_version_label", "Phiên bản ứng dụng");
         vi.put("about_core_label", "Trạng thái mô-đun Core");
         vi.put("about_author_label", "Tác giả phát triển");
+        vi.put("about_sec_thanks", "LỜI CẢM ƠN ĐẶC BIỆT");
+        vi.put("about_sec_testers", "NGƯỜI THỬ NGHIỆM");
         vi.put("about_based_on", "Dựa trên");
         vi.put("about_tg_label", "Kênh Telegram chính thức");
         vi.put("about_core_active_val", "Đang hoạt động (v%s)");
