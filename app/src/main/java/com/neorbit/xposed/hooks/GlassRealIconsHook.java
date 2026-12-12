@@ -157,9 +157,14 @@ public class GlassRealIconsHook {
             if (top == null) return;
             // the launcher draws the icon bitmap at its own offset, not centred in the cell
             float dw = top.getIntrinsicWidth(), dh = top.getIntrinsicHeight();
+            // the launcher draws the icon at (getIconToDrawablePaddingLeft, getPaddingTop); its own padding-top getter is 0 here
             float x = num(v, "getIconToDrawablePaddingLeft", (vw - dw) / 2f);
-            float y = num(v, "getIconToDrawablePaddingTop", v.getPaddingTop());
+            float y = v.getPaddingTop();
             RectF region = new RectF(x + left * dw, y + top0 * dh, x + (left + wide) * dw, y + (top0 + tall) * dh);
+            if (sLogged++ < 5) FileDiag.log(TAG, "view=" + vw + "x" + vh + " pad=" + v.getPaddingLeft() + "," + v.getPaddingTop()
+                    + "," + v.getPaddingRight() + "," + v.getPaddingBottom() + " drawable=" + dw + "x" + dh
+                    + " iconPad=" + num(v, "getIconToDrawablePaddingLeft", -1) + "," + num(v, "getIconToDrawablePaddingTop", -1)
+                    + " region=" + region, 40);
             float radius = Math.min(region.width(), region.height()) * 0.28f;
             call(v, "setMaterialCornerRadius", radius);
             call(v, "enableMaterialG2Style", true);
@@ -170,6 +175,46 @@ public class GlassRealIconsHook {
             }
         });
         icon.requestLayout();
+    }
+
+    private static boolean inFolder(View icon) {
+        for (android.view.ViewParent p = icon.getParent(); p != null; p = p.getParent()) {
+            if (p.getClass().getName().contains("Folder")) return true;
+        }
+        return false;
+    }
+
+    private static float clamp(float v) {
+        return v < 0f ? 0f : (v > 1f ? 1f : v);
+    }
+
+    /**
+     * A painted glass plate, written pixel by pixel: in the dark theme OriginOS inverts the colours an app paints
+     * with, which would turn a white plate black, while bitmap pixels are left alone.
+     */
+    private static void paintPlate(Bitmap out, RectF plate, int w) {
+        int h = out.getHeight();
+        float radius = Math.min(plate.width(), plate.height()) * 0.28f;
+        float rim = Math.max(1.5f, w / 100f);
+        float cx = plate.centerX(), cy = plate.centerY();
+        float halfW = plate.width() / 2f - radius, halfH = plate.height() / 2f - radius;
+        int[] dst = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                float dx = Math.max(Math.abs(x + 0.5f - cx) - halfW, 0f);
+                float dy = Math.max(Math.abs(y + 0.5f - cy) - halfH, 0f);
+                float dist = (float) Math.sqrt(dx * dx + dy * dy) - radius; // <0 inside the rounded rect
+                float inside = clamp(0.5f - dist);
+                if (inside <= 0f) continue;
+                float down = (y - plate.top) / Math.max(1f, plate.height());
+                float a = (0x55 + (0x2A - 0x55) * down) * inside;        // glass body, brighter at the top
+                float ring = clamp(rim / 2f - Math.abs(dist + rim / 2f)); // a lit edge just inside the border
+                a += (0xCC - 0x60 * down) * ring;
+                int alpha = Math.min(255, Math.round(a));
+                if (alpha > 0) dst[y * w + x] = (alpha << 24) | 0x00FFFFFF;
+            }
+        }
+        out.setPixels(dst, 0, w, 0, 0, w, h);
     }
 
     /** A launcher geometry getter, or the fallback when this build does not have it. */
@@ -211,7 +256,11 @@ public class GlassRealIconsHook {
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setDensity(source.getDensity());
         Canvas c = new Canvas(out);
-        liveGlass(icon, plate, w, h); // the plate itself is the system's live glass, drawn behind the view
+        if (inFolder(icon)) {
+            paintPlate(out, plate, w); // a folder draws its own container, the system material does not reach inside it
+        } else {
+            liveGlass(icon, plate, w, h); // on the desktop the plate is the system's own live glass, behind the view
+        }
         Bitmap glyph = glyph(icon, soft, pkg);
         float side = Math.min(plate.width(), plate.height()) * 0.62f;
         c.drawBitmap(glyph, null, new RectF(plate.centerX() - side / 2, plate.centerY() - side / 2,
