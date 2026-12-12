@@ -28,7 +28,7 @@ import de.robv.android.xposed.XposedHelpers;
  * signs and authorizes the request itself) and adds the LRC text to the media session metadata,
  * where the island reads it. No token or key is read or stored.
  *
- * shortcut: the short class names (lxl, sv8) are from Yandex Music 2026.11.4; after an app update
+ * shortcut: the short class names (g5m/ny8, lxl/sv8) are from Yandex Music 2026.12.1 / 2026.11.4; after an app update
  * the hook only logs a failure and the island falls back to LRCLIB.
  */
 public class YandexLyricsHook {
@@ -74,6 +74,20 @@ public class YandexLyricsHook {
 
     private static ClassLoader sLoader;
 
+    // Obfuscated names per Yandex Music version: 2026.12.1 first, 2026.11.4 after.
+    private static final String[] CONTINUATION_NAMES = {"g5m", "lxl"};
+    private static final String[] SUSPENDED_NAMES = {"ny8", "sv8"};
+
+    private static Class<?> firstClass(ClassLoader cl, String[] names) {
+        for (int i = 0; i < names.length - 1; i++) {
+            try {
+                return XposedHelpers.findClass(names[i], cl);
+            } catch (XposedHelpers.ClassNotFoundError ignored) {
+            }
+        }
+        return XposedHelpers.findClass(names[names.length - 1], cl); // throws if none matched
+    }
+
     public static void hook(ClassLoader cl) {
         sLoader = cl;
         try {
@@ -108,7 +122,7 @@ public class YandexLyricsHook {
                         }
                     });
 
-            XposedHelpers.findAndHookMethod("lxl", cl, "invokeSuspend", Object.class, new XC_MethodHook() {
+            XposedHelpers.findAndHookMethod(firstClass(cl, CONTINUATION_NAMES), "invokeSuspend", Object.class, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) {
                     Request waiting;
@@ -239,7 +253,7 @@ public class YandexLyricsHook {
             Object format = Enum.valueOf((Class) fetch.getParameterTypes()[1], request.format);
 
             Object continuation = XposedHelpers.findConstructorBestMatch(
-                    XposedHelpers.findClass("lxl", sLoader),
+                    firstClass(sLoader, CONTINUATION_NAMES),
                     sRepository.getClass(), fetch.getParameterTypes()[3])
                     .newInstance(sRepository, null);
             XposedHelpers.setObjectField(continuation, "_context", emptyContext());
@@ -262,7 +276,7 @@ public class YandexLyricsHook {
     }
 
     private static Object suspended() {
-        return XposedHelpers.getStaticObjectField(XposedHelpers.findClass("sv8", sLoader), "a");
+        return XposedHelpers.getStaticObjectField(firstClass(sLoader, SUSPENDED_NAMES), "a");
     }
 
     /** Never resumed: our invokeSuspend hook stops the chain. */
