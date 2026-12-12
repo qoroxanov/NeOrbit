@@ -35,6 +35,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public class GlassRealIconsHook {
 
     private static final String TAG = "GlassIcons";
+    private static final int TAG_GLASS = 0x4e4f4703; // view tag key: live glass already set up on this icon
     private static final Set<Drawable> sDone = Collections.newSetFromMap(new WeakHashMap<>());
     private static int sLogged = 0;
 
@@ -128,8 +129,52 @@ public class GlassRealIconsHook {
         }
     }
 
-    private static float clamp(float v) {
-        return v < 0f ? 0f : (v > 1f ? 1f : v);
+    /**
+     * Real OriginOS glass under the icon: the same VivoBlurRender material as the dock, limited by setMaterialRegion to
+     * the square the icon bitmap occupies, so the label area below it stays clear.
+     */
+    private static void liveGlass(View icon, RectF plate, int bmpW, int bmpH) {
+        if (icon.getTag(TAG_GLASS) != null) return;
+        icon.setTag(TAG_GLASS, Boolean.TRUE);
+        Bundle cfg = ConfigReader.getConfig(null);
+        GlassSpec spec = GlassSpec.build(icon.getContext(), cfg == null ? 0 : cfg.getInt(ConfigConstants.KEY_OOS7_GLASS_STYLE, 0));
+        if (spec == null) return; // system blur off or super power saving
+        call(icon, "setMaterial", spec.material);
+        call(icon, "setMaterialForceUpdateBg", false);
+        call(icon, "setMaterialGroupID", 3);
+        call(icon, "setMaterialCustomized", spec.customized);
+        call(icon, "chooseMaterialBlurIteration", spec.iteration);
+        if (!spec.weak) {
+            call(icon, "setGlassEffectCustomized", spec.refraction(spec.refractionRange));
+            call(icon, "setGlassEffectInnerStrokeLight", spec.stroke);
+        }
+        final float wide = plate.width() / Math.max(1f, bmpW), tall = plate.height() / Math.max(1f, bmpH);
+        final float left = plate.left / Math.max(1f, bmpW), top = plate.top / Math.max(1f, bmpH);
+        icon.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            int vw = r - l, vh = b - t;
+            if (vw <= 0 || vh <= 0) return;
+            // the icon bitmap is drawn at the top of the view, as wide as the view's content box
+            float side = Math.min(vw - v.getPaddingLeft() - v.getPaddingRight(), vh);
+            float x = (vw - side) / 2f + left * side, y = v.getPaddingTop() + top * side;
+            RectF region = new RectF(x, y, x + side * wide, y + side * tall);
+            float radius = Math.min(region.width(), region.height()) * 0.28f;
+            call(v, "setMaterialCornerRadius", radius);
+            call(v, "enableMaterialG2Style", true);
+            try {
+                XposedHelpers.callMethod(v, "setMaterialRegion", region, radius);
+            } catch (Throwable t2) {
+                FileDiag.log(TAG, "setMaterialRegion failed: " + t2);
+            }
+        });
+        icon.requestLayout();
+    }
+
+    private static void call(View v, String name, Object arg) {
+        try {
+            XposedHelpers.callMethod(v, name, arg);
+        } catch (Throwable t) {
+            FileDiag.log(TAG, name + " failed: " + t);
+        }
     }
 
     private static Bitmap glass(View icon, Bitmap source, String pkg) {
@@ -151,32 +196,10 @@ public class GlassRealIconsHook {
         }
         if (x1 <= x0 || y1 <= y0) return source;
         RectF plate = new RectF(x0, y0, x1 + 1, y1 + 1);
-        // the plate is written pixel by pixel: in the dark theme OriginOS inverts the colours an app paints with,
-        // which turns a white glass plate black, while bitmap pixels are left alone
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setDensity(source.getDensity());
-        float radius = Math.min(plate.width(), plate.height()) * 0.28f;
-        float rim = Math.max(1.5f, w / 100f);
-        float cx = plate.centerX(), cy = plate.centerY();
-        float halfW = plate.width() / 2f - radius, halfH = plate.height() / 2f - radius;
-        int[] dst = new int[w * h];
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                float dx = Math.max(Math.abs(x + 0.5f - cx) - halfW, 0f);
-                float dy = Math.max(Math.abs(y + 0.5f - cy) - halfH, 0f);
-                float dist = (float) Math.sqrt(dx * dx + dy * dy) - radius; // <0 inside the rounded rect
-                float inside = clamp(0.5f - dist);
-                if (inside <= 0f) continue;
-                float down = (y - plate.top) / Math.max(1f, plate.height());
-                float a = (0x55 + (0x2A - 0x55) * down) * inside;                 // glass body, brighter at the top
-                float ring = clamp(rim / 2f - Math.abs(dist + rim / 2f));          // a lit edge just inside the border
-                a += (0xCC - 0x60 * down) * ring;
-                int alpha = Math.min(255, Math.round(a));
-                if (alpha > 0) dst[y * w + x] = (alpha << 24) | 0x00FFFFFF;
-            }
-        }
-        out.setPixels(dst, 0, w, 0, 0, w, h);
         Canvas c = new Canvas(out);
+        liveGlass(icon, plate, w, h); // the plate itself is the system's live glass, drawn behind the view
         Bitmap glyph = glyph(icon, soft, pkg);
         float side = Math.min(plate.width(), plate.height()) * 0.62f;
         c.drawBitmap(glyph, null, new RectF(plate.centerX() - side / 2, plate.centerY() - side / 2,
