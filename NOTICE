@@ -1,0 +1,23 @@
+NeOrbit
+Copyright (c) 2026 qoroxanov (Murodbek) — modifications and additions.
+
+NeOrbit is a derivative work of NeOrigin
+  https://github.com/NeFaniZzz/NeOrigin
+  Copyright (c) 2026 NeFaniZzz
+  License: NeOrigin Non-Commercial License (see LICENSE)
+
+Third-party components
+----------------------
+AndroidLiquidGlass (Liquid Glass backdrop effects) — Kyant0
+  https://github.com/Kyant0/AndroidLiquidGlass
+  License: Apache License 2.0 (third_party/AndroidLiquidGlass-LICENSE.txt)
+
+OriginOS Live Glass (OriginOS 7 "live glass" widgets/dock) — implemented from
+the specification published by the author of OriginOS Studio. Only the
+specification was used; no OriginOS Studio code is included.
+
+Xposed API (de.robv.android.xposed) — used as a compile-time dependency.
+
+Trademarks: OriginOS, vivo, Yandex, 2GIS, Telegram, WhatsApp, Google and other
+names are trademarks of their respective owners. NeOrbit is an unofficial
+project and is not affiliated with or endorsed by them.
