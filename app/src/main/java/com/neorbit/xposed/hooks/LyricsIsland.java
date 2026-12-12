@@ -143,30 +143,35 @@ final class LyricsIsland {
     /**
      * While we hold text for the playing track, report it through Vivo's own getters.
      *
-     * shortcut: obfuscated names from com.vivo.musicwidgetmix 17.0.10, recheck after a Vivo update.
+     * shortcut: obfuscated names from com.vivo.musicwidgetmix 17.0.10 and 17.0.12, recheck after a Vivo update.
      */
     private static synchronized void hookPlayerState(ClassLoader cl) {
         if (!sCardLoaders.add(cl)) return;
-        if (XposedHelpers.findClassIfExists("x7.k0", cl) == null) {
+        // musicwidgetmix 17.0.12 renamed x7.n/x7.k0 to w7.n/w7.m0 (L0/M0/J0 became N0/O0/L0).
+        if (XposedHelpers.findClassIfExists("w7.m0", cl) != null) {
+            sStateClass = "w7.m0"; sStateGetter = "L0"; sLrcMethod = "N0"; sIdMethod = "O0";
+        } else if (XposedHelpers.findClassIfExists("x7.k0", cl) != null) {
+            sStateClass = "x7.k0"; sStateGetter = "J0"; sLrcMethod = "L0"; sIdMethod = "M0";
+        } else {
             hookLegacyPlayerState(cl);
             return;
         }
-        Class<?> base = XposedHelpers.findClass("x7.n", cl);
-        Class<?> state = XposedHelpers.findClass("x7.k0", cl);
+        Class<?> base = XposedHelpers.findClass(sStateClass.substring(0, 3) + "n", cl);
+        Class<?> state = XposedHelpers.findClass(sStateClass, cl);
         XposedHelpers.findAndHookMethod(base, "G", new XC_MethodHook() { // supported events
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 if (lyricsFor(param.thisObject) != null) param.setResult((Integer) param.getResult() | 8);
             }
         });
-        XposedHelpers.findAndHookMethod(state, "L0", new XC_MethodHook() { // LRC text
+        XposedHelpers.findAndHookMethod(state, sLrcMethod, new XC_MethodHook() { // LRC text
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 String lrc = lyricsFor(param.thisObject);
                 if (lrc != null) param.setResult(lrc);
             }
         });
-        XposedHelpers.findAndHookMethod(state, "M0", new XC_MethodHook() { // music id
+        XposedHelpers.findAndHookMethod(state, sIdMethod, new XC_MethodHook() { // music id
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 String lrc = lyricsFor(param.thisObject);
@@ -178,6 +183,7 @@ final class LyricsIsland {
 
     // musicwidgetmix 6.x keeps all of it in s4.d0: events W0, LRC L0, music id O0, package field f.
     private static volatile boolean sLegacy;
+    private static volatile String sStateClass, sStateGetter, sLrcMethod, sIdMethod;
 
     private static void hookLegacyPlayerState(ClassLoader cl) {
         sLegacy = true;
@@ -239,7 +245,7 @@ final class LyricsIsland {
                         ClassLoader loader = view.getClass().getClassLoader();
                         Object state = sLegacy
                                 ? XposedHelpers.callStaticMethod(XposedHelpers.findClass("s4.d0", loader), "J0")
-                                : XposedHelpers.callStaticMethod(XposedHelpers.findClass("x7.k0", loader), "J0", view.getContext());
+                                : XposedHelpers.callStaticMethod(XposedHelpers.findClass(sStateClass, loader), sStateGetter, view.getContext());
                         String lrc = lyricsFor(state);
                         Object statePkg = XposedHelpers.getObjectField(state, sLegacy ? "f" : "i");
                         if (lrc != null && !lrc.equals(shown)) {
