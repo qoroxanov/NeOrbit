@@ -88,6 +88,8 @@ public final class BetaScreen {
                 });
         container.addView(card);
 
+        addTintSection(activity, context, container, prefs, onSettingsChanged);
+
         LinearLayout iconsCard = UiHelper.createCard(context);
         UiHelper.createSwitchRow(context, iconsCard,
                 Localization.get("beta_icons_title"),
@@ -738,6 +740,53 @@ public final class BetaScreen {
         com.neorbit.glass.GlassCountdownWidget.refreshAll(context);
         com.neorbit.glass.GlassStackWidget.refreshAll(context);
         build(activity, container, prefs, null);
+    }
+
+    // Colour over the launcher's own icons and widgets (applied by the launcher hook, after a launcher restart).
+    private static void addTintSection(MainActivity activity, Context context, LinearLayout container,
+                                       SharedPreferences prefs, Runnable onSettingsChanged) {
+        LinearLayout card = UiHelper.createCard(context);
+        String[] keys = {ConfigConstants.KEY_OOS7_TINT_ICONS, ConfigConstants.KEY_OOS7_TINT_WIDGETS};
+        String[] labels = {"tint_icons", "tint_widgets"};
+        for (int i = 0; i < 2; i++) {
+            final String key = keys[i];
+            if (i > 0) UiHelper.addDivider(context, card);
+            UiHelper.createSwitchRow(context, card, Localization.get(labels[i] + "_title"), Localization.get(labels[i] + "_desc"),
+                    prefs.getBoolean(key, false), (btn, checked) -> {
+                        prefs.edit().putBoolean(key, checked).apply();
+                        if (onSettingsChanged != null) onSettingsChanged.run();
+                        build(activity, container, prefs, onSettingsChanged);
+                    });
+        }
+        container.addView(card);
+        if (!prefs.getBoolean(keys[0], false) && !prefs.getBoolean(keys[1], false)) return;
+
+        int[] colors = {0x4A5BFF, 0x9B6BFF, 0xFF5FA2, 0xFF5252, 0xFF9F43, 0x2FCB89};
+        String[] names = {"tint_blue", "tint_violet", "tint_pink", "tint_red", "tint_orange", "tint_green"};
+        int curColor = prefs.getInt(ConfigConstants.KEY_OOS7_TINT_COLOR, colors[0]);
+        LinearLayout colorCard = UiHelper.createCard(context);
+        for (int i = 0; i < colors.length; i++) {
+            final int color = colors[i];
+            if (i > 0) UiHelper.addDivider(context, colorCard);
+            UiHelper.createSelectableRow(context, colorCard, Localization.get(names[i]), "", curColor == color, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_TINT_COLOR, color).apply();
+                if (onSettingsChanged != null) onSettingsChanged.run();
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(colorCard);
+
+        int curLevel = prefs.getInt(ConfigConstants.KEY_OOS7_TINT_LEVEL, 35);
+        LinearLayout levelCard = UiHelper.createCard(context);
+        for (int level : new int[]{20, 35, 50, 70}) {
+            if (levelCard.getChildCount() > 0) UiHelper.addDivider(context, levelCard);
+            UiHelper.createSelectableRow(context, levelCard, String.format(Localization.get("tint_level"), level), "", curLevel == level, v -> {
+                prefs.edit().putInt(ConfigConstants.KEY_OOS7_TINT_LEVEL, level).apply();
+                if (onSettingsChanged != null) onSettingsChanged.run();
+                build(activity, container, prefs, onSettingsChanged);
+            });
+        }
+        container.addView(levelCard);
     }
 
     // ---- batch add of app icons: pick the apps, the launcher card opens one by one, the config activity feeds the queue ----

@@ -71,6 +71,10 @@ public final class ConfigConstants {
     public static final String KEY_OOS7_ICON_SHAPE = "oos7_icon_shape";
     public static final String KEY_OOS7_ICON_SIZE = "oos7_icon_size";
     public static final String KEY_OOS7_ICON_LABEL = "oos7_icon_label";
+    public static final String KEY_OOS7_TINT_ICONS = "oos7_tint_icons"; // boolean (default false), colour over launcher app icons
+    public static final String KEY_OOS7_TINT_WIDGETS = "oos7_tint_widgets"; // boolean (default false), colour over launcher widgets
+    public static final String KEY_OOS7_TINT_COLOR = "oos7_tint_color"; // int RGB (default brand blue)
+    public static final String KEY_OOS7_TINT_LEVEL = "oos7_tint_level"; // int percent (default 35)
     public static final String KEY_OOS7_GLASS_STYLE = "oos7_live_glass_style"; // int (default 0)
     public static final String KEY_COLOROS_CALLSCREEN = "coloros_callscreen"; // boolean (default false)
     public static final String KEY_ISLAND_DOWNLOAD_EXIT_ANIM = "island_download_exit_anim"; // boolean (default true)

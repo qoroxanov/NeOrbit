@@ -1,5 +1,8 @@
 package com.neorbit.xposed.hooks;
 
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,7 +39,7 @@ public class LiveGlassHook {
             protected void afterHookedMethod(MethodHookParam param) {
                 try {
                     View v = (View) param.thisObject;
-                    logIconCandidate(v);
+                    tint(v);
                     if (!(v instanceof ViewGroup) || !isDock(v)) return;
                     Bundle cfg = ConfigReader.getConfig(null);
                     if (cfg == null || !cfg.getBoolean(ConfigConstants.KEY_OOS7_GLASS, false)) return;
@@ -49,18 +52,33 @@ public class LiveGlassHook {
         });
     }
 
-    // Diagnostic: log the real launcher icon view classes so the icon hook can target them. Capped, runs once.
-    private static int sIconLogged = 0;
-    private static void logIconCandidate(View v) {
-        if (sIconLogged >= 40) return;
-        String cls = v.getClass().getName();
-        String lc = cls.toLowerCase();
-        if (!lc.contains("icon") && !lc.contains("bubble")) return;
-        String id = "";
-        try { if (v.getId() != View.NO_ID) id = v.getResources().getResourceEntryName(v.getId()); } catch (Throwable ignored) {}
-        String parent = v.getParent() != null ? v.getParent().getClass().getName() : "null";
-        sIconLogged++;
-        FileDiag.log(TAG, "icon candidate class=" + cls + " id=" + id + " parent=" + parent + " isVG=" + (v instanceof ViewGroup));
+    /**
+     * Lays a colour over app icons, folders and widgets: the view is drawn into its own layer and the colour is painted
+     * onto its opaque pixels only. Read once on attach, so the launcher has to be restarted after a change.
+     */
+    private static void tint(View v) {
+        boolean icon = isA(v, "com.bbk.launcher2.icon.ItemIcon") || isA(v, "com.bbk.launcher2.folder.OriginFolderIcon");
+        boolean widget = !icon && v instanceof android.appwidget.AppWidgetHostView;
+        if (!icon && !widget) return;
+        Bundle cfg = ConfigReader.getConfig(null);
+        if (cfg == null || !cfg.getBoolean(icon ? ConfigConstants.KEY_OOS7_TINT_ICONS : ConfigConstants.KEY_OOS7_TINT_WIDGETS, false)) return;
+        if (widget) {
+            // our own glass widgets stay untouched: a layer would cut their live blur off from the wallpaper
+            android.appwidget.AppWidgetProviderInfo info = ((android.appwidget.AppWidgetHostView) v).getAppWidgetInfo();
+            if (info != null && "com.neorbit".equals(info.provider.getPackageName())) return;
+        }
+        int rgb = cfg.getInt(ConfigConstants.KEY_OOS7_TINT_COLOR, 0x4A5BFF) & 0xFFFFFF;
+        int alpha = Math.max(0, Math.min(100, cfg.getInt(ConfigConstants.KEY_OOS7_TINT_LEVEL, 35))) * 255 / 100;
+        Paint paint = new Paint();
+        paint.setColorFilter(new PorterDuffColorFilter(alpha << 24 | rgb, PorterDuff.Mode.SRC_ATOP));
+        v.setLayerType(View.LAYER_TYPE_HARDWARE, paint);
+    }
+
+    private static boolean isA(View v, String className) {
+        for (Class<?> c = v.getClass(); c != null && c != View.class; c = c.getSuperclass()) {
+            if (c.getName().equals(className)) return true;
+        }
+        return false;
     }
 
     // The launcher has several views with "hotseat" in the id or class (Hotseat, hotseat_background, HotseatCellLayout, the
