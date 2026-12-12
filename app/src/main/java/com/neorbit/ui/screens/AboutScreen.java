@@ -162,6 +162,22 @@ public class AboutScreen {
                 statusText, statusColor, null);
 
         container.addView(detailsCard);
+
+        addPeople(context, container, "about_sec_thanks",
+                new String[]{"overrtech", "NeFaniZzz", "ProjectEVA02"});
+        addPeople(context, container, "about_sec_testers", new String[]{"ChihHreka", "Aromat4chai"});
+    }
+
+    private static void addPeople(Context context, LinearLayout container, String titleKey, String[] names) {
+        UiHelper.addSectionHeader(context, container, com.neorbit.ui.Localization.get(titleKey));
+        LinearLayout card = UiHelper.createCard(context);
+        for (int i = 0; i < names.length; i++) {
+            if (i > 0) UiHelper.addDivider(context, card);
+            String n = names[i];
+            createRow(context, card, n, "t.me/" + n, context.getResources().getColor(R.color.text_secondary, null),
+                    () -> openUrl(context, "https://t.me/" + n));
+        }
+        container.addView(card);
     }
 
     private static void createRow(Context context, LinearLayout parent, String label, String value, int valueColor, Runnable onClick) {

@@ -28,3 +28,14 @@ opencode.jsonc
 # Local screenshots and research copies
 /*.png
 .research/
+
+# Secrets, local tooling, release outputs
+*.keystore
+*.pem
+*.p12
+.agents/
+.claude/
+release-*/
+.kotlin/
+*.docx
+captures/

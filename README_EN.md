@@ -84,14 +84,24 @@ You need the Android SDK (platform 37, build-tools 35) and JDK 17. Set the SDK p
 
 ## Author and origin
 
-- **NeFaniZzz** is the author of the original project [NeOrigin](https://github.com/NeFaniZzz/NeOrigin).
-- NeOrbit is a derivative of NeOrigin with a redesigned interface, security fixes and island improvements.
+- **NeFaniZzz** is the author of the original project [NeOrigin](https://github.com/NeFaniZzz/NeOrigin), on which NeOrbit is based.
+- **qoroxanov (Murodbek)** is the author of NeOrbit: redesigned interface, island, Liquid Glass, CIS navigation and transport, messengers, song lyrics, OriginOS 7 live glass.
+
+## Acknowledgements
+
+- **NeFaniZzz** — NeOrigin.
+- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0).
+- **The author of OriginOS Studio** — the OriginOS 7 "live glass" specification (widgets and dock). Only the specification was used; no Studio code was used.
+- overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — help and ideas.
+- Testers: ChihHreka, Aromat4chai.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Third-party components are listed in [NOTICE](NOTICE).
 
 ## License
 
-The code is distributed under [LICENSE](LICENSE) (NeOrigin Non-Commercial License):
-- Use, modification and redistribution are allowed with credit to the original project (**NeOrigin**) and its author (**NeFaniZzz**).
-- Commercial use, selling, and inclusion in proprietary software are not allowed.
+NeOrigin Non-Commercial License, see [LICENSE](LICENSE). Derivative works must credit NeOrigin and NeFaniZzz and may not be used commercially. vivo, OriginOS, Yandex, 2GIS and other names and trademarks belong to their owners; the project is unofficial.
 
 ---
 

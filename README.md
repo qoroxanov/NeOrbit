@@ -84,14 +84,24 @@ Root также нужен для части функций: темы, 144 Гц,
 
 ## Автор и происхождение
 
-- **NeFaniZzz** — автор исходного проекта [NeOrigin](https://github.com/NeFaniZzz/NeOrigin).
-- NeOrbit — производная версия NeOrigin с переработанным интерфейсом, исправлениями безопасности и доработками острова.
+- **NeFaniZzz** — автор исходного проекта [NeOrigin](https://github.com/NeFaniZzz/NeOrigin), на базе которого сделан NeOrbit.
+- **qoroxanov (Murodbek)** — автор NeOrbit: переработанный интерфейс, остров, Liquid Glass, навигация и транспорт СНГ, мессенджеры, тексты песен, живое стекло OriginOS 7.
+
+## Благодарности
+
+- **NeFaniZzz** — NeOrigin.
+- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0).
+- **Автор OriginOS Studio** — спецификация «живого стекла» OriginOS 7 (виджеты и док). Использована только спецификация, код Студии не использовался.
+- overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — помощь и идеи.
+- Тестировщики: ChihHreka, Aromat4chai.
+
+## Участие
+
+См. [CONTRIBUTING.md](CONTRIBUTING.md). Сторонние компоненты — в [NOTICE](NOTICE).
 
 ## Лицензия
 
-Код распространяется по условиям файла [LICENSE](LICENSE) (NeOrigin Non-Commercial License):
-- Разрешено использование, модификация и распространение с обязательным указанием исходного проекта (**NeOrigin**) и автора (**NeFaniZzz**).
-- Запрещено использование в коммерческих целях, продажа и включение в проприетарное ПО.
+NeOrigin Non-Commercial License, см. [LICENSE](LICENSE). Производная работа обязана указывать NeOrigin и NeFaniZzz и не может использоваться в коммерческих целях. Название, товарные знаки vivo, OriginOS, Яндекс, 2ГИС и др. принадлежат их владельцам; проект неофициальный.
 
 ---
 
