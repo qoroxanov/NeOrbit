@@ -17,7 +17,6 @@ import com.neorbit.xposed.ConfigReader;
 import com.neorbit.xposed.FileDiag;
 
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import de.robv.android.xposed.XC_MethodHook;
@@ -30,7 +29,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
  *
  * The glyph is swapped inside the launcher's own icon cache, so the desktop, the dock, folder previews and open
  * folders all show it. The plate is the system material (VivoBlurRender) limited by setMaterialRegion to the icon's
- * square; inside a folder the material is not composited, so there the plate is painted into a copy of the icon.
+ * square, so the label area below it stays clear. Icons inside a folder get the same treatment.
  *
  * Off by default; the launcher has to be restarted after a change.
  */
@@ -42,7 +41,6 @@ public class GlassRealIconsHook {
     private static final int GLYPH_PX = 192;
 
     private static final Map<String, Bitmap> sGlyphs = new ConcurrentHashMap<>();    // app + size -> white glyph
-    private static final Map<Bitmap, Bitmap> sPlated = new WeakHashMap<>();          // glyph -> glyph on a painted plate
     private static int sLogged = 0;
 
     public static void hook(XC_LoadPackage.LoadPackageParam lpparam) {
@@ -131,23 +129,8 @@ public class GlassRealIconsHook {
             });
             return null;
         }
-        Bitmap glyph = glyphIcon(b, pkg);
-        if (!inFolder(icon)) {
-            liveGlass(icon);
-            return new BitmapDrawable(icon.getResources(), glyph);
-        }
-        Bitmap plated;
-        synchronized (sPlated) {
-            plated = sPlated.get(glyph);
-            if (plated == null) {
-                plated = Bitmap.createBitmap(glyph.getWidth(), glyph.getHeight(), Bitmap.Config.ARGB_8888);
-                plated.setDensity(glyph.getDensity());
-                paintPlate(plated, new RectF(0, 0, glyph.getWidth(), glyph.getHeight()));
-                new Canvas(plated).drawBitmap(glyph, 0, 0, null);
-                sPlated.put(glyph, plated);
-            }
-        }
-        return new BitmapDrawable(icon.getResources(), plated);
+        liveGlass(icon);
+        return new BitmapDrawable(icon.getResources(), glyphIcon(b, pkg));
     }
 
     private static Object infoOf(View icon) {
@@ -198,13 +181,6 @@ public class GlassRealIconsHook {
         icon.requestLayout();
     }
 
-    private static boolean inFolder(View icon) {
-        for (android.view.ViewParent p = icon.getParent(); p != null; p = p.getParent()) {
-            if (p.getClass().getName().contains("Folder")) return true;
-        }
-        return false;
-    }
-
     /** The cached app icon as a white glyph on a transparent square, built once per app and size. */
     private static Bitmap glyphIcon(Bitmap src, String pkg) {
         String key = pkg + "@" + src.getWidth();
@@ -248,7 +224,56 @@ public class GlassRealIconsHook {
         boolean mono = android.os.Build.VERSION.SDK_INT >= 33 && app instanceof android.graphics.drawable.AdaptiveIconDrawable
                 && ((android.graphics.drawable.AdaptiveIconDrawable) app).getMonochrome() != null;
         Bitmap glyph = GlassSpec.transparentGlyph(app, GLYPH_PX, true);
+        if (!mono && solid(glyph)) {
+            Bitmap letter = letter(ctx, pkg);
+            if (letter != null) return letter;
+        }
         return mono ? white(glyph) : GlassSpec.tintShaded(glyph, Color.WHITE);
+    }
+
+    /** True when the glyph is one filled blob: such an icon reads as a white square once it is recoloured. */
+    private static boolean solid(Bitmap glyph) {
+        int w = glyph.getWidth(), h = glyph.getHeight();
+        int[] a = new int[w * h];
+        glyph.getPixels(a, 0, w, 0, 0, w, h);
+        int on = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (Color.alpha(a[y * w + x]) <= 128) continue;
+                on++;
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                if (y > y1) y1 = y;
+            }
+        }
+        if (x1 <= x0 || y1 <= y0) return false;
+        // a filled rectangle: every corner of the box is painted and almost nothing inside it is empty
+        boolean corners = Color.alpha(a[y0 * w + x0]) > 128 && Color.alpha(a[y0 * w + x1]) > 128
+                && Color.alpha(a[y1 * w + x0]) > 128 && Color.alpha(a[y1 * w + x1]) > 128;
+        return corners && on > 0.97f * (x1 - x0 + 1) * (y1 - y0 + 1);
+    }
+
+    /** The app's first letter, white, as the glyph. */
+    private static Bitmap letter(Context ctx, String pkg) {
+        try {
+            CharSequence label = ctx.getPackageManager().getApplicationLabel(
+                    ctx.getPackageManager().getApplicationInfo(pkg, 0));
+            String text = label == null ? "" : label.toString().trim();
+            if (text.isEmpty()) return null;
+            Bitmap out = Bitmap.createBitmap(GLYPH_PX, GLYPH_PX, Bitmap.Config.ARGB_8888);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setColor(Color.WHITE);
+            p.setTextSize(GLYPH_PX * 0.72f);
+            p.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD));
+            p.setTextAlign(Paint.Align.CENTER);
+            Paint.FontMetrics fm = p.getFontMetrics();
+            new Canvas(out).drawText(text.substring(0, 1).toUpperCase(),
+                    GLYPH_PX / 2f, GLYPH_PX / 2f - (fm.ascent + fm.descent) / 2f, p);
+            return white(out); // the dark theme would invert a painted colour
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     /** Keeps the shape, forces the colour: a colour filter would be inverted in the dark theme. */
@@ -260,39 +285,6 @@ public class GlassRealIconsHook {
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setPixels(a, 0, w, 0, 0, w, h);
         return out;
-    }
-
-    /**
-     * A painted glass plate, written pixel by pixel: in the dark theme OriginOS inverts the colours an app paints
-     * with, which would turn a white plate black, while bitmap pixels are left alone.
-     */
-    private static void paintPlate(Bitmap out, RectF plate) {
-        int w = out.getWidth(), h = out.getHeight();
-        float radius = Math.min(plate.width(), plate.height()) * 0.28f;
-        float rim = Math.max(2f, w / 70f);
-        float cx = plate.centerX(), cy = plate.centerY();
-        float halfW = plate.width() / 2f - radius, halfH = plate.height() / 2f - radius;
-        int[] dst = new int[w * h];
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                float dx = Math.max(Math.abs(x + 0.5f - cx) - halfW, 0f);
-                float dy = Math.max(Math.abs(y + 0.5f - cy) - halfH, 0f);
-                float dist = (float) Math.sqrt(dx * dx + dy * dy) - radius; // <0 inside the rounded rect
-                float inside = clamp(0.5f - dist);
-                if (inside <= 0f) continue;
-                float down = (y - plate.top) / Math.max(1f, plate.height());
-                float a = (0x72 + (0x38 - 0x72) * down) * inside;         // glass body, brighter at the top
-                float ring = clamp(rim / 2f - Math.abs(dist + rim / 2f));  // a lit edge just inside the border
-                a += (0xF0 - 0x80 * down) * ring;
-                int alpha = Math.min(255, Math.round(a));
-                if (alpha > 0) dst[y * w + x] = (alpha << 24) | 0x00FFFFFF;
-            }
-        }
-        out.setPixels(dst, 0, w, 0, 0, w, h);
-    }
-
-    private static float clamp(float v) {
-        return v < 0f ? 0f : (v > 1f ? 1f : v);
     }
 
     /** The icon's app: the launcher's info object names it in one of several ways, depending on the item kind. */
