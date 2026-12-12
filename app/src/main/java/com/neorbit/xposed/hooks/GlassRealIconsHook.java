@@ -149,14 +149,17 @@ public class GlassRealIconsHook {
             call(icon, "setGlassEffectInnerStrokeLight", spec.stroke);
         }
         final float wide = plate.width() / Math.max(1f, bmpW), tall = plate.height() / Math.max(1f, bmpH);
-        final float left = plate.left / Math.max(1f, bmpW), top = plate.top / Math.max(1f, bmpH);
+        final float left = plate.left / Math.max(1f, bmpW), top0 = plate.top / Math.max(1f, bmpH);
         icon.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int vw = r - l, vh = b - t;
             if (vw <= 0 || vh <= 0) return;
-            // the icon bitmap is drawn at the top of the view, as wide as the view's content box
-            float side = Math.min(vw - v.getPaddingLeft() - v.getPaddingRight(), vh);
-            float x = (vw - side) / 2f + left * side, y = v.getPaddingTop() + top * side;
-            RectF region = new RectF(x, y, x + side * wide, y + side * tall);
+            Drawable top = ((android.widget.TextView) v).getCompoundDrawables()[1];
+            if (top == null) return;
+            // the launcher draws the icon bitmap at its own offset, not centred in the cell
+            float dw = top.getIntrinsicWidth(), dh = top.getIntrinsicHeight();
+            float x = num(v, "getIconToDrawablePaddingLeft", (vw - dw) / 2f);
+            float y = num(v, "getIconToDrawablePaddingTop", v.getPaddingTop());
+            RectF region = new RectF(x + left * dw, y + top0 * dh, x + (left + wide) * dw, y + (top0 + tall) * dh);
             float radius = Math.min(region.width(), region.height()) * 0.28f;
             call(v, "setMaterialCornerRadius", radius);
             call(v, "enableMaterialG2Style", true);
@@ -167,6 +170,15 @@ public class GlassRealIconsHook {
             }
         });
         icon.requestLayout();
+    }
+
+    /** A launcher geometry getter, or the fallback when this build does not have it. */
+    private static float num(View v, String method, float fallback) {
+        try {
+            return ((Number) XposedHelpers.callMethod(v, method)).floatValue();
+        } catch (Throwable ignored) {
+            return fallback;
+        }
     }
 
     private static void call(View v, String name, Object arg) {
