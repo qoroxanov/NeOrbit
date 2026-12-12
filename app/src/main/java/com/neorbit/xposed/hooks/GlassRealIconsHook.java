@@ -3,10 +3,8 @@ package com.neorbit.xposed.hooks;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Shader;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -32,8 +30,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
  * Only the pixels of the icon bitmap are swapped, the drawable object stays the same, so the launcher's casts, bounds,
  * badges and labels keep working. The plate is painted (no live blur of the wallpaper). Off by default; the launcher
  * has to be restarted after a change.
- * shortcut: in the dark theme the launcher dims the icon area, so the plate turns into dark glass and the glyph greys;
- * find the launcher's dimming pass if it should look the same in both themes.
+ * In the dark theme OriginOS inverts the colours an app paints with, so the plate is written as pixels, not drawn.
  */
 public class GlassRealIconsHook {
 
@@ -124,10 +121,15 @@ public class GlassRealIconsHook {
         }
         Bitmap source = d.getBitmap();
         if (source == null || source.getWidth() < 48) return;
-        XposedHelpers.callMethod(d, "setBitmap", glass(icon, source, pkg));
+        Bitmap mine = glass(icon, source, pkg);
+        XposedHelpers.callMethod(d, "setBitmap", mine);
         synchronized (sDone) {
             sDone.add(d);
         }
+    }
+
+    private static float clamp(float v) {
+        return v < 0f ? 0f : (v > 1f ? 1f : v);
     }
 
     private static Bitmap glass(View icon, Bitmap source, String pkg) {
@@ -149,22 +151,32 @@ public class GlassRealIconsHook {
         }
         if (x1 <= x0 || y1 <= y0) return source;
         RectF plate = new RectF(x0, y0, x1 + 1, y1 + 1);
+        // the plate is written pixel by pixel: in the dark theme OriginOS inverts the colours an app paints with,
+        // which turns a white glass plate black, while bitmap pixels are left alone
         Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         out.setDensity(source.getDensity());
-        Canvas c = new Canvas(out);
         float radius = Math.min(plate.width(), plate.height()) * 0.28f;
-        Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setShader(new LinearGradient(0, plate.top, 0, plate.bottom, 0x55FFFFFF, 0x2AFFFFFF, Shader.TileMode.CLAMP));
-        c.drawRoundRect(plate, radius, radius, fill);
-        Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
-        rim.setStyle(Paint.Style.STROKE);
-        rim.setStrokeWidth(Math.max(1.5f, w / 100f));
-        rim.setShader(new LinearGradient(plate.left, plate.top, plate.right, plate.bottom,
-                new int[]{0xCCFFFFFF, 0x22FFFFFF, 0x88FFFFFF}, null, Shader.TileMode.CLAMP));
-        float inset = rim.getStrokeWidth() / 2f;
-        c.drawRoundRect(new RectF(plate.left + inset, plate.top + inset, plate.right - inset, plate.bottom - inset),
-                radius - inset, radius - inset, rim);
-
+        float rim = Math.max(1.5f, w / 100f);
+        float cx = plate.centerX(), cy = plate.centerY();
+        float halfW = plate.width() / 2f - radius, halfH = plate.height() / 2f - radius;
+        int[] dst = new int[w * h];
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                float dx = Math.max(Math.abs(x + 0.5f - cx) - halfW, 0f);
+                float dy = Math.max(Math.abs(y + 0.5f - cy) - halfH, 0f);
+                float dist = (float) Math.sqrt(dx * dx + dy * dy) - radius; // <0 inside the rounded rect
+                float inside = clamp(0.5f - dist);
+                if (inside <= 0f) continue;
+                float down = (y - plate.top) / Math.max(1f, plate.height());
+                float a = (0x55 + (0x2A - 0x55) * down) * inside;                 // glass body, brighter at the top
+                float ring = clamp(rim / 2f - Math.abs(dist + rim / 2f));          // a lit edge just inside the border
+                a += (0xCC - 0x60 * down) * ring;
+                int alpha = Math.min(255, Math.round(a));
+                if (alpha > 0) dst[y * w + x] = (alpha << 24) | 0x00FFFFFF;
+            }
+        }
+        out.setPixels(dst, 0, w, 0, 0, w, h);
+        Canvas c = new Canvas(out);
         Bitmap glyph = glyph(icon, soft, pkg);
         float side = Math.min(plate.width(), plate.height()) * 0.62f;
         c.drawBitmap(glyph, null, new RectF(plate.centerX() - side / 2, plate.centerY() - side / 2,
@@ -201,10 +213,12 @@ public class GlassRealIconsHook {
     }
 
     private static Bitmap white(Bitmap shape) {
-        Bitmap out = Bitmap.createBitmap(shape.getWidth(), shape.getHeight(), Bitmap.Config.ARGB_8888);
-        Paint p = new Paint();
-        p.setColorFilter(new android.graphics.PorterDuffColorFilter(Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
-        new Canvas(out).drawBitmap(shape, 0, 0, p);
+        int w = shape.getWidth(), h = shape.getHeight();
+        int[] a = new int[w * h];
+        shape.getPixels(a, 0, w, 0, 0, w, h);
+        for (int i = 0; i < a.length; i++) a[i] = (a[i] & 0xFF000000) | 0x00FFFFFF;
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        out.setPixels(a, 0, w, 0, 0, w, h);
         return out;
     }
 }
