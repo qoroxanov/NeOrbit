@@ -39,7 +39,6 @@ public class GlassRealIconsHook {
     private static final int TAG_RETRY = 0x4e4f4704; // view tag key: the icon was already re-set once, waiting for its app info
     private static final int TAG_GLASS = 0x4e4f4703; // view tag key: live glass already set up on this icon
     private static final int GLYPH_PX = 192;
-    private static final int PLATE = 0x2AFFFFFF; // barely visible over the live glass, enough to give the icon its shape
 
     private static final Map<String, Bitmap> sGlyphs = new ConcurrentHashMap<>();    // app + size -> white glyph
     private static int sLogged = 0;
@@ -196,29 +195,11 @@ public class GlassRealIconsHook {
         out.setDensity(src.getDensity());
         float side = Math.min(src.getWidth(), src.getHeight()) * 0.62f;
         float cx = src.getWidth() / 2f, cy = src.getHeight() / 2f;
-        // a faint rounded square under the glyph: the launcher takes the shape of its open/close animation from the
-        // icon's painted pixels, and with a bare glyph the closing window collapsed into the glyph's outline
-        faintPlate(out);
         new Canvas(out).drawBitmap(glyph(src, pkg), null,
                 new RectF(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2),
                 new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
         sGlyphs.put(key, out);
         return out;
-    }
-
-    /** Written as pixels, not drawn: the dark theme inverts painted colours. */
-    private static void faintPlate(Bitmap out) {
-        int w = out.getWidth(), h = out.getHeight();
-        float radius = Math.min(w, h) * 0.28f, halfW = w / 2f - radius, halfH = h / 2f - radius;
-        int[] px = new int[w * h];
-        for (int y = 0; y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                float dx = Math.max(Math.abs(x + 0.5f - w / 2f) - halfW, 0f);
-                float dy = Math.max(Math.abs(y + 0.5f - h / 2f) - halfH, 0f);
-                if (dx * dx + dy * dy <= radius * radius) px[y * w + x] = PLATE;
-            }
-        }
-        out.setPixels(px, 0, w, 0, 0, w, h);
     }
 
     /**
