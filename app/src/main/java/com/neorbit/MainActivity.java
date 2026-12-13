@@ -76,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Screens
     private ScrollView mScreenHome;
+    private com.neorbit.ui.neo.NeoHomeView mNeoHome;
     private ScrollView mScreenModules;
     private ScrollView mScreenSettings;
     private ScrollView mScreenIslandDetail;
@@ -295,6 +296,58 @@ public class MainActivity extends AppCompatActivity {
 
         // Modules
         mContainerModulesList = findViewById(R.id.container_modules_list);
+
+        // New design: Home is drawn in Compose. The old Home views stay referenced above but are detached.
+        mScreenHome.removeAllViews();
+        mNeoHome = new com.neorbit.ui.neo.NeoHomeView(this);
+        mNeoHome.setOpener(this::checkAndOpenScreen);
+        mScreenHome.addView(mNeoHome, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private void refreshHome() {
+        if (mNeoHome == null) return;
+        boolean active = ModuleStatus.isCoreActive(this);
+        boolean installed = ModuleStatus.isCoreInstalled(this);
+        String ver = ModuleStatus.getCoreVersion(this);
+        int on = 0;
+        for (ModuleDef def : MODULES) {
+            if (mPrefs.getBoolean(def.switchPrefKey, def.switchDefault)) on++;
+        }
+        int status;
+        String kicker, title;
+        java.util.List<String> pills = new java.util.ArrayList<>();
+        java.util.List<String> steps = new java.util.ArrayList<>();
+        if (active) {
+            status = 0;
+            kicker = Localization.get("status_online_sub");
+            title = Localization.get("status_online_title");
+            pills.add("LSPosed");
+            pills.add("OriginOS 7");
+            pills.add(on + " / " + MODULES.length);
+        } else if (installed) {
+            status = 1;
+            kicker = Localization.get("status_pending_sub");
+            title = Localization.get("status_pending_title", ver);
+            steps.add(Localization.get("status_step1_pending"));
+            steps.add(Localization.get("status_step2_pending"));
+            steps.add(Localization.get("status_step3_pending"));
+        } else {
+            status = 2;
+            kicker = Localization.get("status_offline_sub");
+            title = Localization.get("status_offline_title");
+            steps.add(Localization.get("status_step1"));
+            steps.add(Localization.get("status_step2"));
+            steps.add(Localization.get("status_step3"));
+        }
+        java.util.List<com.neorbit.ui.neo.HomeTile> tiles = new java.util.ArrayList<>();
+        for (int i = 0; i < 3 && i < MODULES.length; i++) {
+            ModuleDef def = MODULES[i];
+            tiles.add(new com.neorbit.ui.neo.HomeTile(def.screen,
+                    Localization.get(def.titleKey), Localization.get(def.descKey)));
+        }
+        mNeoHome.setHomeState(new com.neorbit.ui.neo.HomeState(status, kicker, title, pills, steps,
+                Localization.get("section_available_modules"), Localization.get("nav_modules"), tiles));
     }
 
     private void setupNavigation() {
@@ -458,6 +511,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateMasterSwitches(boolean enabled) {
+        refreshHome();
         // Regenerate the data-driven cards so switch states reflect current prefs and availability.
         populateQuickModules();
         populateModulesList(enabled);
@@ -588,6 +642,7 @@ public class MainActivity extends AppCompatActivity {
 
         switch (screenIndex) {
             case 0: // Home
+                refreshHome();
                 mTvToolbarTitle.setText(Localization.get("app_name"));
                 break;
             case 1: // Modules
