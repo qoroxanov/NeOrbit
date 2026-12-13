@@ -10,16 +10,30 @@ public class ShellUtils {
         void onComplete(boolean success, String output);
     }
 
+    /** A root shell whose error stream is discarded: an unread pipe fills up and freezes the process. */
+    private static Process startRootShell(String command) throws java.io.IOException {
+        Process process = new ProcessBuilder("su").redirectError(new java.io.File("/dev/null")).start();
+        DataOutputStream os = new DataOutputStream(process.getOutputStream());
+        os.writeBytes(command + "\nexit\n");
+        os.close();
+        return process;
+    }
+
+    private static String readOutput(Process process) throws java.io.IOException {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line).append("\n");
+        }
+        return sb.toString().trim();
+    }
+
+    /** Blocks until the command ends: keep it off the UI thread. */
     public static boolean runRootCommand(String command) {
         try {
-            Process process = Runtime.getRuntime().exec("su");
-            DataOutputStream os = new DataOutputStream(process.getOutputStream());
-            os.writeBytes(command + "\n");
-            os.flush();
-            os.writeBytes("exit\n");
-            os.flush();
-            int code = process.waitFor();
-            return code == 0;
+            Process process = startRootShell(command);
+            readOutput(process);
+            return process.waitFor() == 0;
         } catch (Throwable t) {
             return false;
         }
@@ -28,26 +42,12 @@ public class ShellUtils {
     public static void runRootCommandAsync(final String command, final Callback callback) {
         new Thread(() -> {
             try {
-                Process process = Runtime.getRuntime().exec("su");
-                DataOutputStream os = new DataOutputStream(process.getOutputStream());
-                os.writeBytes(command + "\n");
-                os.flush();
-                os.writeBytes("exit\n");
-                os.flush();
-                BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line).append("\n");
-                }
+                Process process = startRootShell(command);
+                String output = readOutput(process);
                 int code = process.waitFor();
-                if (callback != null) {
-                    callback.onComplete(code == 0, sb.toString().trim());
-                }
+                if (callback != null) callback.onComplete(code == 0, output);
             } catch (Throwable t) {
-                if (callback != null) {
-                    callback.onComplete(false, t.getMessage());
-                }
+                if (callback != null) callback.onComplete(false, t.getMessage());
             }
         }).start();
     }

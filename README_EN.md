@@ -8,7 +8,14 @@
 
 An LSPosed module for **OriginOS 5 / OriginOS 6** devices. It extends system features and adds interface customization. Based on [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) by **NeFaniZzz**.
 
-> Status: `0.1.0 beta` (some experimental features are marked as unstable in the app).
+> Version: `1.0.4` (some experimental features are marked as unstable in the app).
+
+## New in 1.0.4
+- New interface: monochrome style, light, dark and system themes, 6 colors, favorite modules on Home.
+- Liquid Glass is gone from the app's own screens; the glass on the home screen (icons, widgets, dock) stays.
+- Beta: liquid glass under the widgets of any app; the widget stack pages with a swipe.
+- Lane player: island, like from the island, lyrics.
+- Security fixes (commands from a theme file, open receivers), see [docs/AUDIT_FIXES.md](docs/AUDIT_FIXES.md).
 
 ## Features
 
@@ -105,4 +112,4 @@ NeOrigin Non-Commercial License, see [LICENSE](LICENSE). Derivative works must c
 
 ---
 
-NeOrbit is based on [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) by **NeFaniZzz**. The Liquid Glass effects come from [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by **Kyant0** (Apache-2.0, [license text](third_party/AndroidLiquidGlass-LICENSE.txt)).
+NeOrbit is based on [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) by **NeFaniZzz**. Versions up to 1.0.3 used, in the app interface, [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by **Kyant0** (Apache-2.0, [license text](third_party/AndroidLiquidGlass-LICENSE.txt)).

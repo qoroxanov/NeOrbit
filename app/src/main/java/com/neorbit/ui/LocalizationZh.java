@@ -35,7 +35,17 @@ final class LocalizationZh {
         m.put("link_about", "关于  ›");
         m.put("status_online_title", "模块已激活");
         m.put("status_online_sub", "通过 LSPosed 运行");
-        m.put("section_available_modules", "快捷入口");
+        m.put("section_available_modules", "精选模块");
+        m.put("settings_custom_section", "界面个性化");
+        m.put("settings_accent", "界面颜色");
+        m.put("accent_mono", "黑白");
+        m.put("accent_blue", "蓝色");
+        m.put("accent_green", "绿色");
+        m.put("accent_orange", "橙色");
+        m.put("accent_pink", "粉色");
+        m.put("accent_violet", "紫色");
+        m.put("home_status_label", "模块状态");
+        m.put("home_edit", "编辑");
         m.put("section_active_tweaks", "已启用的调整");
         m.put("section_modules", "NeOrbit 模块目录");
         m.put("mod_island_desc", "将第三方播放器和实时活动加入灵动岛");

@@ -76,6 +76,7 @@ public class DynamicIslandScreen {
             {"Poweramp", "com.maxmpz.audioplayer"},
             {"YouTube Music", "com.google.android.apps.youtube.music"},
             {"Spotify", "com.spotify.music"},
+            {"Lane", "com.kugou.viper"},
             {"Яндекс Музыка", "ru.yandex.music"},
             {"VK Музыка", "com.vkontakte.android"},
             {"Telegram", "org.telegram.messenger"},
@@ -170,72 +171,67 @@ public class DynamicIslandScreen {
 
     // 0. MAIN HUB SCREEN
     private static void buildHubScreen(Context context, LinearLayout container, SharedPreferences prefs, Runnable onSettingsChanged) {
-        LinearLayout header = new LinearLayout(context);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(0, 0, 0, UiHelper.dp(context, 18));
+        LinearLayout preview = UiHelper.createCard(context);
+        int inner = UiHelper.dp(context, 18);
+        preview.setPadding(inner, UiHelper.dp(context, 8), inner, inner);
 
-        ImageView icon = new ImageView(context);
-        icon.setImageResource(R.drawable.ic_island);
-        icon.setBackgroundResource(R.drawable.bg_circle_badge);
-        icon.setPadding(UiHelper.dp(context, 10), UiHelper.dp(context, 10), UiHelper.dp(context, 10), UiHelper.dp(context, 10));
-        header.addView(icon, new LinearLayout.LayoutParams(UiHelper.dp(context, 48), UiHelper.dp(context, 48)));
+        LinearLayout previewHead = new LinearLayout(context);
+        previewHead.setGravity(Gravity.CENTER_VERTICAL);
+        TextView previewTitle = new TextView(context);
+        previewTitle.setText("LIVE PREVIEW");
+        previewTitle.setTextSize(11);
+        previewTitle.setTypeface(Typeface.MONOSPACE);
+        previewTitle.setLetterSpacing(0.08f);
+        previewTitle.setTextColor(context.getColor(R.color.text_secondary));
+        previewHead.addView(previewTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        com.neorbit.ui.glass.LiquidSwitch master = new com.neorbit.ui.glass.LiquidSwitch(context);
+        master.setChecked(prefs.getBoolean(ConfigConstants.KEY_ISLAND_ENABLED, true));
+        master.setContentDescription(Localization.get("island_title"));
+        master.setOnCheckedChangeListener(checked -> {
+            prefs.edit().putBoolean(ConfigConstants.KEY_ISLAND_ENABLED, checked).apply();
+            if (onSettingsChanged != null) onSettingsChanged.run();
+        });
+        previewHead.addView(master);
+        preview.addView(previewHead);
 
-        LinearLayout headerText = new LinearLayout(context);
-        headerText.setOrientation(LinearLayout.VERTICAL);
-        headerText.setPadding(UiHelper.dp(context, 14), 0, 0, 0);
-
-        TextView title = new TextView(context);
-        title.setText(Localization.get("island_title"));
-        title.setTextSize(20);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-        headerText.addView(title);
-
-        TextView subTitle = new TextView(context);
-        subTitle.setText(Localization.get("island_subtitle"));
-        subTitle.setTextSize(12);
-        subTitle.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
-        headerText.addView(subTitle);
-
-        header.addView(headerText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        container.addView(header);
-
-        FrameLayout preview = new FrameLayout(context);
-        preview.setBackgroundResource(R.drawable.bg_orbit_hero);
         LinearLayout pill = new LinearLayout(context);
-        pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(UiHelper.dp(context, 16), 0, UiHelper.dp(context, 16), 0);
+        pill.setPadding(UiHelper.dp(context, 14), 0, inner, 0);
         GradientDrawable pillBg = new GradientDrawable();
-        pillBg.setColor(context.getResources().getColor(R.color.bg_main, null));
-        pillBg.setCornerRadius(UiHelper.dp(context, 26));
-        pillBg.setStroke(UiHelper.dp(context, 1),
-                context.getResources().getColor(R.color.accent_mint_stroke, null));
+        pillBg.setColor(0xFF111216);
+        pillBg.setCornerRadius(UiHelper.dp(context, 30));
         pill.setBackground(pillBg);
-        TextView musicIcon = new TextView(context);
-        musicIcon.setText("♫");
-        musicIcon.setTextSize(22);
-        musicIcon.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        pill.addView(musicIcon);
-        TextView previewLabel = new TextView(context);
-        previewLabel.setText(Localization.get("app_name"));
-        previewLabel.setTextSize(15);
-        previewLabel.setTypeface(Typeface.DEFAULT_BOLD);
-        previewLabel.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-        previewLabel.setPadding(UiHelper.dp(context, 10), 0, UiHelper.dp(context, 18), 0);
-        pill.addView(previewLabel);
+        View art = new View(context);
+        GradientDrawable artBg = new GradientDrawable();
+        artBg.setColor(Color.WHITE);
+        artBg.setCornerRadius(UiHelper.dp(context, 14));
+        art.setBackground(artBg);
+        pill.addView(art, new LinearLayout.LayoutParams(UiHelper.dp(context, 46), UiHelper.dp(context, 46)));
+        LinearLayout track = new LinearLayout(context);
+        track.setOrientation(LinearLayout.VERTICAL);
+        track.setPadding(UiHelper.dp(context, 12), 0, UiHelper.dp(context, 12), 0);
+        TextView song = new TextView(context);
+        song.setText(Localization.get("app_name"));
+        song.setTextSize(14);
+        song.setTypeface(Typeface.DEFAULT_BOLD);
+        song.setTextColor(Color.WHITE);
+        track.addView(song);
+        TextView author = new TextView(context);
+        author.setText(Localization.get("island_title"));
+        author.setTextSize(12);
+        author.setTextColor(0xFFA3A8B0);
+        track.addView(author);
+        pill.addView(track, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView pause = new TextView(context);
-        pause.setText("Ⅱ");
-        pause.setTextSize(18);
-        pause.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+        pause.setText("\u275A\u275A");
+        pause.setTextSize(15);
+        pause.setTextColor(Color.WHITE);
         pill.addView(pause);
-        preview.addView(pill, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, UiHelper.dp(context, 48), Gravity.CENTER));
-        LinearLayout.LayoutParams previewParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 114));
-        previewParams.bottomMargin = UiHelper.dp(context, 12);
-        container.addView(preview, previewParams);
+        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 76));
+        pillLp.topMargin = UiHelper.dp(context, 4);
+        preview.addView(pill, pillLp);
+        container.addView(preview);
 
         UiHelper.addSectionHeader(context, container, Localization.get("island_sec_media"));
         LinearLayout cardMedia = UiHelper.createCard(context);
@@ -391,7 +387,7 @@ public class DynamicIslandScreen {
 
         TextView tvReboot = new TextView(context);
         tvReboot.setText(Localization.get("btn_restart_systemui"));
-        tvReboot.setTextColor(android.graphics.Color.WHITE);
+        tvReboot.setTextColor(context.getColor(R.color.text_primary));
         tvReboot.setTypeface(null, android.graphics.Typeface.BOLD);
         tvReboot.setTextSize(15);
         rebootBtn.addView(tvReboot);
@@ -1235,7 +1231,7 @@ public class DynamicIslandScreen {
         GradientDrawable artBg = new GradientDrawable();
         artBg.setShape(GradientDrawable.RECTANGLE);
         artBg.setCornerRadius(UiHelper.dp(context, 10));
-        artBg.setColor(Color.parseColor("#251D3C"));
+        artBg.setColor(Color.parseColor("#2A2D33"));
         albumArt.setBackground(artBg);
 
         ImageView albumIcon = new ImageView(context);
@@ -1262,7 +1258,7 @@ public class DynamicIslandScreen {
         TextView tvArtist = new TextView(context);
         tvArtist.setText(Localization.get("island_bg_mock_artist"));
         tvArtist.setTextSize(11);
-        tvArtist.setTextColor(Color.parseColor("#938DB1"));
+        tvArtist.setTextColor(Color.parseColor("#A3A8B0"));
         tvArtist.setSingleLine(true);
         tvArtist.setPadding(0, UiHelper.dp(context, 2), 0, 0);
         textCol.addView(tvArtist);
@@ -1310,7 +1306,7 @@ public class DynamicIslandScreen {
         GradientDrawable pbDraw = new GradientDrawable();
         pbDraw.setShape(GradientDrawable.RECTANGLE);
         pbDraw.setCornerRadius(UiHelper.dp(context, 2));
-        pbDraw.setColor(Color.parseColor("#494267"));
+        pbDraw.setColor(Color.parseColor("#3A3D44"));
         progressBg.setBackground(pbDraw);
         LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 3));
         pblp.topMargin = UiHelper.dp(context, 10);

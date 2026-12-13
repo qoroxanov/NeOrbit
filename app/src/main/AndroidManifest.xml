@@ -73,11 +73,12 @@
             android:excludeFromRecents="true"
             android:windowSoftInputMode="stateVisible|adjustNothing" />
 
-        <!-- ColorOS-style call screen, started from the incallui hook; the system screen stays underneath as the fallback. -->
+        <!-- ColorOS-style call screen, started from the incallui hook (the permission keeps other apps out); the system screen stays underneath as the fallback. -->
         <activity
             android:name=".ui.CallScreenActivity"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
             android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
             android:taskAffinity=""

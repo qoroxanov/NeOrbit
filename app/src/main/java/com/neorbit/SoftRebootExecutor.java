@@ -20,22 +20,32 @@ public class SoftRebootExecutor {
         // 1. Non-interactive: su -c "cmd"  (works on Magisk & KernelSU)
         for (String bin : new String[]{"su", "/system/bin/su", "/system/xbin/su"}) {
             try {
-                Process p = Runtime.getRuntime().exec(new String[]{bin, "-c", command});
+                Process p = new ProcessBuilder(bin, "-c", command).redirectErrorStream(true).start();
+                drain(p);
                 int code = p.waitFor();
                 if (code == 0) return true;
             } catch (Throwable ignored) {}
         }
         // 2. Interactive: pipe the command into `su` stdin
         try {
-            Process p = Runtime.getRuntime().exec("su");
+            Process p = new ProcessBuilder("su").redirectErrorStream(true).start();
             DataOutputStream os = new DataOutputStream(p.getOutputStream());
             os.writeBytes(command + "\n");
             os.flush();
             os.writeBytes("exit\n");
             os.flush();
+            drain(p);
             return p.waitFor() == 0;
         } catch (Throwable ignored) {}
         return false;
+    }
+
+    /** An unread pipe fills up and freezes the process. */
+    private static void drain(Process p) throws java.io.IOException {
+        byte[] buffer = new byte[4096];
+        try (java.io.InputStream in = p.getInputStream()) {
+            while (in.read(buffer) != -1) { }
+        }
     }
 
     /** Quick check whether the app can actually obtain uid 0. */

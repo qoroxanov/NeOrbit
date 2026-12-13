@@ -73,7 +73,7 @@ public class AppBackgroundInstaller {
             // Also provide fallback file in /data/local/tmp with full read permissions
             script.append("mkdir -p /data/local/tmp 2>/dev/null; chmod 755 /data/local/tmp 2>/dev/null\n");
             script.append("cp -f '").append(bgFile.getAbsolutePath()).append("' /data/local/tmp/neorigin_app_bg.png 2>/dev/null || true\n");
-            script.append("chmod 666 /data/local/tmp/neorigin_app_bg.png 2>/dev/null || true\n");
+            script.append("chmod 644 /data/local/tmp/neorigin_app_bg.png 2>/dev/null || true\n");
 
             // Restart affected apps so they pick up the new background cleanly
             if (targetSettings) {

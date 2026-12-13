@@ -24,10 +24,20 @@ import com.neorbit.ui.glass.LiquidSwitch;
 
 public class SettingsScreen {
 
-    public static final String PREF_THEME = "pref_theme"; // Legacy preference; the app now uses dark mode only.
+    public static final String PREF_THEME = "pref_theme"; // Legacy preference, ignored: old builds forced "dark" into it.
+    public static final String PREF_UI_THEME = "ui_theme"; // "system", "light", "dark"
+    public static final String PREF_ACCENT = "ui_accent";   // "mono" or a key of ACCENTS
+    private static final String[] ACCENTS = {"mono", "blue", "green", "orange", "pink", "violet"};
+    private static final int[] ACCENT_STYLES = {R.style.Accent, R.style.Accent_Blue, R.style.Accent_Green,
+            R.style.Accent_Orange, R.style.Accent_Pink, R.style.Accent_Violet};
+    private static final int[] ACCENT_COLORS = {0, 0xFF3B5BFF, 0xFF0F9F6E, 0xFFE5651F, 0xFFD93A7C, 0xFF7C4DFF};
+
+    public static int accentStyle(String key) {
+        int i = java.util.Arrays.asList(ACCENTS).indexOf(key);
+        return ACCENT_STYLES[Math.max(i, 0)];
+    }
+
     public static final String PREF_LANG = "pref_lang";   // "ru", "en"
-    public static final String PREF_NAV_GLASS = "pref_nav_glass";
-    public static final String PREF_UI_MATERIAL = "pref_ui_material"; // boolean, Material Design instead of Liquid Glass (default false)
 
     public static void build(MainActivity activity, LinearLayout container, SharedPreferences prefs, Runnable onAboutClick) {
         container.removeAllViews();
@@ -59,7 +69,7 @@ public class SettingsScreen {
         identityText.addView(appTitle);
 
         TextView appSub = new TextView(activity);
-        appSub.setText("OriginOS 7");
+        appSub.setText(osName());
         appSub.setTextSize(13);
         appSub.setTextColor(activity.getResources().getColor(R.color.text_secondary, null));
         appSub.setPadding(0, UiHelper.dp(activity, 2), 0, 0);
@@ -76,57 +86,7 @@ public class SettingsScreen {
         langCard.addView(LanguageScreen.row(activity, Localization.getLanguage(), true, true, v -> activity.showScreen(16)));
         container.addView(langCard);
 
-        UiHelper.addSectionHeader(activity, container, Localization.get("settings_appearance_section"));
-        LinearLayout glassCard = UiHelper.createCard(activity);
-        LinearLayout glassRow = new LinearLayout(activity);
-        glassRow.setOrientation(LinearLayout.HORIZONTAL);
-        glassRow.setGravity(Gravity.CENTER_VERTICAL);
-        glassRow.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 14),
-                UiHelper.dp(activity, 16), UiHelper.dp(activity, 14));
-        LinearLayout glassText = new LinearLayout(activity);
-        glassText.setOrientation(LinearLayout.VERTICAL);
-        TextView glassTitle = new TextView(activity);
-        glassTitle.setText(Localization.get("settings_nav_glass_title"));
-        glassTitle.setTextColor(activity.getResources().getColor(R.color.text_primary, null));
-        glassTitle.setTextSize(14);
-        glassTitle.setTypeface(null, Typeface.BOLD);
-        glassText.addView(glassTitle);
-        TextView glassDesc = new TextView(activity);
-        glassDesc.setText(Localization.get("settings_nav_glass_desc"));
-        glassDesc.setTextColor(activity.getResources().getColor(R.color.text_secondary, null));
-        glassDesc.setTextSize(12);
-        glassText.addView(glassDesc);
-        glassRow.addView(glassText, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        LiquidSwitch glassSwitch = new LiquidSwitch(activity);
-        glassSwitch.setChecked(prefs.getBoolean(PREF_NAV_GLASS, true));
-        glassSwitch.setContentDescription(Localization.get("settings_nav_glass_title"));
-        glassSwitch.setOnCheckedChangeListener(enabled -> {
-            prefs.edit().putBoolean(PREF_NAV_GLASS, enabled).apply();
-            activity.setNavigationGlassEnabled(enabled);
-        });
-        glassRow.addView(glassSwitch);
-        glassRow.setOnClickListener(v -> glassSwitch.toggle());
-        // Material Design replaces the glass look everywhere, so this switch has nothing to do while it is chosen
-        if (prefs.getBoolean(PREF_UI_MATERIAL, false)) {
-            glassSwitch.setEnabled(false);
-            glassRow.setEnabled(false);
-            glassRow.setOnClickListener(null);
-            glassRow.setAlpha(0.45f);
-        }
-        glassCard.addView(glassRow);
-        container.addView(glassCard);
-
-        // The design choice: Liquid Glass or plain Material Design (buttons, sliders, cards, switches, bottom bar).
-        UiHelper.addSectionHeader(activity, container, Localization.get("settings_design_section"));
-        LinearLayout designCard = UiHelper.createCard(activity);
-        final boolean material = prefs.getBoolean(PREF_UI_MATERIAL, false);
-        UiHelper.createSelectableRow(activity, designCard, Localization.get("design_glass"), Localization.get("design_glass_d"),
-                !material, v -> { if (material) setDesign(activity, prefs, false); });
-        UiHelper.addDivider(activity, designCard);
-        UiHelper.createSelectableRow(activity, designCard, Localization.get("design_material"), Localization.get("design_material_d"),
-                material, v -> { if (!material) setDesign(activity, prefs, true); });
-        container.addView(designCard);
+        addCustomization(activity, container, prefs);
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_system_section"));
         LinearLayout sysCard = UiHelper.createCard(activity);
@@ -147,7 +107,7 @@ public class SettingsScreen {
         TextView tvCoreStatus = new TextView(activity);
         if (isActive) {
             tvCoreStatus.setText(Localization.get("core_active", ver));
-            tvCoreStatus.setTextColor(activity.getResources().getColor(R.color.accent_mint, null));
+            tvCoreStatus.setTextColor(com.neorbit.ui.UiHelper.accent(activity));
         } else if (isInstalled) {
             tvCoreStatus.setText(Localization.get("core_pending") + " (" + ver + ")");
             tvCoreStatus.setTextColor(activity.getResources().getColor(R.color.accent_amber, null));
@@ -252,7 +212,9 @@ public class SettingsScreen {
     }
 
     public static void applyTheme(String theme) {
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        AppCompatDelegate.setDefaultNightMode("light".equals(theme) ? AppCompatDelegate.MODE_NIGHT_NO
+                : "dark".equals(theme) ? AppCompatDelegate.MODE_NIGHT_YES
+                : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
     }
 
     public static void applyLanguage(String lang) {
@@ -262,9 +224,65 @@ public class SettingsScreen {
         } catch (Throwable ignored) {}
     }
 
-    private static void setDesign(MainActivity activity, SharedPreferences prefs, boolean material) {
-        prefs.edit().putBoolean(PREF_UI_MATERIAL, material).apply();
-        com.neorbit.ui.glass.UiDesign.setMaterial(material);
-        activity.recreate(); // cards are drawn at build time, so rebuild every screen with the new look
+    private static void addCustomization(MainActivity activity, LinearLayout container, SharedPreferences prefs) {
+        UiHelper.addSectionHeader(activity, container, Localization.get("settings_custom_section").toUpperCase());
+        LinearLayout card = UiHelper.createCard(activity);
+        String theme = prefs.getString(PREF_UI_THEME, "system");
+        for (String key : new String[]{"system", "light", "dark"}) {
+            UiHelper.createSelectableRow(activity, card, Localization.get("theme_" + key), null, key.equals(theme), v -> {
+                prefs.edit().putString(PREF_UI_THEME, key).apply();
+                applyTheme(key); // recreates the activity when the look changes
+                build(activity, container, prefs, () -> activity.showScreen(8));
+            });
+        }
+        UiHelper.addDivider(activity, card);
+
+        TextView label = new TextView(activity);
+        label.setText(Localization.get("settings_accent"));
+        label.setTextSize(15);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setTextColor(activity.getColor(R.color.text_primary));
+        label.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 14), UiHelper.dp(activity, 16), 0);
+        card.addView(label);
+
+        LinearLayout dots = new LinearLayout(activity);
+        dots.setPadding(UiHelper.dp(activity, 8), UiHelper.dp(activity, 8), UiHelper.dp(activity, 8), UiHelper.dp(activity, 12));
+        String accent = prefs.getString(PREF_ACCENT, "mono");
+        for (int i = 0; i < ACCENTS.length; i++) {
+            final String key = ACCENTS[i];
+            TextView dot = new TextView(activity);
+            dot.setGravity(Gravity.CENTER);
+            dot.setText(key.equals(accent) ? "\u2713" : "");
+            dot.setTextSize(18);
+            dot.setTextColor(i == 0 ? activity.getColor(R.color.bg_main) : 0xFFFFFFFF);
+            android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+            circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            circle.setColor(i == 0 ? activity.getColor(R.color.text_primary) : ACCENT_COLORS[i]);
+            dot.setBackground(circle);
+            dot.setContentDescription(Localization.get("accent_" + key));
+            dot.setSelected(key.equals(accent));
+            dot.setOnClickListener(v -> {
+                prefs.edit().putString(PREF_ACCENT, key).apply();
+                activity.recreate();
+            });
+            android.widget.FrameLayout cell = new android.widget.FrameLayout(activity);
+            cell.addView(dot, new android.widget.FrameLayout.LayoutParams(
+                    UiHelper.dp(activity, 40), UiHelper.dp(activity, 40), Gravity.CENTER));
+            dots.addView(cell, new LinearLayout.LayoutParams(0, UiHelper.dp(activity, 48), 1f));
+        }
+        card.addView(dots);
+        container.addView(card);
+    }
+
+    /** The vendor skin the phone reports, or plain Android. */
+    static String osName() {
+        try {
+            java.lang.reflect.Method get = Class.forName("android.os.SystemProperties").getMethod("get", String.class);
+            String origin = (String) get.invoke(null, "ro.vivo.os.build.display.id");
+            if (!origin.isEmpty()) return origin;
+            String color = (String) get.invoke(null, "ro.build.version.oplusrom");
+            if (!color.isEmpty()) return "ColorOS " + color.replaceFirst("^V", "");
+        } catch (Throwable ignored) { }
+        return "Android " + android.os.Build.VERSION.RELEASE;
     }
 }

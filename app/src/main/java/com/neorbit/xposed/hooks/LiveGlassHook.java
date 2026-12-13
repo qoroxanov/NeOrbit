@@ -58,7 +58,7 @@ public class LiveGlassHook {
      */
     private static void tint(View v) {
         boolean icon = isA(v, "com.bbk.launcher2.icon.ItemIcon") || isA(v, "com.bbk.launcher2.folder.OriginFolderIcon");
-        boolean widget = !icon && v instanceof android.appwidget.AppWidgetHostView;
+        boolean widget = !icon && v instanceof android.appwidget.AppWidgetHostView && !GlassWidgetHook.enabled();
         if (!icon && !widget) return;
         Bundle cfg = ConfigReader.getConfig(null);
         if (cfg == null || !cfg.getBoolean(icon ? ConfigConstants.KEY_OOS7_TINT_ICONS : ConfigConstants.KEY_OOS7_TINT_WIDGETS, false)) return;
@@ -91,7 +91,7 @@ public class LiveGlassHook {
         return hit;
     }
 
-    private static void apply(View v, int styleSetting) {
+    static void apply(View v, int styleSetting) {
         if (v.getTag(TAG_APPLIED) != null) return; // already glassed: re-attach must not stack another layer
         v.setTag(TAG_APPLIED, Boolean.TRUE);
         final GlassSpec spec = GlassSpec.build(v.getContext(), styleSetting);

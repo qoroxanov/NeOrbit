@@ -45,10 +45,11 @@ final class LyricsIsland {
     private static final String TAG = "NeOrbit-Lyrics";
     private static final String YANDEX = "ru.yandex.music";
     private static final String SPOTIFY = "com.spotify.music";
+    private static final String LANE = "com.kugou.viper"; // Lane installs itself under KuGou's package name
 
-    /** Players we show lyrics for: Yandex (own text first, LRCLIB as fallback) and Spotify (LRCLIB). */
+    /** Players we show lyrics for: Yandex (own text first, LRCLIB as fallback), Spotify and Lane (LRCLIB). */
     private static boolean lyricsPkg(Object pkg) {
-        return YANDEX.equals(pkg) || SPOTIFY.equals(pkg);
+        return YANDEX.equals(pkg) || SPOTIFY.equals(pkg) || LANE.equals(pkg);
     }
 
     private static MediaController controllerFor(String pkg) {

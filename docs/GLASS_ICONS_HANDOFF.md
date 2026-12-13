@@ -1,7 +1,7 @@
 # NeOrbit: стеклянные иконки и живое стекло (передача задачи)
 
 ## Где работать
-- Репозиторий: `C:\Users\qorox\Desktop\NeOrbit`, рабочая копия этой задачи: `C:\Users\qorox\Desktop\NeOrbit-glass`
+- Репозиторий: `<путь>\NeOrbit`, рабочая копия этой задачи: `<путь>\NeOrbit-glass`
 - Ветка: `feature/oos7-live-glass`, последний коммит по коду `83e90f5`. **Ничего не запушено, без разрешения не пушить.**
 - Пакет `com.neorbit` (LSPosed/Vector модуль + приложение), телефон vivo V2502DA, OriginOS 7, лаунчер `com.bbk.launcher2`.
 
@@ -32,9 +32,9 @@
 
 ## Сборка и установка
 ```powershell
-cd C:\Users\qorox\Desktop\NeOrbit-glass
+cd <путь>\NeOrbit-glass
 ./gradlew.bat assembleRelease
-adb -s 10AG3D1GH1004PN install -r app/build/outputs/apk/release/app-release.apk
+adb -s <серийный номер> install -r app/build/outputs/apk/release/app-release.apk
 ```
 `mergeDexRelease FAILED` — файл занят, подождать 10 секунд и повторить. Проверять, что в выводе `BUILD SUCCESSFUL`,
 иначе установится прошлый APK.

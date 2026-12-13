@@ -17,6 +17,43 @@ import com.neorbit.ui.glass.LiquidTextButton;
 
 public class UiHelper {
 
+    private static int themed(Context context, int attr) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        context.getTheme().resolveAttribute(attr, value, true);
+        return value.data;
+    }
+
+    /** The interface color chosen in Settings. */
+    public static int accent(Context context) {
+        return themed(context, androidx.appcompat.R.attr.colorPrimary);
+    }
+
+    public static int onAccent(Context context) {
+        return themed(context, com.google.android.material.R.attr.colorOnPrimary);
+    }
+
+    public static int panel(Context context) {
+        return themed(context, R.attr.neoPanel);
+    }
+
+    /** Material "emphasized decelerate": quick start, long soft landing. */
+    public static final android.view.animation.Interpolator EASE =
+            new android.view.animation.PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
+
+    /** The view sinks a little while it is held. */
+    public static void pressable(View view) {
+        android.animation.StateListAnimator states = new android.animation.StateListAnimator();
+        for (boolean pressed : new boolean[]{true, false}) {
+            float to = pressed ? 0.96f : 1f;
+            android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofPropertyValuesHolder(view,
+                    android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, to),
+                    android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, to));
+            a.setDuration(pressed ? 90 : 220);
+            states.addState(pressed ? new int[]{android.R.attr.state_pressed} : new int[0], a);
+        }
+        view.setStateListAnimator(states);
+    }
+
     public static int dp(Context context, float value) {
         float density = context.getResources().getDisplayMetrics().density;
         return (int) (value * density + 0.5f);
@@ -38,7 +75,7 @@ public class UiHelper {
             bg.setCornerRadius(dp(c, 28));
             d.getWindow().setBackgroundDrawable(bg);
             int primary = c.getResources().getColor(R.color.text_primary, null);
-            int accent = c.getResources().getColor(R.color.accent_mint, null);
+            int accent = com.neorbit.ui.UiHelper.accent(c);
             TextView msg = d.findViewById(android.R.id.message);
             if (msg != null) msg.setTextColor(c.getResources().getColor(R.color.text_secondary, null));
             int titleId = c.getResources().getIdentifier("alertTitle", "id", "android");
@@ -51,24 +88,20 @@ public class UiHelper {
         } catch (Throwable ignored) { }
     }
 
-    /** The glass drawable, or its flat Material twin while Material Design is chosen. */
-    public static int glass(int glassRes, int materialRes) {
-        return com.neorbit.ui.glass.UiDesign.getMaterial() ? materialRes : glassRes;
-    }
+    public static int orb() { return R.drawable.bg_glass_orb; }
 
-    public static int orb() { return glass(R.drawable.bg_glass_orb, R.drawable.bg_glass_orb_material); }
+    public static int hero() { return R.drawable.bg_orbit_hero; }
 
-    public static int hero() { return glass(R.drawable.bg_orbit_hero, R.drawable.bg_orbit_hero_material); }
-
-    public static int inset() { return glass(R.drawable.bg_card_inset, R.drawable.bg_card_inset_material); }
+    public static int inset() { return R.drawable.bg_card_inset; }
 
     public static LinearLayout createCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(com.neorbit.ui.glass.UiDesign.getMaterial() ? R.drawable.bg_card_material : R.drawable.bg_card);
+        card.setBackgroundResource(R.drawable.bg_card);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(context, 14));
+        card.setElevation(dp(context, 2));
         card.setLayoutParams(lp);
         return card;
     }
@@ -76,7 +109,7 @@ public class UiHelper {
     public static LinearLayout createInsetCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(com.neorbit.ui.glass.UiDesign.getMaterial() ? R.drawable.bg_card_inset_material : R.drawable.bg_card_inset);
+        card.setBackgroundResource(R.drawable.bg_card_inset);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         card.setLayoutParams(lp);
@@ -88,7 +121,7 @@ public class UiHelper {
         tv.setText(text);
         tv.setTextSize(13);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+        tv.setTextColor(com.neorbit.ui.UiHelper.accent(context));
         tv.setLetterSpacing(0.08f);
         tv.setPadding(dp(context, 4), dp(context, 12), 0, dp(context, 8));
         parent.addView(tv);
@@ -171,30 +204,30 @@ public class UiHelper {
         clp.setMargins(0, 0, 0, dp(context, 10));
         card.setLayoutParams(clp);
         card.setRadius(dp(context, 18));
-        card.setCardElevation(dp(context, com.neorbit.ui.glass.UiDesign.getMaterial() ? 0 : 3));
-        final boolean flat = com.neorbit.ui.glass.UiDesign.getMaterial();
-        card.setStrokeWidth(flat ? 0 : dp(context, 1)); // Material Design: no glass edge
-        card.setStrokeColor(Color.parseColor("#8A8FA6F2"));
-        card.setCardBackgroundColor(Color.TRANSPARENT);
+        card.setCardElevation(dp(context, 2));
+        card.setStrokeWidth(dp(context, 1));
+        card.setStrokeColor(context.getColor(R.color.card_stroke));
+        card.setCardBackgroundColor(context.getColor(R.color.surface_card));
         card.setClipToOutline(true);
         if (onRowClick != null) {
             card.setClickable(true);
             card.setFocusable(true);
             card.setRippleColor(context.getResources().getColorStateList(R.color.accent_mint_ripple, null));
             card.setOnClickListener(onRowClick);
+            pressable(card);
         }
 
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(context, 16), dp(context, 15), dp(context, 16), dp(context, 15));
-        row.setBackgroundResource(glass(R.drawable.bg_glass_module, R.drawable.bg_glass_module_material));
+        row.setBackgroundResource(R.drawable.bg_glass_module);
 
         android.widget.FrameLayout iconFrame = new android.widget.FrameLayout(context);
         iconFrame.setBackgroundResource(orb());
         android.widget.ImageView iv = new android.widget.ImageView(context);
         iv.setImageResource(iconRes);
-        iv.setColorFilter(context.getResources().getColor(R.color.accent_mint, null));
+        iv.setColorFilter(com.neorbit.ui.UiHelper.accent(context));
         android.widget.FrameLayout.LayoutParams iconParams = new android.widget.FrameLayout.LayoutParams(
                 dp(context, 25), dp(context, 25), Gravity.CENTER);
         iconFrame.addView(iv, iconParams);
@@ -275,15 +308,14 @@ public class UiHelper {
 
     public static LiquidTextButton createPrimaryButton(Context context, String label) {
         LiquidTextButton button = createGlassButton(context, label);
-        button.setTint(context.getColor(R.color.accent_mint));
-        button.setTextColor(0xFF000000);
+        button.setTint(com.neorbit.ui.UiHelper.accent(context));
+        button.setTextColor(com.neorbit.ui.UiHelper.onAccent(context));
         return button;
     }
 
     private static void bindStateTag(TextView tv, boolean on) {
         tv.setText(Localization.get(on ? "state_on" : "state_off"));
-        tv.setTextColor(tv.getContext().getResources().getColor(
-                on ? R.color.accent_mint : R.color.text_muted, null));
+        tv.setTextColor((on ? accent(tv.getContext()) : tv.getContext().getColor(R.color.text_muted)));
     }
 
     public static LinearLayout createCategoryRow(Context context, LinearLayout parentCard, String iconEmoji,
@@ -418,7 +450,7 @@ public class UiHelper {
         tvTitle.setText(title);
         tvTitle.setTextSize(15);
         tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        tvTitle.setTextColor(isSelected ? context.getResources().getColor(R.color.accent_mint, null)
+        tvTitle.setTextColor(isSelected ? com.neorbit.ui.UiHelper.accent(context)
                                         : context.getResources().getColor(R.color.text_primary, null));
         textLayout.addView(tvTitle);
 
@@ -438,7 +470,7 @@ public class UiHelper {
             tvCheck.setText("✓");
             tvCheck.setTextSize(18);
             tvCheck.setTypeface(Typeface.DEFAULT_BOLD);
-            tvCheck.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+            tvCheck.setTextColor(com.neorbit.ui.UiHelper.accent(context));
             row.addView(tvCheck);
         }
 
@@ -452,7 +484,7 @@ public class UiHelper {
 
     public static View createBackButton(Context context, String label, Runnable onClick) {
         LiquidTextButton button = createGlassButton(context, "‹  " + label);
-        button.setTextColor(context.getColor(R.color.accent_mint));
+        button.setTextColor(com.neorbit.ui.UiHelper.accent(context));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(context, 8);
@@ -502,7 +534,7 @@ public class UiHelper {
         tvVal.setText(value + unit);
         tvVal.setTextSize(14);
         tvVal.setTypeface(Typeface.DEFAULT_BOLD);
-        tvVal.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+        tvVal.setTextColor(com.neorbit.ui.UiHelper.accent(context));
         topLayout.addView(tvVal);
 
         row.addView(topLayout);

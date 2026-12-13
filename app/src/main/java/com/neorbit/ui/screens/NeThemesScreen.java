@@ -95,7 +95,7 @@ public class NeThemesScreen {
             TextView tvAuthor = new TextView(context);
             tvAuthor.setText(String.format(Localization.get("themes_author"), sCurrentThemeInfo.author) + " • " + String.format(Localization.get("themes_version"), sCurrentThemeInfo.version));
             tvAuthor.setTextSize(13);
-            tvAuthor.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+            tvAuthor.setTextColor(com.neorbit.ui.UiHelper.accent(context));
             tvAuthor.setPadding(0, 0, 0, UiHelper.dp(context, 6));
             rowPick.addView(tvAuthor);
 

@@ -8,7 +8,14 @@
 
 LSPosed-модуль для устройств на базе **OriginOS 5 / OriginOS 6**: расширяет возможности системы и добавляет кастомизацию интерфейса. Основан на [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) от **NeFaniZzz**.
 
-> Статус: `0.1.0 beta` (некоторые экспериментальные функции помечены в приложении как нестабильные).
+> Версия: `1.0.4` (некоторые экспериментальные функции помечены в приложении как нестабильные).
+
+## Что нового в 1.0.4
+- Новый интерфейс: монохромный стиль, светлая, тёмная и системная темы, 6 цветов, избранные модули на главной.
+- Liquid Glass убран из интерфейса самого приложения; стекло на рабочем столе (значки, виджеты, док) осталось.
+- Бета: жидкое стекло под виджетами любых приложений; стек виджетов листается свайпом.
+- Плеер Lane: остров, лайк из острова, тексты песен.
+- Закрыты уязвимости (команды из файла темы, открытые приёмники), подробности в [docs/AUDIT_FIXES.md](docs/AUDIT_FIXES.md).
 
 ## Возможности
 
@@ -105,4 +112,4 @@ NeOrigin Non-Commercial License, см. [LICENSE](LICENSE). Производна�
 
 ---
 
-NeOrbit сделан на базе [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) от **NeFaniZzz**. Эффекты Liquid Glass — из [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) от **Kyant0** (Apache-2.0, [текст лицензии](third_party/AndroidLiquidGlass-LICENSE.txt)).
+NeOrbit сделан на базе [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) от **NeFaniZzz**. Версии до 1.0.3 включительно использовали в интерфейсе [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) от **Kyant0** (Apache-2.0, [текст лицензии](third_party/AndroidLiquidGlass-LICENSE.txt)).

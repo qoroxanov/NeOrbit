@@ -54,7 +54,7 @@ public class LanguageScreen {
         name.setText(Localization.nativeName(code));
         name.setTextSize(15);
         name.setTypeface(Typeface.DEFAULT_BOLD);
-        name.setTextColor(a.getResources().getColor(selected && !entry ? R.color.accent_mint : R.color.text_primary, null));
+        name.setTextColor((selected && !entry ? com.neorbit.ui.UiHelper.accent(a) : a.getColor(R.color.text_primary)));
         name.setPadding(UiHelper.dp(a, 14), 0, 0, 0);
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -63,7 +63,7 @@ public class LanguageScreen {
         end.setText(check ? "✓" : "›");
         end.setTextSize(check ? 18 : 22);
         end.setTypeface(Typeface.DEFAULT_BOLD);
-        end.setTextColor(a.getResources().getColor(check ? R.color.accent_mint : R.color.text_secondary, null));
+        end.setTextColor((check ? com.neorbit.ui.UiHelper.accent(a) : a.getColor(R.color.text_secondary)));
         row.addView(end);
         return row;
     }

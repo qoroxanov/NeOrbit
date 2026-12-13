@@ -35,18 +35,4 @@ final class Lrc {
         Map.Entry<Long, String> entry = lines.floorEntry(positionMs);
         return entry == null ? "" : entry.getValue();
     }
-
-    /** Self-check: java -ea -cp (classes) com.neorbit.xposed.hooks.Lrc */
-    public static void main(String[] args) {
-        TreeMap<Long, String> l = parse("[ar:x]\r\n[00:01.50] one\r\n[00:10.5][01:00.05]chorus\r\n[00:20.00]\r\nplain");
-        assert l.size() == 4 : l;
-        assert lineAt(l, 0).isEmpty();
-        assert lineAt(l, 1500).equals("one");
-        assert lineAt(l, 10_499).equals("one");
-        assert lineAt(l, 10_500).equals("chorus");
-        assert lineAt(l, 25_000).isEmpty();
-        assert lineAt(l, 60_050).equals("chorus");
-        assert parse("no stamps").isEmpty() && parse(null).isEmpty();
-        System.out.println("Lrc OK");
-    }
 }

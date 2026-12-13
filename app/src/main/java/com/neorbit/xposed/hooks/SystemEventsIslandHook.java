@@ -212,19 +212,19 @@ public class SystemEventsIslandHook {
         filter.addAction("android.bluetooth.device.extra.BATTERY_LEVEL");
         filter.addAction("com.android.bluetooth.btservice.action.BATTERY_LEVEL_CHANGED");
         filter.addAction("android.bluetooth.headset.action.VENDOR_SPECIFIC_HEADSET_EVENT");
-        filter.addAction(ACTION_TOGGLE_FLASHLIGHT);
-        filter.addAction(ACTION_FLASH_DOWN);
-        filter.addAction(ACTION_FLASH_UP);
-        filter.addAction(ACTION_COPY_OTP);
-        filter.addAction(ACTION_SHOW_LSPOSED_ISLAND);
+
+        // our own commands: only SystemUI and system_server may send them, both hold this permission
+        IntentFilter own = new IntentFilter();
+        own.addAction(ACTION_TOGGLE_FLASHLIGHT);
+        own.addAction(ACTION_FLASH_DOWN);
+        own.addAction(ACTION_FLASH_UP);
+        own.addAction(ACTION_COPY_OTP);
+        own.addAction(ACTION_SHOW_LSPOSED_ISLAND);
 
         try {
-            if (Build.VERSION.SDK_INT >= 33) {
-                // Must use Context.RECEIVER_EXPORTED (0x2) on Android 13+ to avoid SecurityException
-                sContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
-            } else {
-                sContext.registerReceiver(receiver, filter);
-            }
+            // exported, or Android 13+ rejects the registration
+            sContext.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
+            sContext.registerReceiver(receiver, own, "android.permission.STATUS_BAR_SERVICE", null, Context.RECEIVER_EXPORTED);
             XposedBridge.log(TAG + ": Successfully registered system event receivers with RECEIVER_EXPORTED");
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": Error registering broadcast receiver: " + t);

@@ -35,7 +35,17 @@ final class LocalizationUk {
         m.put("link_about", "Про програму  ›");
         m.put("status_online_title", "Модуль активний");
         m.put("status_online_sub", "Працює через LSPosed");
-        m.put("section_available_modules", "Швидкий доступ");
+        m.put("section_available_modules", "Вибрані модулі");
+        m.put("settings_custom_section", "Кастомізація інтерфейсу");
+        m.put("settings_accent", "Колір інтерфейсу");
+        m.put("accent_mono", "Монохром");
+        m.put("accent_blue", "Синій");
+        m.put("accent_green", "Зелений");
+        m.put("accent_orange", "Помаранчевий");
+        m.put("accent_pink", "Рожевий");
+        m.put("accent_violet", "Фіолетовий");
+        m.put("home_status_label", "Стан модуля");
+        m.put("home_edit", "змінити");
         m.put("section_active_tweaks", "АКТИВНІ ТВІКИ");
         m.put("section_modules", "Каталог модулів NeOrbit");
         m.put("mod_island_desc", "Додає сторонні плеєри та події в острів");

@@ -177,7 +177,19 @@ public class Localization {
         ru.put("status_online_sub", "Работает через LSPosed");
 
         // Home & Modules Section Headers
-        ru.put("section_available_modules", "Быстрый доступ");
+        ru.put("section_available_modules", "Избранные модули");
+        ru.put("settings_custom_section", "Кастомизация интерфейса");
+        ru.put("settings_accent", "Цвет интерфейса");
+        ru.put("accent_mono", "Монохром");
+        ru.put("accent_blue", "Синий");
+        ru.put("accent_green", "Зелёный");
+        ru.put("accent_orange", "Оранжевый");
+        ru.put("accent_pink", "Розовый");
+        ru.put("accent_violet", "Фиолетовый");
+        ru.put("glass_widgets_title", "Стеклянные виджеты");
+        ru.put("glass_widgets_desc", "Виджеты любых приложений на рабочем столе получают жидкое стекло, как значки. После переключения перезапустите лаунчер");
+        ru.put("home_status_label", "Статус модуля");
+        ru.put("home_edit", "изменить");
         ru.put("section_active_tweaks", "АКТИВНЫЕ ТВЕРКИ");
         ru.put("section_modules", "Каталог модулей NeOrbit");
 
@@ -962,7 +974,19 @@ public class Localization {
         en.put("status_online_sub", "Running through LSPosed");
 
         // Home & Modules Section Headers
-        en.put("section_available_modules", "Quick access");
+        en.put("section_available_modules", "Featured modules");
+        en.put("settings_custom_section", "Interface customization");
+        en.put("settings_accent", "Interface color");
+        en.put("accent_mono", "Monochrome");
+        en.put("accent_blue", "Blue");
+        en.put("accent_green", "Green");
+        en.put("accent_orange", "Orange");
+        en.put("accent_pink", "Pink");
+        en.put("accent_violet", "Violet");
+        en.put("glass_widgets_title", "Glass widgets");
+        en.put("glass_widgets_desc", "Widgets of any app on the home screen get liquid glass, like the icons. Restart the launcher after a change");
+        en.put("home_status_label", "Module status");
+        en.put("home_edit", "edit");
         en.put("section_active_tweaks", "ACTIVE TWEAKS");
         en.put("section_modules", "NeOrbit module catalog");
 
@@ -1745,7 +1769,17 @@ public class Localization {
         vi.put("status_disabled", "Đã tắt");
         vi.put("status_all_players", "Tất cả trình phát");
         vi.put("status_selective", "Chọn lọc");
-        vi.put("section_available_modules", "Truy cập nhanh");
+        vi.put("section_available_modules", "Mô-đun nổi bật");
+        vi.put("settings_custom_section", "Tùy biến giao diện");
+        vi.put("settings_accent", "Màu giao diện");
+        vi.put("accent_mono", "Đơn sắc");
+        vi.put("accent_blue", "Xanh dương");
+        vi.put("accent_green", "Xanh lá");
+        vi.put("accent_orange", "Cam");
+        vi.put("accent_pink", "Hồng");
+        vi.put("accent_violet", "Tím");
+        vi.put("home_status_label", "Trạng thái mô-đun");
+        vi.put("home_edit", "sửa");
         vi.put("section_active_tweaks", "TINH CHỈNH ĐANG HOẠT ĐỘNG");
         vi.put("section_modules", "Danh mục mô-đun NeOrbit");
         vi.put("mod_island_title", "Dynamic Island");
@@ -2338,7 +2372,6 @@ public class Localization {
         vi.put("debug_log_warn_title", "Bật ghi nhật ký?");
         vi.put("debug_log_warn_msg", "Ghi nhật ký làm máy tải thêm: mỗi thông báo trong hệ thống được ghi vào tệp, tốn thêm pin và bộ nhớ. Chỉ bật để tái hiện lỗi và gửi nhật ký cho nhà phát triển, sau đó tắt.");
         vi.put("debug_log_enable", "Bật");
-        vi.put("about_sec_thanks", "LỜI CẢM ƠN ĐẶC BIỆT");
         vi.put("about_sec_testers", "NGƯỜI THỬ NGHIỆM");
         vi.put("about_based_on", "Dựa trên");
         vi.put("about_tg_label", "Kênh Telegram chính thức");

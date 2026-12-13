@@ -35,7 +35,17 @@ final class LocalizationUz {
         m.put("link_about", "Dastur haqida  ›");
         m.put("status_online_title", "Modul faol");
         m.put("status_online_sub", "LSPosed orqali ishlamoqda");
-        m.put("section_available_modules", "Tezkor kirish");
+        m.put("section_available_modules", "Tanlangan modullar");
+        m.put("settings_custom_section", "Interfeysni sozlash");
+        m.put("settings_accent", "Interfeys rangi");
+        m.put("accent_mono", "Monoxrom");
+        m.put("accent_blue", "Ko‘k");
+        m.put("accent_green", "Yashil");
+        m.put("accent_orange", "To‘q sariq");
+        m.put("accent_pink", "Pushti");
+        m.put("accent_violet", "Binafsha");
+        m.put("home_status_label", "Modul holati");
+        m.put("home_edit", "tahrirlash");
         m.put("section_active_tweaks", "FAOL TWEAKLAR");
         m.put("section_modules", "NeOrbit modullari katalogi");
         m.put("mod_island_desc", "Orolga uchinchi tomon pleyerlari va hodisalarni qo'shadi");

@@ -2,8 +2,16 @@
 package com.neorbit.ui.neo
 
 import android.content.Context
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import android.util.AttributeSet
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,12 +19,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,23 +33,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.AbstractComposeView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-data class HomeTile(val screen: Int, val title: String, val desc: String)
+data class HomeTile(val screen: Int, val icon: Int, val title: String)
 
 /** status: 0 active, 1 core installed but not active yet, 2 core missing. */
 data class HomeState(
     val status: Int,
     val kicker: String,
     val title: String,
-    val pills: List<String>,
     val steps: List<String>,
     val sectionLabel: String,
-    val allLabel: String,
+    val editLabel: String,
     val tiles: List<HomeTile>,
 )
 
@@ -55,6 +66,7 @@ class NeoHomeView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     AbstractComposeView(context, attrs) {
     private val state = mutableStateOf<HomeState?>(null)
     var opener: ScreenOpener? = null
+    var onEdit: Runnable? = null
 
     fun setHomeState(s: HomeState) {
         state.value = s
@@ -63,7 +75,7 @@ class NeoHomeView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     @Composable
     override fun Content() {
         val s = state.value ?: return
-        NeoTheme { NeoHome(s) { opener?.open(it) } }
+        NeoTheme { NeoHome(s, { opener?.open(it) }) { onEdit?.run() } }
     }
 }
 
@@ -72,121 +84,73 @@ private val AMBER = Color(0xFFFFB020)
 private val RED = Color(0xFFFF5A6E)
 
 @Composable
-fun NeoHome(s: HomeState, open: (Int) -> Unit) {
+fun NeoHome(s: HomeState, open: (Int) -> Unit, edit: () -> Unit) {
     val c = LocalNeo.current
     Column(
-        Modifier.fillMaxSize().background(c.bg).dotGrid(c.dot).padding(20.dp, 20.dp, 20.dp, 28.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.fillMaxSize().background(c.bg).padding(20.dp, 8.dp, 20.dp, 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        StatusTile(s)
-        if (s.steps.isNotEmpty()) {
-            Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                s.steps.forEachIndexed { i, step ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        NeoText("0${i + 1}", NeoStyle.Label, 12, c.acc, Modifier.width(22.dp))
-                        NeoText(step, NeoStyle.Body, 15, c.ink)
-                    }
-                }
+        StatusCard(s)
+        s.steps.forEachIndexed { i, step ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                NeoText("0${i + 1}", NeoStyle.Label, 12, c.mut, Modifier.width(22.dp))
+                NeoText(step, NeoStyle.Body, 15, c.ink)
             }
         }
-        s.tiles.getOrNull(0)?.let { WideTile(it, open) }
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            s.tiles.drop(1).take(2).forEach { SmallTile(it, open, Modifier.weight(1f)) }
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             NeoText(s.sectionLabel, NeoStyle.Label, 12, c.mut, Modifier.weight(1f), maxLines = 1)
             NeoText(
-                s.allLabel + " →", NeoStyle.Label, 12, c.acc,
-                Modifier.clickable(role = Role.Button) { open(1) }.padding(start = 12.dp),
+                s.editLabel, NeoStyle.Label, 12, c.ink,
+                Modifier.clickable(role = Role.Button, onClick = edit).padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
             )
         }
+        s.tiles.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { ModuleCard(it, open, Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
+/** Black panel with the orbit motif; the dot is the only color on the screen. */
 @Composable
-private fun StatusTile(s: HomeState) {
+private fun StatusCard(s: HomeState) {
     val c = LocalNeo.current
     val dot = when (s.status) { 0 -> GREEN; 1 -> AMBER; else -> RED }
-    Box(Modifier.fillMaxWidth().hardTile(c.invBg, c.edge)) {
-        Canvas(Modifier.align(Alignment.TopEnd).offset(30.dp, (-30).dp).size(190.dp)) {
-            for (r in floatArrayOf(0.46f, 0.33f, 0.20f)) {
-                drawCircle(c.invFg.copy(alpha = 0.2f), size.width * r, style = Stroke(1.dp.toPx()))
+    Box(Modifier.fillMaxWidth().shadow(6.dp, RoundedCornerShape(28.dp)).background(c.panel)) {
+        Canvas(Modifier.matchParentSize()) {
+            val center = Offset(size.width - 48.dp.toPx(), size.height * 0.55f)
+            rotate(-18f, center) {
+                drawOval(
+                    c.onPanel.copy(alpha = 0.14f), center - Offset(110.dp.toPx(), 52.dp.toPx()),
+                    Size(220.dp.toPx(), 104.dp.toPx()), style = Stroke(1.dp.toPx()),
+                )
             }
+            drawCircle(c.onPanel.copy(alpha = 0.08f), 30.dp.toPx(), center, style = Stroke(2.dp.toPx()))
+            drawCircle(dot, 11.dp.toPx(), center)
         }
-        Box(Modifier.align(Alignment.TopEnd).padding(top = 26.dp, end = 42.dp).size(12.dp).background(dot, CircleShape))
-        Column(Modifier.padding(16.dp).heightIn(min = 136.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            NeoText(s.kicker, NeoStyle.Label, 12, c.invFg.copy(alpha = 0.75f), Modifier.padding(end = 56.dp), maxLines = 2)
-            Spacer(Modifier.height(20.dp))
-            Column {
-                NeoText(s.title, NeoStyle.Display, 38, c.invFg, maxLines = 2)
-                if (s.pills.isNotEmpty()) {
-                    Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        s.pills.forEach { p ->
-                            Box(Modifier.border(1.5.dp, c.invFg, RoundedCornerShape(20.dp)).padding(horizontal = 9.dp, vertical = 3.dp)) {
-                                NeoText(p, NeoStyle.Label, 12, c.invFg, maxLines = 1)
-                            }
-                        }
-                    }
-                }
-            }
+        Column(Modifier.padding(18.dp).heightIn(min = 120.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            NeoText(s.kicker, NeoStyle.Label, 12, c.onPanel.copy(alpha = 0.6f), maxLines = 2)
+            NeoText(s.title, NeoStyle.Display, 36, c.onPanel, Modifier.padding(top = 28.dp, end = 72.dp), maxLines = 3)
         }
     }
 }
 
 @Composable
-private fun WideTile(t: HomeTile, open: (Int) -> Unit) {
+private fun ModuleCard(t: HomeTile, open: (Int) -> Unit, modifier: Modifier) {
     val c = LocalNeo.current
-    val st = moduleStyle(t.screen)
-    Box(
-        Modifier.fillMaxWidth().height(146.dp).hardTile(st.color, c.edge)
-            .clickable(role = Role.Button) { open(t.screen) },
-    ) {
-        NeoIcon(st.icon, st.fg.copy(alpha = 0.16f), 110.dp, Modifier.align(Alignment.BottomEnd).offset(18.dp, 18.dp), 1.4f)
-        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                NeoIcon(st.icon, st.fg, 28.dp)
-                if (t.screen == 3) MiniIsland()
-            }
-            Column {
-                NeoText(t.title, NeoStyle.Title, 22, st.fg, maxLines = 1)
-                NeoText(t.desc, NeoStyle.Body, 13, st.fg.copy(alpha = 0.85f), Modifier.padding(top = 3.dp), maxLines = 2)
-            }
-        }
-    }
-}
-
-@Composable
-private fun SmallTile(t: HomeTile, open: (Int) -> Unit, modifier: Modifier) {
-    val c = LocalNeo.current
-    val st = moduleStyle(t.screen)
-    Box(
-        modifier.height(136.dp).hardTile(st.color, c.edge).clickable(role = Role.Button) { open(t.screen) },
-    ) {
-        NeoIcon(st.icon, st.fg.copy(alpha = 0.16f), 110.dp, Modifier.align(Alignment.BottomEnd).offset(18.dp, 18.dp), 1.4f)
-        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            NeoIcon(st.icon, st.fg, 28.dp)
-            Column {
-                NeoText(t.title, NeoStyle.Title, 18, st.fg, maxLines = 1)
-                NeoText(t.desc, NeoStyle.Body, 13, st.fg.copy(alpha = 0.85f), Modifier.padding(top = 3.dp), maxLines = 2)
-            }
-        }
-    }
-}
-
-/** Decorative miniature of the island on its tile. */
-@Composable
-private fun MiniIsland() {
+    val shape = RoundedCornerShape(22.dp)
+    val touch = remember { MutableInteractionSource() }
+    val pressed by touch.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.95f else 1f, label = "press")
     Row(
-        Modifier.width(132.dp).height(34.dp).clip(RoundedCornerShape(17.dp)).background(Color(0xFF101114)).padding(horizontal = 6.dp),
+        modifier.height(96.dp).graphicsLayer { scaleX = scale; scaleY = scale }.shadow(4.dp, shape).clip(shape).background(c.card)
+            .border(1.dp, c.stroke, shape)
+            .clickable(touch, LocalIndication.current, role = Role.Button) { open(t.screen) }.padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Box(Modifier.size(22.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFFFF4B2B)))
-        Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White))
-        Row(Modifier.padding(end = 6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
-            Box(Modifier.width(3.dp).height(8.dp).background(Color.White))
-            Box(Modifier.width(3.dp).height(14.dp).background(Color.White))
-            Box(Modifier.width(3.dp).height(10.dp).background(Color.White))
-        }
+        Image(painterResource(t.icon), null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(c.ink))
+        NeoText(t.title, NeoStyle.Title, 12, c.ink, maxLines = 2)
     }
 }

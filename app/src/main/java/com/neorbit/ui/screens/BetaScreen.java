@@ -96,6 +96,14 @@ public final class BetaScreen {
                 });
         container.addView(realCard);
 
+        LinearLayout widgetCard = UiHelper.createCard(context);
+        UiHelper.createSwitchRow(context, widgetCard, Localization.get("glass_widgets_title"), Localization.get("glass_widgets_desc"),
+                prefs.getBoolean(ConfigConstants.KEY_OOS7_GLASS_WIDGETS, false), (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_OOS7_GLASS_WIDGETS, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+        container.addView(widgetCard);
+
         addTintSection(activity, context, container, prefs, onSettingsChanged);
 
         LinearLayout iconsCard = UiHelper.createCard(context);
@@ -822,7 +830,7 @@ public final class BetaScreen {
                 t.setCompoundDrawables(icon, null, null, null);
                 t.setCompoundDrawablePadding((int) (12 * dens));
                 t.setTextColor(0xFFEDEDF4);
-                t.setCheckMarkTintList(android.content.res.ColorStateList.valueOf(context.getResources().getColor(R.color.accent_mint, null)));
+                t.setCheckMarkTintList(android.content.res.ColorStateList.valueOf(com.neorbit.ui.UiHelper.accent(context)));
                 t.setText(ri.loadLabel(pm));
                 return t;
             }

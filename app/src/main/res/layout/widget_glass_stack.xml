@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Glass card stack 2x2: card_root is the glass card, the stack inside pages through clock, battery and calendar.
-     The overlay carries the anchors on the real widget edges, the arrows page the stack. -->
+     The overlay carries the anchors on the real widget edges. A swipe (StackSwipeHook) or a tap pages the stack. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -10,14 +10,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- A plain ViewFlipper: the pages are added from code, so clicks work like on any widget
+        <!-- No in/out animation: a swipe arriving mid-animation left the old card drawn over the new one.
+             A plain ViewFlipper: the pages are added from code, so clicks work like on any widget
              (a collection adapter makes the launcher open the app on a tap). -->
         <ViewFlipper
             android:id="@+id/stack_view"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:inAnimation="@android:anim/fade_in"
-            android:outAnimation="@android:anim/fade_out" />
+            android:layout_height="match_parent" />
     </FrameLayout>
 
     <ImageView
@@ -25,24 +24,4 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY" />
-
-    <TextView
-        android:id="@+id/stack_prev"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_gravity="bottom|start"
-        android:gravity="center"
-        android:text="‹"
-        android:textColor="#CCFFFFFF"
-        android:textSize="28sp" />
-
-    <TextView
-        android:id="@+id/stack_next"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_gravity="bottom|end"
-        android:gravity="center"
-        android:text="›"
-        android:textColor="#CCFFFFFF"
-        android:textSize="28sp" />
 </FrameLayout>

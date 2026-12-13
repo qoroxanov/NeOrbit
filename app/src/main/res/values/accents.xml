@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Accent" />
+    <style name="Accent.Blue">
+        <item name="colorPrimary">#3B5BFF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorAccent">#3B5BFF</item>
+        <item name="android:colorAccent">#3B5BFF</item>
+        <item name="neoPanel">#3B5BFF</item>
+    </style>
+    <style name="Accent.Green">
+        <item name="colorPrimary">#0F9F6E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorAccent">#0F9F6E</item>
+        <item name="android:colorAccent">#0F9F6E</item>
+        <item name="neoPanel">#0F9F6E</item>
+    </style>
+    <style name="Accent.Orange">
+        <item name="colorPrimary">#E5651F</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorAccent">#E5651F</item>
+        <item name="android:colorAccent">#E5651F</item>
+        <item name="neoPanel">#E5651F</item>
+    </style>
+    <style name="Accent.Pink">
+        <item name="colorPrimary">#D93A7C</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorAccent">#D93A7C</item>
+        <item name="android:colorAccent">#D93A7C</item>
+        <item name="neoPanel">#D93A7C</item>
+    </style>
+    <style name="Accent.Violet">
+        <item name="colorPrimary">#7C4DFF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorAccent">#7C4DFF</item>
+        <item name="android:colorAccent">#7C4DFF</item>
+        <item name="neoPanel">#7C4DFF</item>
+    </style>
+</resources>

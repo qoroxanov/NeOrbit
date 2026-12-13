@@ -79,11 +79,8 @@ public class SoftRebootFrameworkHook {
                 }
             };
 
-            if (Build.VERSION.SDK_INT >= 33) {
-                context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
-            } else {
-                context.registerReceiver(receiver, filter);
-            }
+            // only system parts may restart the phone: the power menu holds this permission, ordinary apps cannot
+            context.registerReceiver(receiver, filter, "android.permission.STATUS_BAR_SERVICE", null, Context.RECEIVER_EXPORTED);
             sRegistered = true;
             XposedBridge.log(TAG + ": Successfully registered ACTION_SOFT_REBOOT receiver in system_server");
         } catch (Throwable t) {

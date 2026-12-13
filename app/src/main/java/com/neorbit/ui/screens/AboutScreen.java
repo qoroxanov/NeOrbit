@@ -2,7 +2,6 @@ package com.neorbit.ui.screens;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.view.Gravity;
@@ -36,14 +35,10 @@ public class AboutScreen {
             }
         });
 
-        // Orbital gradient shared with the dashboard.
+        // the same black panel as the status card on Home
         GradientDrawable heroBg = new GradientDrawable();
-        heroBg.setShape(GradientDrawable.RECTANGLE);
         heroBg.setCornerRadius(UiHelper.dp(context, 22));
-        heroBg.setColors(new int[]{Color.parseColor("#241853"), Color.parseColor("#251D45")});
-        heroBg.setOrientation(GradientDrawable.Orientation.TL_BR);
-        heroBg.setStroke(UiHelper.dp(context, 1),
-                context.getResources().getColor(R.color.accent_mint_stroke, null));
+        heroBg.setColor(UiHelper.panel(context));
         heroCard.setBackground(heroBg);
 
         // Right side: NeOrbit logo badge
@@ -52,7 +47,7 @@ public class AboutScreen {
         noEmblemImg.setClipToOutline(true);
         noEmblemImg.setScaleType(ImageView.ScaleType.FIT_CENTER);
         noEmblemImg.setAdjustViewBounds(true);
-        noEmblemImg.setAlpha(1.0f);
+        noEmblemImg.setColorFilter(context.getColor(R.color.on_panel));
 
         FrameLayout.LayoutParams emblemLp = new FrameLayout.LayoutParams(
                 UiHelper.dp(context, 130),
@@ -76,7 +71,7 @@ public class AboutScreen {
         TextView titleTv = new TextView(context);
         titleTv.setText("NeOrbit");
         titleTv.setTextSize(22);
-        titleTv.setTextColor(Color.WHITE);
+        titleTv.setTextColor(context.getColor(R.color.on_panel));
         titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
         textContent.addView(titleTv);
 
@@ -87,7 +82,7 @@ public class AboutScreen {
         } catch (Throwable ignored) {}
         versionTv.setText(String.format(com.neorbit.ui.Localization.get("about_version_format"), versionName));
         versionTv.setTextSize(13);
-        versionTv.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+        versionTv.setTextColor(context.getColor(R.color.on_panel));
         versionTv.setTypeface(null, android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams verLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -99,9 +94,10 @@ public class AboutScreen {
 
         // Subtitle: localized
         TextView subtitleTv = new TextView(context);
-        subtitleTv.setText(com.neorbit.ui.Localization.get("about_hero_subtitle"));
+        subtitleTv.setText(com.neorbit.ui.Localization.get("about_hero_subtitle")
+                .replace("OriginOS 7", SettingsScreen.osName()));
         subtitleTv.setTextSize(12);
-        subtitleTv.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
+        subtitleTv.setTextColor(0x99FFFFFF);
         textContent.addView(subtitleTv);
 
         FrameLayout.LayoutParams contentLp = new FrameLayout.LayoutParams(
@@ -122,7 +118,7 @@ public class AboutScreen {
         LinearLayout detailsCard = UiHelper.createCard(context);
 
         // Author
-        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_author_label"), "TG - Qoroxanov", context.getResources().getColor(R.color.accent_mint, null), null);
+        createRow(context, detailsCard, com.neorbit.ui.Localization.get("about_author_label"), "TG - Qoroxanov", com.neorbit.ui.UiHelper.accent(context), null);
         UiHelper.addDivider(context, detailsCard);
 
         // GitHub
@@ -153,7 +149,7 @@ public class AboutScreen {
         int statusColor;
         if (isActive) {
             statusText = com.neorbit.ui.Localization.get("about_core_active_val", coreVer);
-            statusColor = context.getResources().getColor(R.color.accent_mint, null);
+            statusColor = com.neorbit.ui.UiHelper.accent(context);
         } else {
             statusText = com.neorbit.ui.Localization.get("core_pending");
             statusColor = context.getResources().getColor(R.color.accent_amber, null);
@@ -186,7 +182,7 @@ public class AboutScreen {
                 });
         UiHelper.addDivider(context, detailsCard);
         createRow(context, detailsCard, com.neorbit.ui.Localization.get("debug_log_send"), "",
-                context.getResources().getColor(R.color.accent_mint, null), () -> shareLog(context));
+                com.neorbit.ui.UiHelper.accent(context), () -> shareLog(context));
 
         container.addView(detailsCard);
 

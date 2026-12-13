@@ -116,7 +116,7 @@ public class SystemFontScreen {
         tvCurLabel.setText(Localization.get("font_current_label"));
         tvCurLabel.setTextSize(11);
         tvCurLabel.setTypeface(Typeface.DEFAULT_BOLD);
-        tvCurLabel.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
+        tvCurLabel.setTextColor(com.neorbit.ui.UiHelper.accent(context));
         tvCurLabel.setLetterSpacing(0.05f);
         curFontRow.addView(tvCurLabel);
 
@@ -220,7 +220,7 @@ public class SystemFontScreen {
                 tvName.setText(item.name);
                 tvName.setTextSize(14);
                 tvName.setTypeface(Typeface.DEFAULT_BOLD);
-                tvName.setTextColor(isCurrent ? context.getResources().getColor(R.color.accent_mint, null)
+                tvName.setTextColor(isCurrent ? com.neorbit.ui.UiHelper.accent(context)
                         : context.getResources().getColor(R.color.text_primary, null));
                 textCol.addView(tvName);
 
@@ -235,7 +235,7 @@ public class SystemFontScreen {
 
                 // Action buttons: Apply & Delete
                 if (!isCurrent) {
-                    LiquidTextButton btnApply = createSmallButton(context, Localization.get("font_apply_btn"), context.getResources().getColor(R.color.accent_mint, null), () -> {
+                    LiquidTextButton btnApply = createSmallButton(context, Localization.get("font_apply_btn"), com.neorbit.ui.UiHelper.accent(context), () -> {
                         applyExistingFont(activity, container, prefs, item, onSettingsChanged);
                     });
                     row.addView(btnApply);
@@ -397,7 +397,7 @@ public class SystemFontScreen {
                     .putString(ConfigConstants.KEY_SYSTEM_FONT_PATH, "")
                     .apply();
 
-            ShellUtils.runRootCommand("rm -f " + ConfigConstants.FONT_GLOBAL_PATH);
+            ShellUtils.runRootCommandAsync("rm -f " + ConfigConstants.FONT_GLOBAL_PATH, null);
             if (onSettingsChanged != null) onSettingsChanged.run();
         }
 

@@ -315,6 +315,7 @@ public class ThemeInstaller {
             while (entries.hasMoreElements()) {
                 ZipEntry entry = entries.nextElement();
                 String name = entry.getName();
+                if (!ThemeNames.safeEntry(name)) continue;
                 String nameLower = name.toLowerCase();
 
                 // 1. Wallpaper
@@ -390,7 +391,8 @@ public class ThemeInstaller {
                     if (rawFontFileName.contains("/")) {
                         rawFontFileName = rawFontFileName.substring(rawFontFileName.lastIndexOf('/') + 1);
                     }
-                    if (rawFontFileName != null && !rawFontFileName.isEmpty() && !rawFontFileName.equals("VivoFont.ttf")) {
+                    rawFontFileName = ThemeNames.safeFileName(rawFontFileName);
+                    if (!rawFontFileName.isEmpty() && !rawFontFileName.equals("VivoFont.ttf")) {
                         File destRaw = new File(stageFonts, rawFontFileName);
                         copyFile(dest, destRaw);
                     }
@@ -440,7 +442,7 @@ public class ThemeInstaller {
         }
 
         // Compute theme ID and numeric configuration ID
-        String themeIdStr = themeInfo.rawId != null && !themeInfo.rawId.isEmpty() ? themeInfo.rawId : "1577096632924";
+        String themeIdStr = ThemeNames.safeId(themeInfo.rawId, "1577096632924");
         int numericConfigId = computeNumericConfigId(themeIdStr);
 
         // Also if font was applied, copy decrypted font into NeOrigin's system font manager and enable it!
@@ -566,16 +568,16 @@ public class ThemeInstaller {
             if (stagedFont.exists()) {
                 script.append("cp -f '").append(stagedFont.getAbsolutePath()).append("' /data/fonts/VivoFont.ttf\n");
                 script.append("cp -f '").append(stagedFont.getAbsolutePath()).append("' /data/vfonts/VivoFont.ttf 2>/dev/null || true\n");
-                script.append("chmod 666 /data/fonts/VivoFont.ttf\n");
-                script.append("chmod 666 /data/vfonts/VivoFont.ttf 2>/dev/null || true\n");
+                script.append("chmod 644 /data/fonts/VivoFont.ttf\n");
+                script.append("chmod 644 /data/vfonts/VivoFont.ttf 2>/dev/null || true\n");
 
                 if (rawFontFileName != null && !rawFontFileName.isEmpty() && !rawFontFileName.equals("VivoFont.ttf")) {
                     File stagedRawFont = new File(stageFonts, rawFontFileName);
                     if (stagedRawFont.exists()) {
                         script.append("cp -f '").append(stagedRawFont.getAbsolutePath()).append("' '/data/fonts/").append(rawFontFileName).append("'\n");
                         script.append("cp -f '").append(stagedRawFont.getAbsolutePath()).append("' '/data/vfonts/").append(rawFontFileName).append("' 2>/dev/null || true\n");
-                        script.append("chmod 666 '/data/fonts/").append(rawFontFileName).append("'\n");
-                        script.append("chmod 666 '/data/vfonts/").append(rawFontFileName).append("' 2>/dev/null || true\n");
+                        script.append("chmod 644 '/data/fonts/").append(rawFontFileName).append("'\n");
+                        script.append("chmod 644 '/data/vfonts/").append(rawFontFileName).append("' 2>/dev/null || true\n");
                     }
                 }
 
@@ -755,7 +757,7 @@ public class ThemeInstaller {
             ZipEntry ze;
             while ((ze = zis.getNextEntry()) != null) {
                 String name = ze.getName();
-                if (name.startsWith("vigour_window_settting_background_light")) {
+                if (name.startsWith("vigour_window_settting_background_light") && ThemeNames.safeEntry(name)) {
                     ByteArrayOutputStream bos = new ByteArrayOutputStream();
                     byte[] buf = new byte[8192];
                     int r;
@@ -1080,6 +1082,7 @@ public class ThemeInstaller {
                     continue;
                 }
                 String name = subEntry.getName();
+                if (!ThemeNames.safeEntry(name)) continue;
                 File dest;
                 if (name.startsWith("launcher/")) {
                     dest = new File(stageLauncherDir, name.substring("launcher/".length()));

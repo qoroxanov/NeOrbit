@@ -15,7 +15,7 @@ import com.neorbit.R;
 
 /**
  * Glass card stack 2x2: one card from the shared card styling with a stack inside that pages through the clock,
- * battery and calendar cards (arrows, or a tap on the page). Mechanism by OriginOS Studio, see GlassSpec.
+ * battery and calendar cards (a swipe, or a tap on the page). Mechanism by OriginOS Studio, see GlassSpec.
  */
 public class GlassStackWidget extends AppWidgetProvider {
 
@@ -68,7 +68,7 @@ public class GlassStackWidget extends AppWidgetProvider {
         rv.removeAllViews(R.id.stack_view);
         boolean dark = GlassClockWidget.darkText(ctx, cfg);
         PendingIntent next = arrow(ctx, id, ACTION_NEXT);
-        Intent custom = TapAction.custom(ctx, cfg, "stack"); // a chosen action replaces the flip on a tap; the arrows still flip
+        Intent custom = TapAction.custom(ctx, cfg, "stack"); // a chosen action replaces the flip on a tap; a swipe still flips
         PendingIntent pageTap = custom != null ? PendingIntent.getActivity(ctx, id + 5000, custom,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT) : next;
         int[] pages = GlassStackService.pages(ctx);
@@ -78,11 +78,9 @@ public class GlassStackWidget extends AppWidgetProvider {
             rv.addView(R.id.stack_view, pv);
         }
         rv.setDisplayedChild(R.id.stack_view, ctx.getSharedPreferences("glass_stack", Context.MODE_PRIVATE).getInt("page_" + id, 0) % pages.length);
-        rv.setOnClickPendingIntent(R.id.stack_next, arrow(ctx, id, ACTION_NEXT));
-        rv.setOnClickPendingIntent(R.id.stack_prev, arrow(ctx, id, ACTION_PREV));
 
-        // card background / glass, arrow colours: the same rule as the other glass cards
-        GlassClockWidget.styleCard(ctx, rv, cfg, wDp, hDp, new int[]{R.id.stack_prev, R.id.stack_next});
+        // card background / glass: the same rule as the other glass cards
+        GlassClockWidget.styleCard(ctx, rv, cfg, wDp, hDp, new int[0]);
         mgr.updateAppWidget(id, rv);
     }
 

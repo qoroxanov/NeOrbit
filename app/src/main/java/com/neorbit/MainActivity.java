@@ -9,7 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -20,7 +19,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import java.util.Map;
 
-import com.neorbit.ui.glass.LiquidNavBar;
 import com.neorbit.ui.Localization;
 import com.neorbit.ui.UiHelper;
 import com.neorbit.ui.screens.AboutPhoneScreen;
@@ -64,15 +62,12 @@ public class MainActivity extends AppCompatActivity {
     private FrameLayout mBtnNavAction;
     private ImageView mIvNavActionIcon;
     private TextView mTvToolbarTitle;
-    private LinearLayout mBadgeStatusToolbar;
-    private View mDotStatusToolbar;
-    private TextView mTextStatusToolbar;
 
-    // Bottom Navigation
-    private LiquidNavBar mBottomNavBar;
-    private com.neorbit.ui.glass.GlassTopBlur mTopBlur;
-    private LinearLayout mPlainNavBar;
-    private final TextView[] mPlainNavTabs = new TextView[3];
+    // Bottom Navigation: home, modules, settings
+    private static final int[] NAV_SCREENS = {0, 1, 2};
+    private FrameLayout mNavBar;
+    private View mNavIndicator;
+    private final ImageView[] mNavTabs = new ImageView[3];
 
     // Screens
     private ScrollView mScreenHome;
@@ -109,12 +104,6 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout mContainerBetaDetail;
     private LinearLayout mContainerLangDetail;
 
-    // Home views
-    private LinearLayout mCardOfflineStatus;
-    private TextView mTvLinkAbout;
-    private LinearLayout mCardOnlineStatus;
-    private LinearLayout mLayoutAvailableModules;
-    private LinearLayout mContainerQuickModules;
     private View mBrandLogo;
 
     // Modules views
@@ -172,19 +161,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mPrefs = getSharedPreferences(ConfigConstants.PREFS_NAME, Context.MODE_PRIVATE);
-        com.neorbit.ui.glass.UiDesign.setMaterial(mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false));
 
         // Initialize localization & ModuleStatus
         Localization.init(this);
         ModuleStatus.init(this);
 
-        // Migrate old light/system preference and keep the orbital UI dark.
-        if (!"dark".equals(mPrefs.getString(SettingsScreen.PREF_THEME, "dark"))) {
-            mPrefs.edit().putString(SettingsScreen.PREF_THEME, "dark").apply();
-        }
-        SettingsScreen.applyTheme("dark");
+        SettingsScreen.applyTheme(mPrefs.getString(SettingsScreen.PREF_UI_THEME, "system"));
 
         super.onCreate(savedInstanceState);
+        getTheme().applyStyle(SettingsScreen.accentStyle(mPrefs.getString(SettingsScreen.PREF_ACCENT, "mono")), true);
         setContentView(R.layout.activity_main);
 
         initViews();
@@ -225,39 +210,23 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         mBtnNavAction = findViewById(R.id.btn_nav_action);
-        // flat Material look for the layout-defined glass pieces (hamburger orb, status heroes, inset boxes)
-        if (com.neorbit.ui.glass.UiDesign.getMaterial()) {
-            mBtnNavAction.setBackgroundResource(UiHelper.orb());
-            findViewById(R.id.card_offline_status).setBackgroundResource(UiHelper.hero());
-            findViewById(R.id.card_online_status).setBackgroundResource(UiHelper.hero());
-        }
         mIvNavActionIcon = findViewById(R.id.iv_nav_action_icon);
         mBrandLogo = findViewById(R.id.iv_brand_logo);
         mTvToolbarTitle = findViewById(R.id.tv_toolbar_title);
-        mBadgeStatusToolbar = findViewById(R.id.badge_status_toolbar);
-        mDotStatusToolbar = findViewById(R.id.dot_status_toolbar);
-        mTextStatusToolbar = findViewById(R.id.text_status_toolbar);
 
-        // Bottom nav
-        mBottomNavBar = findViewById(R.id.bottom_nav_bar);
-        mBottomNavBar.setSource(findViewById(R.id.content_frame));
-        mTopBlur = findViewById(R.id.top_blur);
-        mTopBlur.setSource(findViewById(R.id.content_frame));
-        configureBottomNavTabs();
-        createPlainNavBar();
-        updateNavigationVisibility();
+        createNavBar();
 
         // Screens
         mScreenHome = findViewById(R.id.screen_home);
         mScreenModules = findViewById(R.id.screen_modules);
         mScreenSettings = findViewById(R.id.screen_settings);
+        mScreenIslandDetail = findViewById(R.id.screen_island_detail);
         for (ScrollView screen : new ScrollView[]{mScreenHome, mScreenModules, mScreenSettings}) {
             int bottom = Math.round(92 * getResources().getDisplayMetrics().density);
             screen.setPadding(screen.getPaddingLeft(), screen.getPaddingTop(),
                     screen.getPaddingRight(), bottom);
             screen.setClipToPadding(false);
         }
-        mScreenIslandDetail = findViewById(R.id.screen_island_detail);
         mScreenPowerDetail = findViewById(R.id.screen_power_detail);
         mScreenCenterDetail = findViewById(R.id.screen_center_detail);
         mScreenBannerDetail = findViewById(R.id.screen_banner_detail);
@@ -287,20 +256,13 @@ public class MainActivity extends AppCompatActivity {
         mContainerBetaDetail = findViewById(R.id.container_beta_detail);
         mContainerLangDetail = findViewById(R.id.container_lang_detail);
 
-        // Home
-        mCardOfflineStatus = findViewById(R.id.card_offline_status);
-        mTvLinkAbout = findViewById(R.id.tv_link_about);
-        mCardOnlineStatus = findViewById(R.id.card_online_status);
-        mLayoutAvailableModules = findViewById(R.id.layout_available_modules);
-        mContainerQuickModules = findViewById(R.id.container_quick_modules);
-
         // Modules
         mContainerModulesList = findViewById(R.id.container_modules_list);
 
-        // New design: Home is drawn in Compose. The old Home views stay referenced above but are detached.
-        mScreenHome.removeAllViews();
+        // Home is drawn in Compose
         mNeoHome = new com.neorbit.ui.neo.NeoHomeView(this);
         mNeoHome.setOpener(this::checkAndOpenScreen);
+        mNeoHome.setOnEdit(this::editFavorites);
         mScreenHome.addView(mNeoHome, new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
     }
@@ -310,44 +272,66 @@ public class MainActivity extends AppCompatActivity {
         boolean active = ModuleStatus.isCoreActive(this);
         boolean installed = ModuleStatus.isCoreInstalled(this);
         String ver = ModuleStatus.getCoreVersion(this);
-        int on = 0;
-        for (ModuleDef def : MODULES) {
-            if (mPrefs.getBoolean(def.switchPrefKey, def.switchDefault)) on++;
-        }
         int status;
-        String kicker, title;
-        java.util.List<String> pills = new java.util.ArrayList<>();
+        String kicker = Localization.get("home_status_label");
+        String title;
         java.util.List<String> steps = new java.util.ArrayList<>();
         if (active) {
             status = 0;
-            kicker = Localization.get("status_online_sub");
             title = Localization.get("status_online_title");
-            pills.add("LSPosed");
-            pills.add("OriginOS 7");
-            pills.add(on + " / " + MODULES.length);
         } else if (installed) {
             status = 1;
-            kicker = Localization.get("status_pending_sub");
             title = Localization.get("status_pending_title", ver);
             steps.add(Localization.get("status_step1_pending"));
             steps.add(Localization.get("status_step2_pending"));
             steps.add(Localization.get("status_step3_pending"));
         } else {
             status = 2;
-            kicker = Localization.get("status_offline_sub");
             title = Localization.get("status_offline_title");
             steps.add(Localization.get("status_step1"));
             steps.add(Localization.get("status_step2"));
             steps.add(Localization.get("status_step3"));
         }
         java.util.List<com.neorbit.ui.neo.HomeTile> tiles = new java.util.ArrayList<>();
-        for (int i = 0; i < 3 && i < MODULES.length; i++) {
-            ModuleDef def = MODULES[i];
+        java.util.Set<String> favorites = favoriteScreens();
+        for (ModuleDef def : MODULES) {
+            if (!favorites.contains(String.valueOf(def.screen))) continue;
             tiles.add(new com.neorbit.ui.neo.HomeTile(def.screen,
-                    Localization.get(def.titleKey), Localization.get(def.descKey)));
+                    def.iconRes, Localization.get(def.titleKey)));
         }
-        mNeoHome.setHomeState(new com.neorbit.ui.neo.HomeState(status, kicker, title, pills, steps,
-                Localization.get("section_available_modules"), Localization.get("nav_modules"), tiles));
+        mNeoHome.setHomeState(new com.neorbit.ui.neo.HomeState(status, kicker, title, steps,
+                Localization.get("section_available_modules"), Localization.get("home_edit"), tiles));
+    }
+
+    private static final String PREF_HOME_FAVORITES = "home_favorites";
+
+    private java.util.Set<String> favoriteScreens() {
+        return new java.util.HashSet<>(java.util.Arrays.asList(
+                mPrefs.getString(PREF_HOME_FAVORITES, "3,4,5,6").split(",")));
+    }
+
+    private void editFavorites() {
+        java.util.Set<String> chosen = favoriteScreens();
+        String[] names = new String[MODULES.length];
+        boolean[] checked = new boolean[MODULES.length];
+        for (int i = 0; i < MODULES.length; i++) {
+            names[i] = Localization.get(MODULES[i].titleKey);
+            checked[i] = chosen.contains(String.valueOf(MODULES[i].screen));
+        }
+        // the Material builder takes its checkbox color from our theme, the platform one does not
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(Localization.get("section_available_modules"))
+                .setMultiChoiceItems(names, checked, (d, which, on) -> checked[which] = on)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    StringBuilder ids = new StringBuilder();
+                    for (int i = 0; i < MODULES.length; i++) {
+                        if (checked[i]) ids.append(MODULES[i].screen).append(',');
+                    }
+                    mPrefs.edit().putString(PREF_HOME_FAVORITES, ids.toString()).apply();
+                    refreshHome();
+                })
+                .setNegativeButton(Localization.get("btn_cancel"), null)
+                .show();
     }
 
     private void setupNavigation() {
@@ -359,19 +343,6 @@ public class MainActivity extends AppCompatActivity {
                 showScreen(mPreviousNavScreen);
             }
         });
-
-        mBottomNavBar.setOnTabSelected(index -> {
-            showScreen(index);
-            // showScreen may refuse (core not installed); keep the indicator on the real screen
-            if (isNavScreen(mCurrentScreen)) mBottomNavBar.setSelectedIndex(mCurrentScreen);
-        });
-
-        // Home Links
-        mTvLinkAbout.setOnClickListener(v -> showScreen(8));
-        // "All modules" now lives in the Compose Home; the old view is detached, so look it up safely.
-        View allModules = findViewById(R.id.tv_all_modules);
-        if (allModules != null) allModules.setOnClickListener(v -> showScreen(1));
-        populateQuickModules();
     }
 
     private void checkAndOpenScreen(int screenIndex) {
@@ -386,22 +357,6 @@ public class MainActivity extends AppCompatActivity {
     private void setupModulesScreen() {
         // Module cards (home + list) are generated from the MODULES registry.
         populateModulesList(true);
-    }
-
-    private void populateQuickModules() {
-        if (mContainerQuickModules == null) return;
-        mContainerQuickModules.removeAllViews();
-        int shown = 0;
-        for (ModuleDef def : MODULES) {
-            final int screen = def.screen;
-            View card = UiHelper.createModuleCard(
-                    this, def.iconRes,
-                    Localization.get(def.titleKey), Localization.get(def.descKey),
-                    false, false, true, def.beta,
-                    v -> checkAndOpenScreen(screen), null);
-            mContainerQuickModules.addView(card);
-            if (++shown == 3) break;
-        }
     }
 
     private void populateModulesList(boolean enabled) {
@@ -430,92 +385,15 @@ public class MainActivity extends AppCompatActivity {
         SettingsScreen.build(this, mContainerSettings, mPrefs, () -> showScreen(8));
     }
 
-    /** The small coloured square of the pending / inactive badge (the active badge uses a check mark). */
-    private void setStatusDot(int color) {
-        mDotStatusToolbar.setBackgroundColor(color);
-        android.view.ViewGroup.LayoutParams lp = mDotStatusToolbar.getLayoutParams();
-        lp.width = lp.height = UiHelper.dp(this, 7);
-        mDotStatusToolbar.setLayoutParams(lp);
-    }
-
     private void updateStatus() {
-        boolean active = ModuleStatus.isCoreActive(this);
-        boolean installed = ModuleStatus.isCoreInstalled(this);
-        String ver = ModuleStatus.getCoreVersion(this);
-
-        if (active) {
-            mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_active);
-            // active: a check mark in the brand blue instead of a plain dot
-            mDotStatusToolbar.setBackgroundResource(R.drawable.ic_status_check);
-            android.view.ViewGroup.LayoutParams dotLp = mDotStatusToolbar.getLayoutParams();
-            dotLp.width = dotLp.height = UiHelper.dp(this, 14);
-            mDotStatusToolbar.setLayoutParams(dotLp);
-            mTextStatusToolbar.setText(Localization.get("core_active", ver));
-            mTextStatusToolbar.setTextColor(getResources().getColor(R.color.accent_green, null));
-
-            mCardOfflineStatus.setVisibility(View.GONE);
-            mTvLinkAbout.setVisibility(View.GONE);
-            mCardOnlineStatus.setVisibility(View.VISIBLE);
-            mLayoutAvailableModules.setVisibility(View.VISIBLE);
-            updateMasterSwitches(true);
-
-        } else if (installed) {
-            // Core APK is installed, awaiting LSPosed activation or SystemUI reboot
-            int amberColor = getResources().getColor(R.color.accent_amber, null);
-
-            mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_pending);
-            setStatusDot(amberColor);
-            mTextStatusToolbar.setText(Localization.get("core_pending"));
-            mTextStatusToolbar.setTextColor(amberColor);
-
-            mCardOfflineStatus.setVisibility(View.VISIBLE);
-            mTvLinkAbout.setVisibility(View.VISIBLE);
-            mCardOnlineStatus.setVisibility(View.GONE);
-
-            // Populate pending guidance
-            setTextIfExists(R.id.tv_offline_title, Localization.get("status_pending_title", ver));
-            setTextIfExists(R.id.tv_offline_sub, Localization.get("status_pending_sub"));
-            setTextIfExists(R.id.tv_offline_desc, Localization.get("status_pending_desc"));
-            setTextIfExists(R.id.tv_step1, Localization.get("status_step1_pending"));
-            setTextIfExists(R.id.tv_step2, Localization.get("status_step2_pending"));
-            setTextIfExists(R.id.tv_step3, Localization.get("status_step3_pending"));
-
-            // Allow user to view and configure all modules
-            mLayoutAvailableModules.setVisibility(View.VISIBLE);
-            updateMasterSwitches(true);
-
-        } else {
-            // Core is NOT installed on the device
-            mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_inactive);
-            setStatusDot(getResources().getColor(R.color.accent_red, null));
-            mTextStatusToolbar.setText(Localization.get("core_not_installed"));
-            mTextStatusToolbar.setTextColor(getResources().getColor(R.color.accent_red, null));
-
-            mCardOfflineStatus.setVisibility(View.VISIBLE);
-            mTvLinkAbout.setVisibility(View.VISIBLE);
-            mCardOnlineStatus.setVisibility(View.GONE);
-
-            // Populate not-installed guidance
-            setTextIfExists(R.id.tv_offline_title, Localization.get("status_offline_title"));
-            setTextIfExists(R.id.tv_offline_sub, Localization.get("status_offline_sub"));
-            setTextIfExists(R.id.tv_offline_desc, Localization.get("status_offline_desc"));
-            setTextIfExists(R.id.tv_step1, Localization.get("status_step1"));
-            setTextIfExists(R.id.tv_step2, Localization.get("status_step2"));
-            setTextIfExists(R.id.tv_step3, Localization.get("status_step3"));
-
-            mLayoutAvailableModules.setVisibility(View.GONE);
-            updateMasterSwitches(false);
-
-            if (isDetailScreen() && mCurrentScreen != 8) {
-                showScreen(0);
-            }
-        }
+        boolean usable = ModuleStatus.isCoreActive(this) || ModuleStatus.isCoreInstalled(this);
+        updateMasterSwitches(usable);
+        if (!usable && isDetailScreen() && mCurrentScreen != 8) showScreen(0);
     }
 
     private void updateMasterSwitches(boolean enabled) {
         refreshHome();
         // Regenerate the data-driven cards so switch states reflect current prefs and availability.
-        populateQuickModules();
         populateModulesList(enabled);
     }
 
@@ -548,45 +426,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyLocalization() {
-        // Bottom nav
-        if (mBottomNavBar != null) {
-            configureBottomNavTabs();
-            updatePlainNavTabs();
-        }
-
-        // Home offline card
-        setTextIfExists(R.id.tv_offline_title, Localization.get("status_offline_title"));
-        setTextIfExists(R.id.tv_offline_sub, Localization.get("status_offline_sub"));
-        setTextIfExists(R.id.tv_offline_desc, Localization.get("status_offline_desc"));
-        setTextIfExists(R.id.tv_step1, Localization.get("status_step1"));
-        setTextIfExists(R.id.tv_step2, Localization.get("status_step2"));
-        setTextIfExists(R.id.tv_step3, Localization.get("status_step3"));
-        if (mTvLinkAbout != null) mTvLinkAbout.setText(Localization.get("link_about"));
-
-        // Home online card
-        setTextIfExists(R.id.tv_online_title, Localization.get("status_online_title"));
-        setTextIfExists(R.id.tv_online_sub, Localization.get("status_online_sub"));
-
-        // Home quick cards
-        setTextIfExists(R.id.tv_hdr_available_modules, Localization.get("section_available_modules"));
-
-        // Modules screen
-        setTextIfExists(R.id.tv_hdr_modules, Localization.get("section_modules"));
-
+        TextView header = findViewById(R.id.tv_hdr_modules);
+        if (header != null) header.setText(Localization.get("section_modules"));
         // Regenerate data-driven module cards so their localized text updates on language change
-        populateQuickModules();
         populateModulesList(ModuleStatus.isCoreActive(this) || ModuleStatus.isCoreInstalled(this));
     }
 
-    private void setTextIfExists(int viewId, String text) {
-        TextView tv = findViewById(viewId);
-        if (tv != null) {
-            tv.setText(text);
-        }
-    }
-
     public void showScreen(int screenIndex) {
-        final int fromScreen = mCurrentScreen;
         if (screenIndex != 0 && screenIndex != 2 && screenIndex != 8) {
             if (!ModuleStatus.isCoreInstalled(this) && !ModuleStatus.isCoreActive(this)) {
                 Toast.makeText(this, Localization.get("core_activate_prompt"), Toast.LENGTH_SHORT).show();
@@ -625,20 +471,17 @@ public class MainActivity extends AppCompatActivity {
         if (mScreenBetaDetail != null) mScreenBetaDetail.setVisibility(View.GONE);
         if (mScreenLangDetail != null) mScreenLangDetail.setVisibility(View.GONE);
 
-        // Nav button: back arrow on detail screens, hidden on top-level screens (no drawer anymore)
+        // Back arrow everywhere but the three tabs
         if (isDetailScreen()) {
             mIvNavActionIcon.setImageResource(R.drawable.ic_arrow_back);
             mBtnNavAction.setVisibility(View.VISIBLE);
             mBrandLogo.setVisibility(View.GONE);
-            updateNavigationVisibility();
         } else {
             mBtnNavAction.setVisibility(View.GONE);
             mBrandLogo.setVisibility(screenIndex == 0 ? View.VISIBLE : View.GONE);
-            updateNavigationVisibility();
         }
 
-        // Reset bottom nav tabs styling
-        updateBottomNavTabs(screenIndex);
+        updateNavBar();
 
         View targetView = getScreenView(screenIndex);
 
@@ -708,35 +551,16 @@ public class MainActivity extends AppCompatActivity {
                 break;
         }
 
-        // Smooth, direction-aware page transition animation
+        // one fade, started after the new page is laid out so building it does not eat the first frames
         if (targetView != null) {
-            float startX;
-            if (screenIndex > fromScreen) {
-                // Navigating forward / deeper: slide in from the right
-                startX = UiHelper.dp(this, 24);
-            } else if (screenIndex < fromScreen) {
-                // Navigating back: slide in from the left
-                startX = -UiHelper.dp(this, 24);
-            } else {
-                // Same screen rebuilt: pure fade, no horizontal shift
-                startX = 0f;
-            }
-
+            targetView.animate().cancel();
             targetView.setVisibility(View.VISIBLE);
             targetView.setAlpha(0f);
-            targetView.setTranslationX(startX);
-            targetView.setTranslationY(startX == 0f ? UiHelper.dp(this, 10) : 0f);
-            targetView.animate()
+            targetView.post(() -> targetView.animate()
                     .alpha(1f)
-                    .translationX(0f)
-                    .translationY(0f)
-                    .setDuration(230)
-                    .setUpdateListener(a -> {
-                        mBottomNavBar.refreshBackdrop();
-                        mTopBlur.refreshBackdrop();
-                    })
-                    .setInterpolator(new DecelerateInterpolator(1.6f))
-                    .start();
+                    .setDuration(220)
+                    .setInterpolator(UiHelper.EASE)
+                    .start());
         }
     }
 
@@ -748,96 +572,90 @@ public class MainActivity extends AppCompatActivity {
         return mCurrentScreen >= 3;
     }
 
-    private void updateBottomNavTabs(int screenIndex) {
-        if (isNavScreen(screenIndex) && mBottomNavBar.getSelectedIndex() != screenIndex) {
-            mBottomNavBar.setSelectedIndex(screenIndex);
-        }
-        updatePlainNavTabs();
-    }
-
-    public void setNavigationGlassEnabled(boolean enabled) {
-        updateNavigationVisibility();
-    }
-
-    private void configureBottomNavTabs() {
-        mBottomNavBar.setTabs(
-                new String[]{Localization.get("nav_home"), Localization.get("nav_modules"), Localization.get("nav_settings")},
-                new int[]{R.drawable.ic_home, R.drawable.ic_grid, R.drawable.ic_settings});
-    }
-
-    private void createPlainNavBar() {
-        mPlainNavBar = new LinearLayout(this);
-        mPlainNavBar.setGravity(Gravity.CENTER_VERTICAL);
-        mPlainNavBar.setOrientation(LinearLayout.HORIZONTAL);
-        int pad = Math.round(4 * getResources().getDisplayMetrics().density);
-        mPlainNavBar.setPadding(pad, pad, pad, pad);
+    /** Floating bar; a white circle slides under the selected tab. */
+    private void createNavBar() {
         float density = getResources().getDisplayMetrics().density;
+        int size = Math.round(48 * density);
+        mNavBar = new FrameLayout(this);
         GradientDrawable background = new GradientDrawable();
-        final boolean material = com.neorbit.ui.glass.UiDesign.getMaterial();
-        background.setColor(material ? 0xFF211B32 : 0xFF1A142D);
-        background.setCornerRadius(material ? 0 : 32 * density);
-        if (!material) background.setStroke(Math.round(density), 0x408FA6F2);
-        mPlainNavBar.setBackground(background);
-        mPlainNavBar.setElevation(8 * density);
-        String[] names = {"nav_home", "nav_modules", "nav_settings"};
+        background.setColor(UiHelper.panel(this));
+        background.setCornerRadius(28 * density);
+        mNavBar.setBackground(background);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(getColor(R.color.on_panel));
+        mNavIndicator = new View(this);
+        mNavIndicator.setBackground(circle);
+        mNavBar.addView(mNavIndicator, new FrameLayout.LayoutParams(size, size, Gravity.CENTER_VERTICAL | Gravity.START));
+        LinearLayout row = new LinearLayout(this);
         int[] icons = {R.drawable.ic_home, R.drawable.ic_grid, R.drawable.ic_settings};
         for (int i = 0; i < 3; i++) {
-            final int index = i;
-            TextView tab = new TextView(this);
-            // top-aligned with padding: a TextView does not center its top drawable together with the text
-            tab.setGravity(Gravity.CENTER_HORIZONTAL);
-            tab.setPadding(0, Math.round(7 * density), 0, 0);
-            tab.setMaxLines(1);
-            tab.setTextSize(11);
-            tab.setText(Localization.get(names[i]));
-            tab.setCompoundDrawablePadding(Math.round(2 * density));
-            Drawable icon = getDrawable(icons[i]).mutate();
-            int size = Math.round(22 * getResources().getDisplayMetrics().density);
-            icon.setBounds(0, 0, size, size);
-            tab.setCompoundDrawables(null, icon, null, null);
-            tab.setOnClickListener(v -> showScreen(index));
-            mPlainNavBar.addView(tab, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.MATCH_PARENT, 1f));
-            mPlainNavTabs[i] = tab;
+            final int screen = NAV_SCREENS[i];
+            ImageView tab = new ImageView(this);
+            tab.setImageResource(icons[i]);
+            int pad = Math.round(12 * density);
+            tab.setPadding(pad, pad, pad, pad);
+            tab.setOnClickListener(v -> {
+                if (screen != mCurrentScreen) showScreen(screen);
+            });
+            UiHelper.pressable(tab);
+            FrameLayout cell = new FrameLayout(this);
+            cell.addView(tab, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+            row.addView(cell, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
+            mNavTabs[i] = tab;
         }
+        mNavBar.addView(row, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        // the circle's place depends on the bar width, known only after layout
+        mNavBar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol) v.post(() -> moveNavIndicator(false));
+        });
         FrameLayout frame = findViewById(R.id.content_frame);
-        // Material Design: a full-width flat bar on the bottom edge, Liquid Glass: the floating pill
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                material ? FrameLayout.LayoutParams.MATCH_PARENT : Math.round(260 * getResources().getDisplayMetrics().density),
-                Math.round((material ? 76 : 64) * getResources().getDisplayMetrics().density),
-                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        params.bottomMargin = material ? 0 : Math.round(14 * getResources().getDisplayMetrics().density);
-        frame.addView(mPlainNavBar, params);
-        updatePlainNavTabs();
+                FrameLayout.LayoutParams.MATCH_PARENT, Math.round(72 * density), Gravity.BOTTOM);
+        int margin = Math.round(20 * density);
+        params.setMargins(margin, 0, margin, Math.round(12 * density));
+        frame.addView(mNavBar, params);
     }
 
-    private void updatePlainNavTabs() {
-        if (mPlainNavBar == null) return;
+    private void moveNavIndicator(boolean animate) {
+        for (int i = 0; i < 3; i++) {
+            if (mCurrentScreen != NAV_SCREENS[i] || mNavBar.getWidth() == 0) continue;
+            float cell = mNavBar.getWidth() / 3f;
+            float x = cell * i + (cell - mNavIndicator.getLayoutParams().width) / 2f;
+            mNavIndicator.animate().cancel();
+            if (animate) {
+                mNavIndicator.animate().translationX(x).setDuration(380).setInterpolator(UiHelper.EASE).start();
+            } else {
+                mNavIndicator.setTranslationX(x);
+            }
+        }
+    }
+
+    private void updateNavBar() {
         String[] names = {"nav_home", "nav_modules", "nav_settings"};
         for (int i = 0; i < 3; i++) {
-            TextView tab = mPlainNavTabs[i];
-            if (tab == null) continue;
-            tab.setText(Localization.get(names[i]));
-            boolean selected = mCurrentScreen == i;
-            int color = getResources().getColor(
-                    selected ? R.color.accent_mint : R.color.text_primary, null);
-            tab.setTextColor(color);
-            if (tab.getCompoundDrawables()[1] != null) tab.getCompoundDrawables()[1].setTint(color);
-            GradientDrawable pill = new GradientDrawable();
-            pill.setColor(selected ? 0x1FFFFFFF : 0);
-            pill.setCornerRadius(28 * getResources().getDisplayMetrics().density);
-            tab.setBackground(pill);
+            boolean selected = mCurrentScreen == NAV_SCREENS[i];
+            ImageView tab = mNavTabs[i];
+            tab.setContentDescription(Localization.get(names[i]));
+            tab.setSelected(selected);
+            tab.setColorFilter(selected ? UiHelper.panel(this) : getColor(R.color.on_panel));
+            tab.animate().alpha(selected ? 1f : 0.55f).setDuration(250).start();
         }
-    }
-
-    private void updateNavigationVisibility() {
-        if (mBottomNavBar == null || mPlainNavBar == null) return;
-        // Material Design turns the glass look off everywhere: the switches, the bottom bar, the buttons
-        com.neorbit.ui.glass.UiDesign.setNavGlass(mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true));
-        boolean glass = mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true) && !mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false);
-        com.neorbit.ui.glass.LiquidSwitch.setGlass(glass);
-        mBottomNavBar.setVisibility(!isDetailScreen() && glass ? View.VISIBLE : View.GONE);
-        mPlainNavBar.setVisibility(!isDetailScreen() && !glass ? View.VISIBLE : View.GONE);
+        moveNavIndicator(true);
+        boolean show = !isDetailScreen();
+        if (show != (mNavBar.getVisibility() == View.VISIBLE)) {
+            float away = UiHelper.dp(this, 96);
+            mNavBar.animate().cancel();
+            if (show) {
+                mNavBar.setVisibility(View.VISIBLE);
+                mNavBar.setTranslationY(away);
+                mNavBar.animate().translationY(0f).withEndAction(null).setDuration(320).setInterpolator(UiHelper.EASE).start();
+            } else {
+                mNavBar.animate().translationY(away).setDuration(200)
+                        .withEndAction(() -> mNavBar.setVisibility(View.GONE)).start();
+            }
+        }
     }
 
     public void pickImage(ImageCallback callback) {
@@ -972,7 +790,9 @@ public class MainActivity extends AppCompatActivity {
         map.put(ConfigConstants.KEY_GOOGLE_POWER_ASSISTANT, true);
 
         // 8. App Interface Preferences
-        map.put(SettingsScreen.PREF_THEME, "dark");
+        map.put(SettingsScreen.PREF_UI_THEME, "system");
+        map.put(SettingsScreen.PREF_ACCENT, "mono");
+        map.put(PREF_HOME_FAVORITES, "3,4,5,6");
         map.put(SettingsScreen.PREF_LANG, Localization.LANG_RU);
 
         // Overlay with currently stored preferences
@@ -1033,6 +853,21 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** The type a backup value will be stored as, matching the branches in readSettingsFrom. */
+    private static String backupTag(Object raw) {
+        if (raw instanceof org.json.JSONObject) {
+            String t = ((org.json.JSONObject) raw).optString("t", "");
+            return "b".equals(t) || "i".equals(t) || "l".equals(t) || "f".equals(t) || "ss".equals(t) ? t : "s";
+        }
+        if (raw instanceof Boolean) return "b";
+        if (raw instanceof Integer) return "i";
+        if (raw instanceof Long) return "l";
+        if (raw instanceof Double) return "f";
+        if (raw instanceof org.json.JSONArray) return "ss";
+        boolean flag = "true".equalsIgnoreCase(String.valueOf(raw)) || "false".equalsIgnoreCase(String.valueOf(raw));
+        return flag ? "b" : "s";
+    }
+
     private void readSettingsFrom(android.net.Uri uri) {
         try {
             java.io.InputStream is = getContentResolver().openInputStream(uri);
@@ -1044,6 +879,7 @@ public class MainActivity extends AppCompatActivity {
             is.close();
             org.json.JSONObject root = new org.json.JSONObject(new String(bos.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
 
+            Map<String, Object> known = getAllSettingsWithDefaults();
             SharedPreferences.Editor ed = mPrefs.edit();
             java.util.Iterator<String> keys = root.keys();
             while (keys.hasNext()) {
@@ -1051,6 +887,7 @@ public class MainActivity extends AppCompatActivity {
                 if (key.startsWith("core_") || "last_screen".equals(key)) continue;
 
                 Object raw = root.get(key);
+                if (!BackupTypes.matches(known.get(key), backupTag(raw))) continue;
                 if (raw instanceof org.json.JSONObject) {
                     org.json.JSONObject item = (org.json.JSONObject) raw;
                     String t = item.optString("t", "");
@@ -1099,7 +936,7 @@ public class MainActivity extends AppCompatActivity {
             ed.commit();
 
             // Re-apply theme/language and refresh everything
-            SettingsScreen.applyTheme("dark");
+            SettingsScreen.applyTheme(mPrefs.getString(SettingsScreen.PREF_UI_THEME, "system"));
             notifySettingsChanged();
             updateMasterSwitches(ModuleStatus.isCoreActive(this) || ModuleStatus.isCoreInstalled(this));
             Toast.makeText(this, Localization.get("backup_import_ok"), Toast.LENGTH_SHORT).show();

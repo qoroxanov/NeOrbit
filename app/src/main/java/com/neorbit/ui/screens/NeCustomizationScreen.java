@@ -335,7 +335,7 @@ public class NeCustomizationScreen {
             ivPreview.setAdjustViewBounds(true);
             ivPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
             ivPreview.setImageBitmap(info.previewBitmap);
-            ivPreview.setBackgroundColor(0xFF211D2C);
+            ivPreview.setBackgroundColor(0xFF17191D);
             LinearLayout.LayoutParams ivLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(activity, 180));
             ivLp.bottomMargin = UiHelper.dp(activity, 14);
             content.addView(ivPreview, ivLp);
@@ -452,7 +452,7 @@ public class NeCustomizationScreen {
         // Thumbnail
         ImageView ivThumb = new ImageView(context);
         ivThumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        ivThumb.setBackgroundColor(0xFF211D2C);
+        ivThumb.setBackgroundColor(0xFF17191D);
         if (item.cachedPreview != null) {
             ivThumb.setImageBitmap(item.cachedPreview);
         } else {
@@ -533,7 +533,7 @@ public class NeCustomizationScreen {
 
         sBgPreview = new ImageView(activity);
         sBgPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        sBgPreview.setBackgroundColor(0xFF211D2C);
+        sBgPreview.setBackgroundColor(0xFF17191D);
         LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(UiHelper.dp(activity, 135), UiHelper.dp(activity, 280));
         previewCenter.addView(sBgPreview, previewLp);
         cardCrop.addView(previewCenter);
@@ -715,8 +715,8 @@ public class NeCustomizationScreen {
     }
 
     private static void styleTab(Context context, LiquidTextButton btn, boolean selected) {
-        btn.setTint(selected ? context.getColor(R.color.accent_mint) : 0);
-        btn.setTextColor(selected ? 0xFF000000 : context.getColor(R.color.text_secondary));
+        btn.setTint(selected ? com.neorbit.ui.UiHelper.accent(context) : 0);
+        btn.setTextColor(selected ? com.neorbit.ui.UiHelper.onAccent(context) : context.getColor(R.color.text_secondary));
     }
 
     private static void updateTabButtons(Context context, LiquidTextButton b1, LiquidTextButton b2, int activeIndex) {

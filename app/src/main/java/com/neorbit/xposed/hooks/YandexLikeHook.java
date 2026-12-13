@@ -129,6 +129,7 @@ public class YandexLikeHook {
                         FileDiag.log("YPl-click", "onListIconClicked pkg=" + pkg + " args=" + param.args[0] + "," + param.args[1]);
                         // The panel's package field is only set for players vivo knows, so also
                         // trust a live Yandex session (same idea as the like button).
+                        if (LANE_PKG.equals(pkg)) return;
                         boolean spotify = SPOTIFY_PKG.equals(pkg);
                         if (!YANDEX_PKG.equals(pkg) && !spotify && !yandexSessionLive()) return;
                         android.view.View panelView = (android.view.View) param.thisObject;
@@ -180,6 +181,7 @@ public class YandexLikeHook {
                             param.setResult(null);
                             return;
                         }
+                        if (LANE_PKG.equals(pkg)) return;
                         if (!YANDEX_PKG.equals(pkg) && !yandexSessionLive()) return;
                         MediaController c = ctrl();
                         if (c == null) return;
@@ -371,7 +373,7 @@ public class YandexLikeHook {
                     if (!isYandexActive()) return;
                     MediaController c = likeCtrl();
                     PlaybackState.CustomAction like = likeAction(c);
-                    c.getTransportControls().sendCustomAction(like, null);
+                    sendLike(c, like, ((android.view.View) param.thisObject).getContext());
                     boolean nowLiked = !liked(like);
                     sBypass = true;
                     try {
@@ -387,8 +389,38 @@ public class YandexLikeHook {
                 }
             } catch (Throwable t) {
                 sBypass = false;
+                XposedBridge.log(TAG + ": like failed: " + t);
             }
         }
+    }
+
+    /**
+     * Lane takes custom commands only from the system's own media controls (media3 knows them by the package name
+     * com.android.systemui), and ignores the island, which calls as com.vivo.systemuiplugin. Both share one uid,
+     * so the command can carry that name. In any other process this throws and the plain send is used.
+     */
+    private static void sendLike(MediaController c, PlaybackState.CustomAction like, Context ctx) {
+        if (LANE_PKG.equals(c.getPackageName())) {
+            try {
+                Context asSystemUi = new android.content.ContextWrapper(ctx) {
+                    @Override
+                    public String getPackageName() {
+                        return "com.android.systemui";
+                    }
+
+                    @Override
+                    public String getOpPackageName() {
+                        return "com.android.systemui";
+                    }
+                };
+                new MediaController(asSystemUi, c.getSessionToken()).getTransportControls()
+                        .sendCustomAction(like, like.getExtras());
+                return;
+            } catch (Throwable t) {
+                XposedBridge.log(TAG + ": send as SystemUI failed: " + t);
+            }
+        }
+        c.getTransportControls().sendCustomAction(like, null);
     }
 
     /** Listen to the Yandex session, so the panel is refreshed when the app changes the like. */
@@ -427,8 +459,10 @@ public class YandexLikeHook {
     }
 
     private static final String SPOTIFY_PKG = "com.spotify.music";
+    // Lane installs itself under KuGou's package name
+    private static final String LANE_PKG = "com.kugou.viper";
 
-    /** The session the like button talks to: the playing one of Yandex Music / Spotify. */
+    /** The session the like button talks to: the playing one of Yandex Music / Spotify / Lane. */
     static MediaController likeCtrl() {
         MediaController y = ctrl();
         MediaController s = null;
@@ -436,9 +470,15 @@ public class YandexLikeHook {
             s = MusicIslandHook.findMediaControllerForPackage(null, SPOTIFY_PKG);
             if (s != null && !SPOTIFY_PKG.equals(s.getPackageName())) s = null;
         } catch (Throwable ignored) {}
+        MediaController lane = null;
+        try {
+            lane = MusicIslandHook.findMediaControllerForPackage(null, LANE_PKG);
+            if (lane != null && !LANE_PKG.equals(lane.getPackageName())) lane = null;
+        } catch (Throwable ignored) {}
         if (isPlaying(y)) return y;
         if (isPlaying(s)) return s;
-        return y != null ? y : s;
+        if (isPlaying(lane)) return lane;
+        return y != null ? y : s != null ? s : lane;
     }
 
     static MediaController spotifyCtrl() {
@@ -486,10 +526,11 @@ public class YandexLikeHook {
                 && c.getPlaybackState().getState() == PlaybackState.STATE_PLAYING;
     }
 
-    /** Spotify's like is a custom action whose name says what a tap does ("Удалить из коллекции"). */
+    /** Spotify's and Lane's like is a custom action whose name says what a tap does ("Удалить из коллекции"). */
     private static boolean spotifyLike(String name) {
         return name.contains("коллекц") || name.contains("collection") || name.contains("library")
-                || name.contains("liked songs");
+                || name.contains("liked songs") || name.contains("любимы") || name.contains("favorite")
+                || name.contains("favourite");
     }
 
     /** The "like" custom action of the session, or null. */
