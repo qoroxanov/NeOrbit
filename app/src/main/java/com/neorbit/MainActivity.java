@@ -368,7 +368,9 @@ public class MainActivity extends AppCompatActivity {
 
         // Home Links
         mTvLinkAbout.setOnClickListener(v -> showScreen(8));
-        findViewById(R.id.tv_all_modules).setOnClickListener(v -> showScreen(1));
+        // "All modules" now lives in the Compose Home; the old view is detached, so look it up safely.
+        View allModules = findViewById(R.id.tv_all_modules);
+        if (allModules != null) allModules.setOnClickListener(v -> showScreen(1));
         populateQuickModules();
     }
 
