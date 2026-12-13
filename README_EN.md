@@ -97,7 +97,6 @@ You need the Android SDK (platform 37, build-tools 35) and JDK 17. Set the SDK p
 ## Acknowledgements
 
 - **NeFaniZzz** — NeOrigin.
-- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0).
 - **The author of OriginOS Studio** — the OriginOS 7 "live glass" specification (widgets and dock). Only the specification was used; no Studio code was used.
 - overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — help and ideas.
 - Testers: ChihHreka, Aromat4chai.
@@ -112,4 +111,4 @@ NeOrigin Non-Commercial License, see [LICENSE](LICENSE). Derivative works must c
 
 ---
 
-NeOrbit is based on [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) by **NeFaniZzz**. Versions up to 1.0.3 used, in the app interface, [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) by **Kyant0** (Apache-2.0, [license text](third_party/AndroidLiquidGlass-LICENSE.txt)).
+NeOrbit is based on [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) by **NeFaniZzz**.

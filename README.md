@@ -97,7 +97,6 @@ Root также нужен для части функций: темы, 144 Гц,
 ## Благодарности
 
 - **NeFaniZzz** — NeOrigin.
-- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0).
 - **Автор OriginOS Studio** — спецификация «живого стекла» OriginOS 7 (виджеты и док). Использована только спецификация, код Студии не использовался.
 - overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — помощь и идеи.
 - Тестировщики: ChihHreka, Aromat4chai.
@@ -112,4 +111,4 @@ NeOrigin Non-Commercial License, см. [LICENSE](LICENSE). Производна�
 
 ---
 
-NeOrbit сделан на базе [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) от **NeFaniZzz**. Версии до 1.0.3 включительно использовали в интерфейсе [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) от **Kyant0** (Apache-2.0, [текст лицензии](third_party/AndroidLiquidGlass-LICENSE.txt)).
+NeOrbit сделан на базе [NeOrigin](https://github.com/NeFaniZzz/NeOrigin) от **NeFaniZzz**.

@@ -8,10 +8,6 @@ NeOrbit is a derivative work of NeOrigin
 
 Third-party components
 ----------------------
-AndroidLiquidGlass (Liquid Glass interface of versions up to 1.0.3) — Kyant0
-  https://github.com/Kyant0/AndroidLiquidGlass
-  License: Apache License 2.0 (third_party/AndroidLiquidGlass-LICENSE.txt)
-
 OriginOS Live Glass (OriginOS 7 "live glass" widgets/dock) — implemented from
 the specification published by the author of OriginOS Studio. Only the
 specification was used; no OriginOS Studio code is included.
