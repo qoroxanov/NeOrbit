@@ -11,6 +11,9 @@ if (keystoreProperties.exists()) keystoreProperties.withInputStream { keystore.l
 
 android {
     namespace 'com.neorbit'
+    buildFeatures {
+        buildConfig true
+    }
     compileSdk {
         version = release(37) {
             minorApiLevel = 0
@@ -21,8 +24,8 @@ android {
         applicationId 'com.neorbit'
         minSdk 28
         targetSdk 34
-        versionCode 68
-        versionName '1.0.1 alpha'
+        versionCode 92
+        versionName '1.0.3'
     }
 
     if (keystore.storePassword) {

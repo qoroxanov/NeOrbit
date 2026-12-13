@@ -25,6 +25,14 @@ public class ConfigReader {
     private static final AtomicBoolean sReceiverRegistered = new AtomicBoolean(false);
 
     private static void ensureReceiver(Context context) {
+        if (sReceiverRegistered.get()) return;
+        if (context == null) {
+            // hooks call getConfig(null): without this the change broadcast was never listened to and the cache stayed stale
+            try {
+                Application app = AndroidAppHelper.currentApplication();
+                if (app != null) context = app;
+            } catch (Throwable ignored) {}
+        }
         if (context == null || !sReceiverRegistered.compareAndSet(false, true)) return;
         try {
             Context appCtx = context.getApplicationContext() != null ? context.getApplicationContext() : context;

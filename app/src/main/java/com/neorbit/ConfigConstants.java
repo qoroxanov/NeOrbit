@@ -31,6 +31,7 @@ public final class ConfigConstants {
     public static final String KEY_POWER_SLIDER_ENABLED = "power_slider_enabled";
     public static final String KEY_POWER_SLIDER_TEXT = "power_slider_text";
     public static final String KEY_POWER_SLIDER_BELOW_REBOOT = "power_slider_below_reboot"; // boolean (default false)
+    public static final String KEY_POWER_HIDE_SOS = "power_hide_sos";
     public static final String KEY_POWER_LONG_PRESS_ENABLED = "power_long_press_enabled";
     public static final String DEFAULT_POWER_SLIDER_TEXT = "soft reboot";
 
@@ -49,6 +50,34 @@ public final class ConfigConstants {
     public static final String KEY_ISLAND_DOWNLOAD_BLACKLIST = "island_download_blacklist";
     public static final String KEY_ISLAND_DOWNLOAD_PERCENT_OUTSIDE = "island_download_percent_outside"; // boolean (default false)
     public static final String KEY_ISLAND_DOWNLOAD_SPEED_PILL = "island_download_speed_pill"; // boolean (default true)
+    // Live glass (OriginOS Studio spec): enable switch and style 0=auto from system, 1=strong, 2=medium, 3=pure
+    public static final String KEY_OOS7_GLASS = "oos7_live_glass"; // boolean (default false)
+    public static final String KEY_OOS7_GLASS_ICONS = "oos7_glass_icons"; // boolean (default false), enables the 1x1 glass icon widget
+    // Glass icon 1x1 widget options (like OriginOS Studio): glyph colour 0 as-is 1 white crystal 2 wallpaper,
+    // shape 0 circle 1 squircle 2 square, tile size in dp, app label under the glass
+    // Glass card widgets: enable switch and card style 0 live glass, 1 plain, 2 accent, 3 none
+    public static final String KEY_OOS7_GLASS_CARDS = "oos7_glass_cards"; // boolean (default false)
+    public static final String KEY_OOS7_CARD_STYLE = "oos7_card_style"; // int (default 0)
+    public static final String KEY_OOS7_CLOCK_TAP = "oos7_clock_tap"; // int: 0 open the Clock app, 1 open NeOrbit (default 0)
+    public static final String KEY_OOS7_BATTERY_TAP = "oos7_battery_tap"; // int: 0 battery settings, 1 NeOrbit (default 0)
+    public static final String KEY_OOS7_CALENDAR_TAP = "oos7_calendar_tap"; // int: 0 Calendar app, 1 NeOrbit (default 0)
+    public static final String KEY_OOS7_LAT = "oos7_lat"; // float, sunrise latitude (default Tashkent)
+    public static final String KEY_OOS7_LON = "oos7_lon"; // float, sunrise longitude
+    public static final String KEY_OOS7_MONITOR_TAP = "oos7_monitor_tap"; // int: 0 device info settings, 1 NeOrbit (default 0)
+    public static final String KEY_OOS7_PLACE = "oos7_place"; // string, place name on the weather card
+    public static final String KEY_OOS7_WEATHER_TAP = "oos7_weather_tap"; // int: 0 refresh, 1 NeOrbit (default 0)
+    public static final String KEY_OOS7_STACK_PAGES = "oos7_stack_pages"; // int bitmask: 1 clock, 2 battery, 4 calendar, 8 monitor, 16 weather (default 7)
+    public static final String KEY_OOS7_ICON_COLOR = "oos7_icon_color";
+    public static final String KEY_OOS7_ICON_SHAPE = "oos7_icon_shape";
+    public static final String KEY_OOS7_ICON_SIZE = "oos7_icon_size";
+    public static final String KEY_OOS7_ICON_LABEL = "oos7_icon_label";
+    public static final String KEY_OOS7_REAL_ICONS = "oos7_real_icons"; // boolean (default false), repaint the launcher's own icons as glass
+    public static final String KEY_OOS7_TINT_ICONS = "oos7_tint_icons"; // boolean (default false), colour over launcher app icons
+    public static final String KEY_OOS7_TINT_WIDGETS = "oos7_tint_widgets"; // boolean (default false), colour over launcher widgets
+    public static final String KEY_OOS7_TINT_COLOR = "oos7_tint_color"; // int RGB (default brand blue)
+    public static final String KEY_OOS7_TINT_LEVEL = "oos7_tint_level"; // int percent (default 35)
+    public static final String KEY_OOS7_GLASS_STYLE = "oos7_live_glass_style"; // int (default 0)
+    public static final String KEY_COLOROS_CALLSCREEN = "coloros_callscreen"; // boolean (default false)
     public static final String KEY_ISLAND_DOWNLOAD_EXIT_ANIM = "island_download_exit_anim"; // boolean (default true)
 
     // Dynamic Island Ring Customization
@@ -124,9 +153,12 @@ public final class ConfigConstants {
     public static final String KEY_ISLAND_BLUETOOTH_ENABLED = "island_bluetooth_enabled";
     public static final String KEY_ISLAND_FLASHLIGHT_ENABLED = "island_flashlight_enabled";
     public static final String KEY_ISLAND_CHARGING_ENABLED = "island_charging_enabled";
+    public static final String KEY_DEBUG_LOG = "debug_log_enabled";
     public static final String KEY_ISLAND_CALLS_ENABLED = "island_calls_enabled";
     public static final String KEY_ISLAND_TAXI_ENABLED = "island_taxi_enabled";
     public static final String KEY_ISLAND_SMS_OTP_ENABLED = "island_sms_otp_enabled";
+    public static final String KEY_ISLAND_MESSAGES_ENABLED = "island_messages_enabled";
+    public static final String KEY_ISLAND_LYRICS_ENABLED = "island_lyrics_enabled";
     public static final String KEY_ISLAND_LSPOSED_ENABLED = "island_lsposed_enabled";
     public static final String KEY_ISLAND_PRIVACY_ENABLED = "island_privacy_enabled";
 
@@ -152,6 +184,7 @@ public final class ConfigConstants {
     public static final String FILE_BANNER = "banner.webp";
     public static final String FILE_BANNER_TEXTS = "banner_texts.txt";
     public static final String RES_ABOUT_PHONE_ORIGIN = "about_phone_origin_os_rom16";
+    public static final String RES_ABOUT_PHONE_ORIGIN7 = "about_phone_origin_os_img"; // OriginOS 7
 
     // System font delivered through the ContentProvider (SELinux-safe cross-process access)
     public static final Uri URI_SYSTEM_FONT = Uri.parse("content://" + AUTHORITY + "/font");

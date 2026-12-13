@@ -6,11 +6,22 @@
         android:protectionLevel="normal" />
     <uses-permission android:name="com.neorbit.permission.START_CTS" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <!-- the weather card reads the free Open-Meteo forecast -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the launcher accept pinning the glass widgets from the app: vivo shows this as "Create a shortcut on the home screen" -->
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+    <uses-permission android:name="com.bbk.launcher2.permission.INSTALL_SHORTCUT" />
+    <!-- vivo launcher jump into its Origin widget page, the way OriginOS Studio adds its widgets (normal-level permission) -->
+    <uses-permission android:name="com.bbk.launcher2.permission.JUMP_ORIGIN" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.SET_WALLPAPER_HINTS" />
 
     <queries>
         <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.bbk.launcher2" />
+        <package android:name="com.android.launcher3" />
         <provider android:authorities="com.nefanizzz.neorigin.provider" />
     </queries>
 
@@ -52,6 +63,26 @@
             android:taskAffinity=""
             android:excludeFromRecents="true" />
 
+        <!-- Quick reply window opened from the island. The permission keeps other apps out; SystemUI holds it. -->
+        <activity
+            android:name=".ui.ReplyActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="true"
+            android:permission="android.permission.STATUS_BAR_SERVICE"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="stateVisible|adjustNothing" />
+
+        <!-- ColorOS-style call screen, started from the incallui hook; the system screen stays underneath as the fallback. -->
+        <activity
+            android:name=".ui.CallScreenActivity"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:exported="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=""
+            android:excludeFromRecents="true" />
+
         <provider
             android:name=".ConfigProvider"
             android:authorities="com.neorbit.provider"
@@ -81,6 +112,212 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+
+        <!-- Live glass icon 1x1 (OriginOS Studio mechanism). Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassIconWidget"
+            android:label="@string/glass_icon_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_icon_widget_info" />
+            <!-- without this the launcher blocks VivoBlurRender and PixelCopy for the widget -->
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <!-- hides the system caption under the widget -->
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card clock 2x1 (card styling). Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassClockWidget"
+            android:label="@string/glass_clock_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_clock_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card battery 2x1. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassBatteryWidget"
+            android:label="@string/glass_battery_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.BATTERY_LOW" />
+                <action android:name="android.intent.action.BATTERY_OKAY" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_battery_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card calendar 2x2. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassCalendarWidget"
+            android:label="@string/glass_calendar_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_calendar_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card stack 2x2. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassStackWidget"
+            android:label="@string/glass_stack_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_stack_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card clock and date 4x2. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassClockDateWidget"
+            android:label="@string/glass_clockdate_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_clockdate_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card clock and sunrise 4x1. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassClockSunWidget"
+            android:label="@string/glass_clocksun_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_clocksun_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card system monitor 4x2. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassMonitorWidget"
+            android:label="@string/glass_monitor_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_monitor_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card weather 4x2. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassWeatherWidget"
+            android:label="@string/glass_weather_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_weather_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <!-- Glass card quick note 4x2 and its editor. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassNoteWidget"
+            android:label="@string/glass_note_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_note_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <activity
+            android:name=".glass.GlassNoteEditActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <!-- Glass card countdown 2x2 and its editor. Disabled until the Beta features switch turns it on. -->
+        <receiver
+            android:name=".glass.GlassCountdownWidget"
+            android:label="@string/glass_countdown_widget_label"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_countdown_widget_info" />
+            <meta-data android:name="vivo.support.material.widget" android:value="true" />
+            <meta-data android:name="com.vivo.widget.show.title" android:value="0" />
+        </receiver>
+
+        <activity
+            android:name=".glass.GlassCountdownEditActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:exported="false"
+            android:taskAffinity=""
+            android:excludeFromRecents="true" />
+
+        <activity
+            android:name=".glass.GlassIconConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
     </application>
 

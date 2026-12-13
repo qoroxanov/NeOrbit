@@ -12,7 +12,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.neorbit.ConfigConstants;
 import com.neorbit.R;
@@ -73,6 +72,16 @@ public class PowerMenuScreen {
                 prefs.getBoolean("power_spacing_enabled", true),
                 (btn, isChecked) -> {
                     prefs.edit().putBoolean("power_spacing_enabled", isChecked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+
+        UiHelper.addDivider(context, settingsCard);
+
+        UiHelper.createSwitchRow(context, settingsCard, Localization.get("power_hide_sos"),
+                Localization.get("power_hide_sos_desc"),
+                prefs.getBoolean(ConfigConstants.KEY_POWER_HIDE_SOS, false),
+                (btn, isChecked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_POWER_HIDE_SOS, isChecked).apply();
                     if (onSettingsChanged != null) onSettingsChanged.run();
                 });
 
@@ -149,7 +158,7 @@ public class PowerMenuScreen {
         com.neorbit.ui.glass.LiquidTextButton btnTest =
                 UiHelper.createGlassButton(context, Localization.get("actions_reboot_btn"));
         btnTest.setOnClickListener(v -> {
-            new AlertDialog.Builder(context)
+            new com.neorbit.ui.glass.GlassDialog(context)
                     .setTitle(Localization.get("actions_reboot_confirm_title"))
                     .setMessage(Localization.get("actions_reboot_confirm_msg"))
                     .setPositiveButton(Localization.get("actions_reboot_btn"), (dialog, which) -> SoftRebootExecutor.softReboot(context))

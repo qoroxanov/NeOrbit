@@ -3,17 +3,17 @@
     <item>
         <shape>
             <gradient android:angle="135"
-                android:startColor="#B04B6F89"
-                android:centerColor="#932D4963"
-                android:endColor="#85243A56" />
+                android:startColor="#B056498B"
+                android:centerColor="#93382C64"
+                android:endColor="#85302357" />
             <corners android:radius="18dp" />
         </shape>
     </item>
     <item android:left="1dp" android:right="1dp" android:top="1dp" android:bottom="46dp">
         <shape>
             <gradient android:angle="270"
-                android:startColor="#4576BBD5"
-                android:endColor="#0076BBD5" />
+                android:startColor="#458FA6F2"
+                android:endColor="#008FA6F2" />
             <corners android:radius="18dp" />
         </shape>
     </item>

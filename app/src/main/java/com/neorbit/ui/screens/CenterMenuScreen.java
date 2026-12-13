@@ -1,5 +1,6 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
 import android.app.StatusBarManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -10,7 +11,6 @@ import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
@@ -18,7 +18,6 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.neorbit.R;
 import com.neorbit.ShellUtils;
@@ -84,11 +83,7 @@ public class CenterMenuScreen {
         tileDesc.setPadding(0, UiHelper.dp(context, 6), 0, UiHelper.dp(context, 14));
         tileCard.addView(tileDesc);
 
-        Button btnAddTile = new Button(context);
-        btnAddTile.setText(Localization.get("cm_tile_add_btn"));
-        btnAddTile.setTextSize(14);
-        btnAddTile.setTextColor(0xFF000000);
-        btnAddTile.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnAddTile = UiHelper.createPrimaryButton(context, Localization.get("cm_tile_add_btn"));
         btnAddTile.setOnClickListener(v -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 StatusBarManager sbm = context.getSystemService(StatusBarManager.class);
@@ -110,13 +105,13 @@ public class CenterMenuScreen {
                     return;
                 }
             }
-            new AlertDialog.Builder(context)
+            new com.neorbit.ui.glass.GlassDialog(context)
                     .setTitle("144 Hz")
                     .setMessage(Localization.get("cm_tile_desc"))
                     .setPositiveButton("OK", null)
                     .show();
         });
-        tileCard.addView(btnAddTile, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46)));
+        tileCard.addView(btnAddTile, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         container.addView(tileCard);
 
         UiHelper.addSectionHeader(context, container, Localization.get("cm_hz_section"));
@@ -242,20 +237,12 @@ public class CenterMenuScreen {
         LinearLayout actionsCard = UiHelper.createCard(context);
         actionsCard.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16), UiHelper.dp(context, 16));
 
-        Button btnApply = new Button(context);
-        btnApply.setText(Localization.get("cm_apply_btn"));
-        btnApply.setTextSize(14);
-        btnApply.setTextColor(0xFF000000);
-        btnApply.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnApply = UiHelper.createPrimaryButton(context, Localization.get("cm_apply_btn"));
         btnApply.setOnClickListener(v -> applySettings(context, prefs));
-        actionsCard.addView(btnApply, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46)));
+        actionsCard.addView(btnApply, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        Button btnResetAll = new Button(context);
-        btnResetAll.setText(Localization.get("cm_reset_btn"));
-        btnResetAll.setTextSize(14);
-        btnResetAll.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-        btnResetAll.setBackgroundResource(R.drawable.bg_btn_secondary);
-        LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46));
+        LiquidTextButton btnResetAll = UiHelper.createGlassButton(context, Localization.get("cm_reset_btn"));
+        LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         resetLp.topMargin = UiHelper.dp(context, 10);
         btnResetAll.setLayoutParams(resetLp);
         btnResetAll.setOnClickListener(v -> resetSettings(context, prefs));

@@ -29,7 +29,7 @@
                 android:id="@+id/btn_nav_action"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_drawer_item"
+                android:background="@drawable/bg_glass_orb"
                 android:clickable="true"
                 android:focusable="true">
                 <ImageView
@@ -44,9 +44,7 @@
                 android:id="@+id/iv_brand_logo"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_brand_logo"
-                android:clipToOutline="true"
-                android:src="@drawable/ic_neorbit_badge"
+                android:src="@drawable/ic_neorbit_mark"
                 android:contentDescription="@string/app_name"
                 android:visibility="gone" />
 
@@ -661,6 +659,39 @@
             </ScrollView>
 
             <!-- ============================================== -->
+            <!-- BETA FEATURES DETAIL SCREEN                    -->
+            <!-- ============================================== -->
+            <ScrollView
+                android:id="@+id/screen_beta_detail"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/container_beta_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp" />
+            </ScrollView>
+
+            <ScrollView
+                android:id="@+id/screen_lang_detail"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/container_lang_detail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp" />
+            </ScrollView>
+
+            <!-- ============================================== -->
             <!-- 15. NETHEMES DETAIL SCREEN                     -->
             <!-- ============================================== -->
             <ScrollView
@@ -677,6 +708,11 @@
                     android:orientation="vertical"
                     android:padding="20dp" />
             </ScrollView>
+
+        <com.neorbit.ui.glass.GlassTopBlur
+            android:id="@+id/top_blur"
+            android:layout_width="match_parent"
+            android:layout_height="28dp" />
 
         <!-- Floating glass navigation over the screen content -->
         <com.neorbit.ui.glass.LiquidNavBar

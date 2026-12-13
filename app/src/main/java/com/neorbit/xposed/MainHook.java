@@ -16,11 +16,17 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public class MainHook implements IXposedHookLoadPackage {
 
     private static final String TAG = "NeOrigin";
-    public static final String CORE_VERSION = "1.0.1 alpha";
+    public static final String CORE_VERSION = com.neorbit.BuildConfig.VERSION_NAME;
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable {
         FileDiag.log("MainHook", "loaded pkg=" + lpparam.packageName + " proc=" + lpparam.processName);
+
+        // Yandex Music gets only the lyrics hook, none of the system-wide ones below.
+        if ("ru.yandex.music".equals(lpparam.packageName)) {
+            com.neorbit.xposed.hooks.YandexLyricsHook.hook(lpparam.classLoader);
+            return;
+        }
 
         // Preload config on Application.onCreate
         try {
@@ -170,6 +176,15 @@ public class MainHook implements IXposedHookLoadPackage {
             if ("com.android.settings".equals(lpparam.packageName)) {
                 com.neorbit.xposed.hooks.AboutPhoneHook.hook(lpparam);
             }
+            if ("com.android.incallui".equals(lpparam.packageName)) {
+                try { com.neorbit.xposed.hooks.CallScreenHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": CallScreenHook failed: " + t); }
+            }
+            return;
+        }
+
+        // Battery health text in iQOO power saving ("Maximum battery capacity")
+        if ("com.iqoo.powersaving".equals(lpparam.packageName)) {
+            try { com.neorbit.xposed.hooks.BatteryHealthHook.hook(); } catch (Throwable t) { XposedBridge.log(TAG + ": BatteryHealthHook failed: " + t); }
             return;
         }
 
@@ -182,6 +197,8 @@ public class MainHook implements IXposedHookLoadPackage {
         // Vivo Launcher
         if ("com.bbk.launcher2".equals(lpparam.packageName)) {
             com.neorbit.xposed.hooks.LauncherIslandHook.hook(lpparam);
+            try { com.neorbit.xposed.hooks.GlassRealIconsHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": GlassRealIconsHook failed: " + t); }
+            try { com.neorbit.xposed.hooks.LiveGlassHook.hook(lpparam); } catch (Throwable t) { XposedBridge.log(TAG + ": LiveGlassHook failed: " + t); }
         }
     }
 }

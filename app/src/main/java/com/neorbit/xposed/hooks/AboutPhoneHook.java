@@ -12,6 +12,7 @@ import android.widget.TextView;
 
 import com.neorbit.ConfigConstants;
 import com.neorbit.xposed.ConfigReader;
+import com.neorbit.xposed.FileDiag;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -30,6 +31,7 @@ public class AboutPhoneHook {
     private static final String TAG = "NeOrigin-AboutPhone";
     private static volatile int targetIdRom16 = 0;
     private static volatile int targetIdBqd = 0;
+    private static volatile int targetIdOs7 = 0;
     private static volatile int targetIdAppBg = 0;
     private static volatile int targetIdAppBg2 = 0;
 
@@ -51,6 +53,7 @@ public class AboutPhoneHook {
         if (!"com.android.settings".equals(lpparam.packageName)) return;
 
         ClassLoader cl = lpparam.classLoader;
+        com.neorbit.xposed.FileDiag.dump("About-install", "settings hook installed");
 
         // 1. Hook Banner Drawable loading in Settings
         try {
@@ -75,8 +78,14 @@ public class AboutPhoneHook {
                                     targetIdBqd = f2 != 0 ? f2 : -1;
                                 }
 
-                                if (id == targetIdRom16 || id == targetIdBqd) {
+                                if (targetIdOs7 == 0) {
+                                    int f3 = res.getIdentifier(ConfigConstants.RES_ABOUT_PHONE_ORIGIN7, "drawable", "com.android.settings");
+                                    targetIdOs7 = f3 != 0 ? f3 : -1;
+                                }
+
+                                if (id == targetIdRom16 || id == targetIdBqd || id == targetIdOs7) {
                                     Drawable d = loadBanner(res);
+                                    android.util.Log.i(TAG, "banner drawable requested, custom=" + (d != null));
                                     if (d != null) param.setResult(d);
                                     return;
                                 }
@@ -159,7 +168,20 @@ public class AboutPhoneHook {
                     loadTextsIfNeeded();
                     if (textReplacements.isEmpty() && specFields.isEmpty()) return;
 
+                    String field = rowField((TextView) param.thisObject);
+                    if (field != null && specFields.containsKey(field)) {
+                        param.args[0] = specFields.get(field);
+                        return;
+                    }
+
                     String str = text.toString();
+                    // the chip row id differs between builds: also match "Поддерживается чип V2" by its text
+                    String chip = specFields.get("chip");
+                    if (chip != null && str.matches("(?is).*(чип|chip)\\s*V\\d+.*")) {
+                        param.args[0] = chip.matches("(?i)V\\d+") ? str.replaceAll("V\\d+", chip) : chip;
+                        FileDiag.log("About-chip", "text '" + str + "' -> " + param.args[0]);
+                        return;
+                    }
                     if (textReplacements.containsKey(str)) {
                         param.args[0] = textReplacements.get(str);
                         return;
@@ -237,6 +259,36 @@ public class AboutPhoneHook {
         } catch (Throwable ignored) {}
     }
 
+    /** OriginOS 7 About phone: every value is a "summary" TextView inside a row with a stable id. */
+    private static String rowField(TextView view) {
+        if (!"summary".equals(idName(view))) return null;
+        android.view.ViewParent parent = view.getParent();
+        for (int depth = 0; depth < 3 && parent instanceof android.view.View; depth++, parent = parent.getParent()) {
+            String row = idName((android.view.View) parent);
+            if (row == null) continue;
+            switch (row) {
+                case "product_model":
+                case "ll_device_name": return "device";
+                case "device_info_cpu": return "cpu";
+                case "device_info_ram": return "ram";
+                case "device_info_storage": return "storage";
+                case "device_info_battery": return "battery";
+                case "device_info_chip_image_blue": return "chip";
+            }
+        }
+        return null;
+    }
+
+    private static String idName(android.view.View view) {
+        int id = view.getId();
+        if ((id >>> 24) != 0x7f) return null; // only Settings' own ids
+        try {
+            return view.getResources().getResourceEntryName(id);
+        } catch (Resources.NotFoundException e) {
+            return null;
+        }
+    }
+
     private synchronized static void loadTextsIfNeeded() {
         long now = System.currentTimeMillis();
         if (now - lastTextsLoadTime < 3000) return;
@@ -278,6 +330,8 @@ public class AboutPhoneHook {
                     specFields.put("storage", val);
                 } else if ("battery".equalsIgnoreCase(key)) {
                     specFields.put("battery", val);
+                } else if ("health".equalsIgnoreCase(key)) {
+                    // handled by BatteryHealthHook
                 } else if ("chip".equalsIgnoreCase(key)) {
                     specFields.put("chip", val);
                 } else if (key.startsWith("device_")) {

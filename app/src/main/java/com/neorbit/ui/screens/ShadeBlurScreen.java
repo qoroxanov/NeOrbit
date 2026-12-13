@@ -56,24 +56,6 @@ public final class ShadeBlurScreen {
         header.addView(headerText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         container.addView(header);
 
-        LinearLayout warnCard = UiHelper.createCard(context);
-        warnCard.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 14), UiHelper.dp(context, 16), UiHelper.dp(context, 14));
-
-        TextView warnTitle = new TextView(context);
-        warnTitle.setText(Localization.get("shade_unstable_title"));
-        warnTitle.setTextSize(14);
-        warnTitle.setTypeface(null, Typeface.BOLD);
-        warnTitle.setTextColor(0xFFF59E0B);
-        warnCard.addView(warnTitle);
-
-        TextView warnDesc = new TextView(context);
-        warnDesc.setText(Localization.get("shade_unstable_desc"));
-        warnDesc.setTextSize(12);
-        warnDesc.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
-        warnDesc.setPadding(0, UiHelper.dp(context, 4), 0, 0);
-        warnCard.addView(warnDesc);
-        container.addView(warnCard);
-
         UiHelper.addSectionHeader(context, container, Localization.get("shade_sec_general"));
         LinearLayout card = UiHelper.createCard(context);
 

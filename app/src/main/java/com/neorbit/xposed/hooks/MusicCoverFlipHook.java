@@ -74,6 +74,7 @@ public class MusicCoverFlipHook {
 
         try {
             hookImageViewSetters(ImageView.class);
+            LyricsIsland.watchPlayerCards();
 
             Class<?> widgetCls = XposedHelpers.findClassIfExists(CLASS_ISLAND_MUSIC_WIDGET, classLoader);
             if (widgetCls != null) {
@@ -142,6 +143,7 @@ public class MusicCoverFlipHook {
                     protected void afterHookedMethod(MethodHookParam param) throws Throwable {
                         boolean isShow = (boolean) param.args[0];
                         if (isShow) {
+                            LyricsIsland.attach((View) param.thisObject);
                             onIslandCardOpened(param.thisObject);
                         } else {
                             resetFlipState(param.thisObject);
@@ -156,6 +158,7 @@ public class MusicCoverFlipHook {
                     protected void afterHookedMethod(MethodHookParam param) throws Throwable {
                         try {
                             final Object widgetObj = param.thisObject;
+                            LyricsIsland.attach((View) widgetObj);
                             ImageView cover = (ImageView) XposedHelpers.getObjectField(widgetObj, "albumImageView");
                             if (cover != null) {
                                 sCurrentCoverRef = new WeakReference<>(cover);

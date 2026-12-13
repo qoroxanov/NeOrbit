@@ -52,4 +52,15 @@
     <!-- Tiles -->
     <string name="tile_144hz_label">Частота 144 Гц</string>
     <string name="tile_cts_label">Circle to Search</string>
+    <string name="glass_icon_widget_label">NeOrbit glass icon</string>
+    <string name="glass_clock_widget_label">NeOrbit glass clock</string>
+    <string name="glass_battery_widget_label">NeOrbit glass battery</string>
+    <string name="glass_calendar_widget_label">NeOrbit glass calendar</string>
+    <string name="glass_stack_widget_label">NeOrbit glass stack</string>
+    <string name="glass_clockdate_widget_label">NeOrbit glass clock and date</string>
+    <string name="glass_clocksun_widget_label">NeOrbit glass clock and sunrise</string>
+    <string name="glass_monitor_widget_label">NeOrbit glass system monitor</string>
+    <string name="glass_weather_widget_label">NeOrbit glass weather</string>
+    <string name="glass_note_widget_label">NeOrbit glass quick note</string>
+    <string name="glass_countdown_widget_label">NeOrbit glass countdown</string>
 </resources>

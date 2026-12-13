@@ -1,5 +1,6 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -88,25 +89,6 @@ public class SystemFontScreen {
         header.addView(headerText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         container.addView(header);
 
-        LinearLayout warnCard = UiHelper.createCard(context);
-        warnCard.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 14), UiHelper.dp(context, 16), UiHelper.dp(context, 14));
-
-        TextView warnTitle = new TextView(context);
-        warnTitle.setText(Localization.get("font_unstable_title"));
-        warnTitle.setTextSize(14);
-        warnTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-        warnTitle.setTextColor(0xFFF59E0B);
-        warnCard.addView(warnTitle);
-
-        TextView warnDesc = new TextView(context);
-        warnDesc.setText(Localization.get("font_unstable_desc"));
-        warnDesc.setTextSize(12);
-        warnDesc.setTextColor(context.getResources().getColor(R.color.text_secondary, null));
-        warnDesc.setPadding(0, UiHelper.dp(context, 4), 0, 0);
-        warnCard.addView(warnDesc);
-
-        container.addView(warnCard);
-
         UiHelper.addSectionHeader(context, container, Localization.get("font_sec_general"));
         LinearLayout cardGeneral = UiHelper.createCard(context);
 
@@ -147,7 +129,7 @@ public class SystemFontScreen {
         curFontRow.addView(tvCurName);
 
         // Pick File Button (styled mint outline/pill)
-        TextView btnPick = createActionButton(context, Localization.get("font_btn_pick"), false, () -> {
+        LiquidTextButton btnPick = createActionButton(context, Localization.get("font_btn_pick"), false, () -> {
             activity.pickFontFile(uri -> {
                 handleFontPicked(activity, container, prefs, uri, onSettingsChanged);
             });
@@ -253,13 +235,13 @@ public class SystemFontScreen {
 
                 // Action buttons: Apply & Delete
                 if (!isCurrent) {
-                    TextView btnApply = createSmallButton(context, Localization.get("font_apply_btn"), context.getResources().getColor(R.color.accent_mint, null), () -> {
+                    LiquidTextButton btnApply = createSmallButton(context, Localization.get("font_apply_btn"), context.getResources().getColor(R.color.accent_mint, null), () -> {
                         applyExistingFont(activity, container, prefs, item, onSettingsChanged);
                     });
                     row.addView(btnApply);
                 }
 
-                TextView btnDelete = createSmallButton(context, Localization.get("font_delete_btn"), context.getResources().getColor(R.color.accent_red, null), () -> {
+                LiquidTextButton btnDelete = createSmallButton(context, Localization.get("font_delete_btn"), context.getResources().getColor(R.color.accent_red, null), () -> {
                     deleteFontFromHistory(activity, container, prefs, item, onSettingsChanged);
                 });
                 LinearLayout.LayoutParams delLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -285,8 +267,8 @@ public class SystemFontScreen {
         btnsRow.setOrientation(LinearLayout.HORIZONTAL);
         btnsRow.setPadding(0, UiHelper.dp(context, 14), 0, 0);
 
-        TextView btnRestartSystemUi = createActionButton(context, Localization.get("font_restart_systemui"), true, () -> {
-            SoftRebootExecutor.restartSystemUI();
+        LiquidTextButton btnRestartSystemUi = createActionButton(context, Localization.get("font_restart_systemui"), true, () -> {
+            UiHelper.confirmRestart(context, "restart_systemui_confirm_msg", SoftRebootExecutor::restartSystemUI);
         });
         btnsRow.addView(btnRestartSystemUi, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -525,54 +507,17 @@ public class SystemFontScreen {
         saveFontHistory(prefs, updated);
     }
 
-    private static TextView createActionButton(Context context, String label, boolean filled, Runnable onClick) {
-        TextView tv = new TextView(context);
-        tv.setText(label);
-        tv.setTextSize(14);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setGravity(Gravity.CENTER);
-        tv.setPadding(UiHelper.dp(context, 16), UiHelper.dp(context, 12), UiHelper.dp(context, 16), UiHelper.dp(context, 12));
-        tv.setClickable(true);
-        tv.setFocusable(true);
-
-        GradientDrawable gd = new GradientDrawable();
-        gd.setCornerRadius(UiHelper.dp(context, 4));
-        if (filled) {
-            gd.setColor(context.getResources().getColor(R.color.accent_mint, null));
-            tv.setTextColor(Color.BLACK);
-        } else {
-            gd.setColor(Color.TRANSPARENT);
-            gd.setStroke(UiHelper.dp(context, 1.5f), context.getResources().getColor(R.color.accent_mint, null));
-            tv.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        }
-        tv.setBackground(gd);
-
-        if (onClick != null) {
-            tv.setOnClickListener(v -> onClick.run());
-        }
-        return tv;
+    private static LiquidTextButton createActionButton(Context context, String label, boolean filled, Runnable onClick) {
+        LiquidTextButton button = filled
+                ? UiHelper.createPrimaryButton(context, label) : UiHelper.createGlassButton(context, label);
+        if (onClick != null) button.setOnClickListener(v -> onClick.run());
+        return button;
     }
 
-    private static TextView createSmallButton(Context context, String label, int color, Runnable onClick) {
-        TextView tv = new TextView(context);
-        tv.setText(label);
-        tv.setTextSize(12);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(color);
-        tv.setGravity(Gravity.CENTER);
-        tv.setPadding(UiHelper.dp(context, 12), UiHelper.dp(context, 6), UiHelper.dp(context, 12), UiHelper.dp(context, 6));
-        tv.setClickable(true);
-        tv.setFocusable(true);
-
-        GradientDrawable gd = new GradientDrawable();
-        gd.setCornerRadius(UiHelper.dp(context, 4));
-        gd.setColor(Color.TRANSPARENT);
-        gd.setStroke(UiHelper.dp(context, 1f), color);
-        tv.setBackground(gd);
-
-        if (onClick != null) {
-            tv.setOnClickListener(v -> onClick.run());
-        }
-        return tv;
+    private static LiquidTextButton createSmallButton(Context context, String label, int color, Runnable onClick) {
+        LiquidTextButton button = UiHelper.createGlassButton(context, label);
+        button.setTextColor(color);
+        if (onClick != null) button.setOnClickListener(v -> onClick.run());
+        return button;
     }
 }

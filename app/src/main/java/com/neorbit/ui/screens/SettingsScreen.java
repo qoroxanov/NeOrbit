@@ -27,6 +27,7 @@ public class SettingsScreen {
     public static final String PREF_THEME = "pref_theme"; // Legacy preference; the app now uses dark mode only.
     public static final String PREF_LANG = "pref_lang";   // "ru", "en"
     public static final String PREF_NAV_GLASS = "pref_nav_glass";
+    public static final String PREF_UI_MATERIAL = "pref_ui_material"; // boolean, Material Design instead of Liquid Glass (default false)
 
     public static void build(MainActivity activity, LinearLayout container, SharedPreferences prefs, Runnable onAboutClick) {
         container.removeAllViews();
@@ -37,15 +38,13 @@ public class SettingsScreen {
 
         LinearLayout heroCard = UiHelper.createCard(activity);
         heroCard.setPadding(UiHelper.dp(activity, 20), UiHelper.dp(activity, 20), UiHelper.dp(activity, 20), UiHelper.dp(activity, 20));
-        heroCard.setBackgroundResource(R.drawable.bg_orbit_hero);
+        heroCard.setBackgroundResource(UiHelper.hero());
 
         LinearLayout identityRow = new LinearLayout(activity);
         identityRow.setOrientation(LinearLayout.HORIZONTAL);
         identityRow.setGravity(Gravity.CENTER_VERTICAL);
         ImageView appLogo = new ImageView(activity);
-        appLogo.setImageResource(R.drawable.ic_neorbit_badge);
-        appLogo.setBackgroundResource(R.drawable.bg_brand_logo);
-        appLogo.setClipToOutline(true);
+        appLogo.setImageResource(R.drawable.ic_neorbit_mark);
         appLogo.setContentDescription(Localization.get("app_name"));
         identityRow.addView(appLogo, new LinearLayout.LayoutParams(
                 UiHelper.dp(activity, 54), UiHelper.dp(activity, 54)));
@@ -72,50 +71,9 @@ public class SettingsScreen {
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_lang_section"));
         LinearLayout langCard = UiHelper.createCard(activity);
-        langCard.setPadding(UiHelper.dp(activity, 16), UiHelper.dp(activity, 14), UiHelper.dp(activity, 16), UiHelper.dp(activity, 14));
 
-        RadioGroup rgLang = new RadioGroup(activity);
-        rgLang.setOrientation(RadioGroup.VERTICAL);
-        rgLang.setSaveEnabled(false);
-
-        String currentLang = prefs.getString(PREF_LANG, Localization.LANG_RU);
-        RadioButton rbRu = createRadio(activity, Localization.get("lang_ru"), Localization.LANG_RU);
-        RadioButton rbEn = createRadio(activity, Localization.get("lang_en"), Localization.LANG_EN);
-        RadioButton rbVi = createRadio(activity, Localization.get("lang_vi"), Localization.LANG_VI);
-
-        rgLang.addView(rbRu);
-        rgLang.addView(rbEn);
-        rgLang.addView(rbVi);
-
-        rgLang.clearCheck();
-        if (Localization.LANG_EN.equals(currentLang)) {
-            rgLang.check(rbEn.getId());
-        } else if (Localization.LANG_VI.equals(currentLang)) {
-            rgLang.check(rbVi.getId());
-        } else {
-            rgLang.check(rbRu.getId());
-        }
-
-        rgLang.setOnCheckedChangeListener((group, checkedId) -> {
-            for (int i = 0; i < group.getChildCount(); i++) {
-                View child = group.getChildAt(i);
-                if (child instanceof RadioButton) {
-                    ((RadioButton) child).setChecked(child.getId() == checkedId);
-                }
-            }
-            RadioButton checked = group.findViewById(checkedId);
-            if (checked != null && checked.getTag() != null) {
-                String langVal = checked.getTag().toString();
-                if (!langVal.equals(prefs.getString(PREF_LANG, Localization.LANG_RU))) {
-                    prefs.edit().putString(PREF_LANG, langVal).apply();
-                    prefs.edit().putInt("last_screen", 2).apply();
-                    Localization.setLanguage(activity, langVal);
-                    applyLanguage(langVal);
-                    activity.onLanguageChanged();
-                }
-            }
-        });
-        langCard.addView(rgLang);
+        langCard.setPadding(0, 0, 0, 0);
+        langCard.addView(LanguageScreen.row(activity, Localization.getLanguage(), true, true, v -> activity.showScreen(16)));
         container.addView(langCard);
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_appearance_section"));
@@ -149,8 +107,26 @@ public class SettingsScreen {
         });
         glassRow.addView(glassSwitch);
         glassRow.setOnClickListener(v -> glassSwitch.toggle());
+        // Material Design replaces the glass look everywhere, so this switch has nothing to do while it is chosen
+        if (prefs.getBoolean(PREF_UI_MATERIAL, false)) {
+            glassSwitch.setEnabled(false);
+            glassRow.setEnabled(false);
+            glassRow.setOnClickListener(null);
+            glassRow.setAlpha(0.45f);
+        }
         glassCard.addView(glassRow);
         container.addView(glassCard);
+
+        // The design choice: Liquid Glass or plain Material Design (buttons, sliders, cards, switches, bottom bar).
+        UiHelper.addSectionHeader(activity, container, Localization.get("settings_design_section"));
+        LinearLayout designCard = UiHelper.createCard(activity);
+        final boolean material = prefs.getBoolean(PREF_UI_MATERIAL, false);
+        UiHelper.createSelectableRow(activity, designCard, Localization.get("design_glass"), Localization.get("design_glass_d"),
+                !material, v -> { if (material) setDesign(activity, prefs, false); });
+        UiHelper.addDivider(activity, designCard);
+        UiHelper.createSelectableRow(activity, designCard, Localization.get("design_material"), Localization.get("design_material_d"),
+                material, v -> { if (!material) setDesign(activity, prefs, true); });
+        container.addView(designCard);
 
         UiHelper.addSectionHeader(activity, container, Localization.get("settings_system_section"));
         LinearLayout sysCard = UiHelper.createCard(activity);
@@ -284,5 +260,11 @@ public class SettingsScreen {
             LocaleListCompat appLocales = LocaleListCompat.forLanguageTags(lang);
             AppCompatDelegate.setApplicationLocales(appLocales);
         } catch (Throwable ignored) {}
+    }
+
+    private static void setDesign(MainActivity activity, SharedPreferences prefs, boolean material) {
+        prefs.edit().putBoolean(PREF_UI_MATERIAL, material).apply();
+        com.neorbit.ui.glass.UiDesign.setMaterial(material);
+        activity.recreate(); // cards are drawn at build time, so rebuild every screen with the new look
     }
 }

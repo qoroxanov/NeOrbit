@@ -70,6 +70,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Bottom Navigation
     private LiquidNavBar mBottomNavBar;
+    private com.neorbit.ui.glass.GlassTopBlur mTopBlur;
     private LinearLayout mPlainNavBar;
     private final TextView[] mPlainNavTabs = new TextView[3];
 
@@ -88,6 +89,8 @@ public class MainActivity extends AppCompatActivity {
     private ScrollView mScreenShadeDetail;
     private ScrollView mScreenClockDetail;
     private ScrollView mScreenThemesDetail;
+    private ScrollView mScreenBetaDetail;
+    private ScrollView mScreenLangDetail;
 
     // Containers
     private LinearLayout mContainerSettings;
@@ -102,6 +105,8 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout mContainerShadeDetail;
     private LinearLayout mContainerClockDetail;
     private LinearLayout mContainerThemesDetail;
+    private LinearLayout mContainerBetaDetail;
+    private LinearLayout mContainerLangDetail;
 
     // Home views
     private LinearLayout mCardOfflineStatus;
@@ -121,7 +126,12 @@ public class MainActivity extends AppCompatActivity {
         final String descKey;
         final String switchPrefKey;
         final boolean switchDefault;
+        final boolean beta;
         ModuleDef(int screen, int iconRes, String titleKey, String descKey, String switchPrefKey, boolean switchDefault) {
+            this(screen, iconRes, titleKey, descKey, switchPrefKey, switchDefault, false);
+        }
+        ModuleDef(int screen, int iconRes, String titleKey, String descKey, String switchPrefKey, boolean switchDefault, boolean beta) {
+            this.beta = beta;
             this.screen = screen;
             this.iconRes = iconRes;
             this.titleKey = titleKey;
@@ -142,6 +152,7 @@ public class MainActivity extends AppCompatActivity {
             new ModuleDef(12, R.drawable.ic_liquid_glass, "mod_shade_title", "mod_shade_desc", ConfigConstants.KEY_SHADE_BLUR_ENABLED, false),
             new ModuleDef(13, R.drawable.ic_clock, "mod_clock_title", "mod_clock_desc", ConfigConstants.KEY_CLOCK_SECONDS_ENABLED, false),
             new ModuleDef(14, R.drawable.ic_theme, "mod_customization_title", "mod_customization_desc", ConfigConstants.KEY_THEMES_ENABLED, true),
+            new ModuleDef(15, R.drawable.ic_grid, "mod_beta_title", "mod_beta_desc", ConfigConstants.KEY_OOS7_GLASS, false),
     };
 
     // (navigation drawer removed)
@@ -160,6 +171,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         mPrefs = getSharedPreferences(ConfigConstants.PREFS_NAME, Context.MODE_PRIVATE);
+        com.neorbit.ui.glass.UiDesign.setMaterial(mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false));
 
         // Initialize localization & ModuleStatus
         Localization.init(this);
@@ -212,6 +224,12 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         mBtnNavAction = findViewById(R.id.btn_nav_action);
+        // flat Material look for the layout-defined glass pieces (hamburger orb, status heroes, inset boxes)
+        if (com.neorbit.ui.glass.UiDesign.getMaterial()) {
+            mBtnNavAction.setBackgroundResource(UiHelper.orb());
+            findViewById(R.id.card_offline_status).setBackgroundResource(UiHelper.hero());
+            findViewById(R.id.card_online_status).setBackgroundResource(UiHelper.hero());
+        }
         mIvNavActionIcon = findViewById(R.id.iv_nav_action_icon);
         mBrandLogo = findViewById(R.id.iv_brand_logo);
         mTvToolbarTitle = findViewById(R.id.tv_toolbar_title);
@@ -222,6 +240,8 @@ public class MainActivity extends AppCompatActivity {
         // Bottom nav
         mBottomNavBar = findViewById(R.id.bottom_nav_bar);
         mBottomNavBar.setSource(findViewById(R.id.content_frame));
+        mTopBlur = findViewById(R.id.top_blur);
+        mTopBlur.setSource(findViewById(R.id.content_frame));
         configureBottomNavTabs();
         createPlainNavBar();
         updateNavigationVisibility();
@@ -247,6 +267,8 @@ public class MainActivity extends AppCompatActivity {
         mScreenShadeDetail = findViewById(R.id.screen_shade_detail);
         mScreenClockDetail = findViewById(R.id.screen_clock_detail);
         mScreenThemesDetail = findViewById(R.id.screen_themes_detail);
+        mScreenBetaDetail = findViewById(R.id.screen_beta_detail);
+        mScreenLangDetail = findViewById(R.id.screen_lang_detail);
 
         // Containers
         mContainerSettings = findViewById(R.id.container_settings);
@@ -261,6 +283,8 @@ public class MainActivity extends AppCompatActivity {
         mContainerShadeDetail = findViewById(R.id.container_shade_detail);
         mContainerClockDetail = findViewById(R.id.container_clock_detail);
         mContainerThemesDetail = findViewById(R.id.container_themes_detail);
+        mContainerBetaDetail = findViewById(R.id.container_beta_detail);
+        mContainerLangDetail = findViewById(R.id.container_lang_detail);
 
         // Home
         mCardOfflineStatus = findViewById(R.id.card_offline_status);
@@ -318,7 +342,7 @@ public class MainActivity extends AppCompatActivity {
             View card = UiHelper.createModuleCard(
                     this, def.iconRes,
                     Localization.get(def.titleKey), Localization.get(def.descKey),
-                    false, false, true,
+                    false, false, true, def.beta,
                     v -> checkAndOpenScreen(screen), null);
             mContainerQuickModules.addView(card);
             if (++shown == 3) break;
@@ -335,7 +359,7 @@ public class MainActivity extends AppCompatActivity {
             View card = UiHelper.createModuleCard(
                     this, def.iconRes,
                     Localization.get(def.titleKey), Localization.get(def.descKey),
-                    true, checked, enabled,
+                    true, checked, enabled, def.beta,
                     v -> checkAndOpenScreen(screen),
                     (btn, isChecked) -> {
                         mPrefs.edit().putBoolean(prefKey, isChecked).apply();
@@ -351,6 +375,14 @@ public class MainActivity extends AppCompatActivity {
         SettingsScreen.build(this, mContainerSettings, mPrefs, () -> showScreen(8));
     }
 
+    /** The small coloured square of the pending / inactive badge (the active badge uses a check mark). */
+    private void setStatusDot(int color) {
+        mDotStatusToolbar.setBackgroundColor(color);
+        android.view.ViewGroup.LayoutParams lp = mDotStatusToolbar.getLayoutParams();
+        lp.width = lp.height = UiHelper.dp(this, 7);
+        mDotStatusToolbar.setLayoutParams(lp);
+    }
+
     private void updateStatus() {
         boolean active = ModuleStatus.isCoreActive(this);
         boolean installed = ModuleStatus.isCoreInstalled(this);
@@ -358,7 +390,11 @@ public class MainActivity extends AppCompatActivity {
 
         if (active) {
             mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_active);
-            mDotStatusToolbar.setBackgroundColor(getResources().getColor(R.color.accent_green, null));
+            // active: a check mark in the brand blue instead of a plain dot
+            mDotStatusToolbar.setBackgroundResource(R.drawable.ic_status_check);
+            android.view.ViewGroup.LayoutParams dotLp = mDotStatusToolbar.getLayoutParams();
+            dotLp.width = dotLp.height = UiHelper.dp(this, 14);
+            mDotStatusToolbar.setLayoutParams(dotLp);
             mTextStatusToolbar.setText(Localization.get("core_active", ver));
             mTextStatusToolbar.setTextColor(getResources().getColor(R.color.accent_green, null));
 
@@ -373,7 +409,7 @@ public class MainActivity extends AppCompatActivity {
             int amberColor = getResources().getColor(R.color.accent_amber, null);
 
             mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_pending);
-            mDotStatusToolbar.setBackgroundColor(amberColor);
+            setStatusDot(amberColor);
             mTextStatusToolbar.setText(Localization.get("core_pending"));
             mTextStatusToolbar.setTextColor(amberColor);
 
@@ -396,7 +432,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             // Core is NOT installed on the device
             mBadgeStatusToolbar.setBackgroundResource(R.drawable.bg_pill_inactive);
-            mDotStatusToolbar.setBackgroundColor(getResources().getColor(R.color.accent_red, null));
+            setStatusDot(getResources().getColor(R.color.accent_red, null));
             mTextStatusToolbar.setText(Localization.get("core_not_installed"));
             mTextStatusToolbar.setTextColor(getResources().getColor(R.color.accent_red, null));
 
@@ -443,6 +479,8 @@ public class MainActivity extends AppCompatActivity {
             case 12: return mScreenShadeDetail;
             case 13: return mScreenClockDetail;
             case 14: return mScreenThemesDetail;
+            case 15: return mScreenBetaDetail;
+            case 16: return mScreenLangDetail;
             default: return null;
         }
     }
@@ -528,6 +566,8 @@ public class MainActivity extends AppCompatActivity {
         if (mScreenShadeDetail != null) mScreenShadeDetail.setVisibility(View.GONE);
         if (mScreenClockDetail != null) mScreenClockDetail.setVisibility(View.GONE);
         if (mScreenThemesDetail != null) mScreenThemesDetail.setVisibility(View.GONE);
+        if (mScreenBetaDetail != null) mScreenBetaDetail.setVisibility(View.GONE);
+        if (mScreenLangDetail != null) mScreenLangDetail.setVisibility(View.GONE);
 
         // Nav button: back arrow on detail screens, hidden on top-level screens (no drawer anymore)
         if (isDetailScreen()) {
@@ -570,7 +610,7 @@ public class MainActivity extends AppCompatActivity {
                 CenterMenuScreen.build(this, mContainerCenterDetail, mPrefs);
                 break;
             case 6: // AboutPhone Detail
-                mTvToolbarTitle.setText(Localization.get("about_phone_title"));
+                mTvToolbarTitle.setText(Localization.get("banner_title"));
                 AboutPhoneScreen.build(this, mContainerBannerDetail);
                 break;
             case 7: // Root Actions Detail
@@ -579,7 +619,7 @@ public class MainActivity extends AppCompatActivity {
                 break;
             case 8: // About Detail
                 mTvToolbarTitle.setText(Localization.get("nav_about"));
-                AboutScreen.build(this, mContainerAboutDetail);
+                AboutScreen.build(this, mContainerAboutDetail, mPrefs, this::notifySettingsChanged);
                 break;
             case 9: // Google Search Detail
                 mTvToolbarTitle.setText(Localization.get("google_title"));
@@ -600,6 +640,14 @@ public class MainActivity extends AppCompatActivity {
             case 14: // NeCustomization Detail
                 mTvToolbarTitle.setText(Localization.get("customization_title"));
                 com.neorbit.ui.screens.NeCustomizationScreen.build(this, mContainerThemesDetail, mPrefs, this::notifySettingsChanged);
+                break;
+            case 15: // Beta features
+                mTvToolbarTitle.setText(Localization.get("beta_title"));
+                com.neorbit.ui.screens.BetaScreen.build(this, mContainerBetaDetail, mPrefs, this::notifySettingsChanged);
+                break;
+            case 16: // Languages
+                mTvToolbarTitle.setText(Localization.get("languages_title"));
+                com.neorbit.ui.screens.LanguageScreen.build(this, mContainerLangDetail, mPrefs);
                 break;
         }
 
@@ -626,7 +674,10 @@ public class MainActivity extends AppCompatActivity {
                     .translationX(0f)
                     .translationY(0f)
                     .setDuration(230)
-                    .setUpdateListener(a -> mBottomNavBar.refreshBackdrop())
+                    .setUpdateListener(a -> {
+                        mBottomNavBar.refreshBackdrop();
+                        mTopBlur.refreshBackdrop();
+                    })
                     .setInterpolator(new DecelerateInterpolator(1.6f))
                     .start();
         }
@@ -665,9 +716,10 @@ public class MainActivity extends AppCompatActivity {
         mPlainNavBar.setPadding(pad, pad, pad, pad);
         float density = getResources().getDisplayMetrics().density;
         GradientDrawable background = new GradientDrawable();
-        background.setColor(0xFF141C2D);
-        background.setCornerRadius(32 * density);
-        background.setStroke(Math.round(density), 0x407CBED5);
+        final boolean material = com.neorbit.ui.glass.UiDesign.getMaterial();
+        background.setColor(material ? 0xFF211B32 : 0xFF1A142D);
+        background.setCornerRadius(material ? 0 : 32 * density);
+        if (!material) background.setStroke(Math.round(density), 0x408FA6F2);
         mPlainNavBar.setBackground(background);
         mPlainNavBar.setElevation(8 * density);
         String[] names = {"nav_home", "nav_modules", "nav_settings"};
@@ -692,11 +744,12 @@ public class MainActivity extends AppCompatActivity {
             mPlainNavTabs[i] = tab;
         }
         FrameLayout frame = findViewById(R.id.content_frame);
+        // Material Design: a full-width flat bar on the bottom edge, Liquid Glass: the floating pill
         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                Math.round(260 * getResources().getDisplayMetrics().density),
-                Math.round(64 * getResources().getDisplayMetrics().density),
+                material ? FrameLayout.LayoutParams.MATCH_PARENT : Math.round(260 * getResources().getDisplayMetrics().density),
+                Math.round((material ? 76 : 64) * getResources().getDisplayMetrics().density),
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        params.bottomMargin = Math.round(14 * getResources().getDisplayMetrics().density);
+        params.bottomMargin = material ? 0 : Math.round(14 * getResources().getDisplayMetrics().density);
         frame.addView(mPlainNavBar, params);
         updatePlainNavTabs();
     }
@@ -722,7 +775,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void updateNavigationVisibility() {
         if (mBottomNavBar == null || mPlainNavBar == null) return;
-        boolean glass = mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true);
+        // Material Design turns the glass look off everywhere: the switches, the bottom bar, the buttons
+        com.neorbit.ui.glass.UiDesign.setNavGlass(mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true));
+        boolean glass = mPrefs.getBoolean(SettingsScreen.PREF_NAV_GLASS, true) && !mPrefs.getBoolean(SettingsScreen.PREF_UI_MATERIAL, false);
         com.neorbit.ui.glass.LiquidSwitch.setGlass(glass);
         mBottomNavBar.setVisibility(!isDetailScreen() && glass ? View.VISIBLE : View.GONE);
         mPlainNavBar.setVisibility(!isDetailScreen() && !glass ? View.VISIBLE : View.GONE);
@@ -835,8 +890,11 @@ public class MainActivity extends AppCompatActivity {
         map.put(ConfigConstants.KEY_ISLAND_FLASHLIGHT_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_CHARGING_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_CALLS_ENABLED, true);
+        map.put(ConfigConstants.KEY_DEBUG_LOG, false);
         map.put(ConfigConstants.KEY_ISLAND_TAXI_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED, true);
+        map.put(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true);
+        map.put(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false);
         map.put(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true);
         map.put(ConfigConstants.KEY_ISLAND_PRIVACY_ENABLED, true);
 

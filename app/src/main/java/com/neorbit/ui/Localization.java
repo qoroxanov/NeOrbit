@@ -16,6 +16,21 @@ public class Localization {
     public static final String LANG_RU = "ru";
     public static final String LANG_EN = "en";
     public static final String LANG_VI = "vi";
+    public static final String LANG_ZH = "zh";
+    public static final String LANG_UK = "uk";
+    public static final String LANG_UZ = "uz";
+
+    /** Order of the Languages screen. */
+    public static final String[] LANGS = {LANG_RU, LANG_EN, LANG_UK, LANG_UZ, LANG_ZH, LANG_VI};
+    private static final String[] FLAGS = {"🇷🇺", "🇬🇧", "🇺🇦", "🇺🇿", "🇨🇳", "🇻🇳"};
+    private static final String[] NATIVE = {"Русский", "English", "Українська", "Oʻzbekcha", "中文", "Tiếng Việt"};
+
+    public static String flag(String lang) { return FLAGS[indexOf(lang)]; }
+    public static String nativeName(String lang) { return NATIVE[indexOf(lang)]; }
+    private static int indexOf(String lang) {
+        for (int i = 0; i < LANGS.length; i++) if (LANGS[i].equals(lang)) return i;
+        return 0;
+    }
 
     private static String sCurrentLanguage = LANG_RU;
     private static final Map<String, Map<String, String>> sTranslations = new HashMap<>();
@@ -24,6 +39,9 @@ public class Localization {
         initRussian();
         initEnglish();
         initVietnamese();
+        sTranslations.put(LANG_UK, LocalizationUk.build());
+        sTranslations.put(LANG_UZ, LocalizationUz.build());
+        sTranslations.put(LANG_ZH, LocalizationZh.build());
     }
 
     public static void init(Context context) {
@@ -33,7 +51,7 @@ public class Localization {
     }
 
     public static void setLanguage(Context context, String lang) {
-        if (lang == null || (!LANG_RU.equals(lang) && !LANG_EN.equals(lang) && !LANG_VI.equals(lang))) {
+        if (lang == null || !java.util.Arrays.asList(LANGS).contains(lang)) {
             lang = LANG_RU;
         }
         sCurrentLanguage = lang;
@@ -70,7 +88,11 @@ public class Localization {
         if (langMap != null && langMap.containsKey(key)) {
             return langMap.get(key);
         }
-        // Fallback to Russian
+        // A key the language lacks: English for the newer languages, then Russian
+        Map<String, String> enMap = sTranslations.get(LANG_EN);
+        if (!LANG_RU.equals(sCurrentLanguage) && enMap != null && enMap.containsKey(key)) {
+            return enMap.get(key);
+        }
         Map<String, String> ruMap = sTranslations.get(LANG_RU);
         if (ruMap != null && ruMap.containsKey(key)) {
             return ruMap.get(key);
@@ -129,8 +151,8 @@ public class Localization {
         ru.put("cts_tile_label", "Circle to Search");
         ru.put("cts_tile_subtitle", "Поиск по экрану");
 
-        ru.put("core_active", "Активен • v%s");
-        ru.put("core_active_caps", "АКТИВЕН • v%s");
+        ru.put("core_active", "Активен");
+        ru.put("core_active_caps", "АКТИВЕН");
         ru.put("core_pending", "Не активен в LSPosed");
         ru.put("core_pending_caps", "НЕ АКТИВЕН В LSPOSED");
         ru.put("core_not_installed", "Не активен");
@@ -192,6 +214,7 @@ public class Localization {
         ru.put("theme_light", "Светлая тема (Белая)");
         ru.put("theme_system", "Системная тема");
         ru.put("settings_lang_section", "ЯЗЫК ИНТЕРФЕЙСА");
+        ru.put("languages_title", "Языки");
         ru.put("settings_appearance_section", "ОФОРМЛЕНИЕ");
         ru.put("settings_nav_glass_title", "Навигация Liquid Glass");
         ru.put("settings_nav_glass_desc", "Стеклянные нижняя панель и переключатели");
@@ -235,7 +258,7 @@ public class Localization {
         ru.put("island_cat_calls", "Звонки и вызовы");
         ru.put("island_cat_calls_sub", "Telegram, WhatsApp, звонилка");
         ru.put("island_cat_taxi", "Такси и Доставка");
-        ru.put("island_cat_taxi_sub", "Яндекс Go, Uber, Еда, Самокат, Купер");
+        ru.put("island_cat_taxi_sub", "Яндекс Go, Fasten, WB Taxi, Uklon, Uber, Еда, Самокат, Купер");
         ru.put("island_cat_bluetooth", "Bluetooth и Наушники");
         ru.put("island_cat_bluetooth_sub", "Заряд батареи TWS при подключении");
         ru.put("island_cat_flashlight", "Фонарик");
@@ -244,6 +267,10 @@ public class Localization {
         ru.put("island_cat_charging_sub", "FlashCharge и процент батареи");
         ru.put("island_cat_sms", "СМС-коды (OTP / 2FA)");
         ru.put("island_cat_sms_sub", "Быстрое копирование кодов из SMS");
+        ru.put("island_messages_title", "Сообщения Telegram и WhatsApp");
+        ru.put("island_messages_sub", "Плашка с последним сообщением, по нажатию быстрый ответ. На заблокированном экране не показывается");
+        ru.put("island_lyrics_title", "Тексты песен (Яндекс Музыка)");
+        ru.put("island_lyrics_sub", "Строка текста в развёрнутом острове. Название и исполнитель трека отправляются в lrclib.net");
         ru.put("island_lsposed_title", "Уведомления LSPosed");
         ru.put("island_lsposed_sub", "Показывать островок при установке/обновлении модуля");
         ru.put("island_privacy_title", "Индикатор приватности");
@@ -429,7 +456,7 @@ public class Localization {
         // Dynamic Island: Taxi
         ru.put("taxi_sec_params", "ТАКСИ И ДОСТАВКА");
         ru.put("taxi_enable", "Статус поездки и курьера");
-        ru.put("taxi_enable_desc", "Капсула для Яндекс Go, Uber, Яндекс Еда, Самокат, Купер");
+        ru.put("taxi_enable_desc", "Капсула для Яндекс Go, Fasten, WB Taxi, Uklon, Uber, Яндекс Еда, Самокат, Купер");
 
         // Dynamic Island: SMS OTP
         ru.put("sms_sec_params", "СМС-КОДЫ ПОДТВЕРЖДЕНИЯ");
@@ -443,6 +470,8 @@ public class Localization {
         ru.put("power_master_desc", "Отображать 4-й слайдер быстрой перезагрузки в диалоге");
         ru.put("power_sec_params", "ПАРАМЕТРЫ И ОФОРМЛЕНИЕ");
         ru.put("power_spacing", "Симметричные отступы кнопок");
+        ru.put("power_hide_sos", "Скрыть SOS");
+        ru.put("power_hide_sos_desc", "Убирает слайдер SOS из меню питания, чтобы он не перекрывал другие на маленьком экране");
         ru.put("power_spacing_desc", "Равное расстояние между Soft Reboot, Выключением и Перезагрузкой");
         ru.put("power_slider_below_reboot", "Положение: под кнопкой перезагрузки");
         ru.put("power_slider_below_reboot_desc", "Размещает кнопку Soft Reboot под перезагрузкой вместо верхнего положения над выключением");
@@ -522,6 +551,8 @@ public class Localization {
         ru.put("banner_label_storage", "Память телефона (ROM)");
         ru.put("banner_hint_new_storage", "Новый объем накопителя (например: 512 ГБ / 1 ТБ)");
         ru.put("banner_label_battery", "Емкость батареи");
+        ru.put("banner_label_health", "Максимальная емкость батареи (в «Состоянии батареи»)");
+        ru.put("banner_hint_new_health", "Например: 100% (пусто — не менять)");
         ru.put("banner_hint_new_battery", "Новая емкость (например: 6500 mAh)");
         ru.put("banner_label_chip", "Чип (Графика / NPU)");
         ru.put("banner_hint_new_chip", "Новый чип (например: Графический чип Turbo)");
@@ -535,13 +566,184 @@ public class Localization {
         ru.put("about_motto", "Расширяйте возможности OriginOS 7.");
         ru.put("about_sec_info", "О ПРОГРАММЕ");
         ru.put("about_author_label", "Автор");
+        ru.put("debug_log_title", "Записывать лог");
+        ru.put("debug_log_sub", "Для разработчика: пишет в файл, какие уведомления приходят в систему (приложение, канал, поля) и что с ними сделал остров. У карт, такси и доставки пишется и текст. Текст сообщений не пишется. Включайте только чтобы отправить лог.");
+        ru.put("debug_log_send", "Отправить лог разработчику");
+        ru.put("restart_confirm_title", "Перезапустить?");
+        ru.put("restart_confirm_btn", "Перезапустить");
+        ru.put("restart_systemui_confirm_msg", "Перезапустить SystemUI? Шторка, строка состояния и остров пропадут на несколько секунд, данные приложений не пострадают.");
+        ru.put("restart_launcher_confirm_msg", "Перезапустить рабочий стол? Экран моргнёт на пару секунд.");
+        ru.put("restart_music_confirm_msg", "Перезапустить музыкальный виджет? Воспроизведение может прерваться на секунду.");
+        ru.put("debug_log_warn_title", "Включить запись лога?");
+        ru.put("debug_log_warn_msg", "Запись лога нагружает устройство: каждое уведомление в системе пишется в файл, растёт расход батареи и памяти. Включайте, только чтобы воспроизвести проблему и отправить лог разработчику, потом выключите.");
+        ru.put("debug_log_enable", "Включить");
         ru.put("about_sec_thanks", "ОТДЕЛЬНАЯ БЛАГОДАРНОСТЬ");
         ru.put("about_sec_testers", "ТЕСТИРОВЩИКИ");
+        ru.put("about_sec_glass", "ЖИВОЕ СТЕКЛО");
+        ru.put("about_holy_value", "Разработчик OriginOS Studio · github.com/Holy3holy-dev");
+        ru.put("beta_glass_credit_dev", "Автор: holy3holy, разработчик OriginOS Studio. Живое стекло, иконки и виджеты сделаны по его описанию.");
+        ru.put("about_glass_value", "Механизм живого стекла OriginOS 7");
+        ru.put("settings_beta_section", "ЭКСПЕРИМЕНТЫ");
+        ru.put("mod_beta_title", "Бета функции");
+        ru.put("mod_beta_desc", "Экспериментальные возможности: живое стекло OriginOS 7");
+        ru.put("beta_title", "Бета функции");
+        ru.put("beta_subtitle", "Могут работать нестабильно");
+        ru.put("tint_icons_title", "Тонировать иконки приложений");
+        ru.put("tint_icons_desc", "Цвет накладывается поверх иконок и папок на рабочем столе. Перезапустите рабочий стол после смены");
+        ru.put("tint_widgets_title", "Тонировать виджеты");
+        ru.put("tint_widgets_desc", "Цвет накладывается поверх виджетов других приложений (стеклянные виджеты NeOrbit не меняются). Перезапустите рабочий стол после смены");
+        ru.put("tint_blue", "Синий");
+        ru.put("tint_violet", "Фиолетовый");
+        ru.put("tint_pink", "Розовый");
+        ru.put("tint_red", "Красный");
+        ru.put("tint_orange", "Оранжевый");
+        ru.put("tint_green", "Зелёный");
+        ru.put("tint_level", "Сила цвета: %d%%");
+        ru.put("real_icons_title", "Стеклянные иконки приложений");
+        ru.put("real_icons_desc", "Перекрашивает сами иконки на рабочем столе: полупрозрачная плашка и белый значок. Виджеты добавлять не нужно. Перезапустите рабочий стол после смены");
+        ru.put("beta_glass_title", "Живое стекло OriginOS 7");
+        ru.put("beta_glass_desc", "Док рабочего стола становится настоящим стеклом с размытием и преломлением. Перезапустите рабочий стол после смены");
+        ru.put("beta_glass_style_auto", "Как в системе");
+        ru.put("beta_glass_style_auto_d", "Берётся из настроек эффектов текстуры OriginOS");
+        ru.put("beta_glass_style_strong", "Чёткое стекло");
+        ru.put("beta_glass_style_strong_d", "Прозрачное с сильным преломлением");
+        ru.put("beta_glass_style_medium", "Матовое стекло");
+        ru.put("beta_glass_style_medium_d", "Сильнее размытие, мягче края");
+        ru.put("beta_glass_style_pure", "Чистая линза");
+        ru.put("beta_glass_style_pure_d", "Без тонировки, только оптика");
+        ru.put("beta_icons_title", "Живые стеклянные иконки 1×1");
+        ru.put("beta_icons_desc", "Добавляет виджет «NeOrbit glass icon»: иконка выбранного приложения на живом стекле. Добавьте его с рабочего стола");
+        ru.put("beta_icons_opts", "ГЛАВНЫЕ ПАРАМЕТРЫ ИКОНКИ 1×1");
+        ru.put("beta_icon_color_asis", "Цвет значка: как в Студии");
+        ru.put("beta_icon_color_white", "Цвет значка: белый хрусталь");
+        ru.put("beta_icon_color_wall", "Цвет значка: цвет обоев");
+        ru.put("beta_icon_shape_circle", "Форма: круг");
+        ru.put("beta_icon_shape_squircle", "Форма: скверкл");
+        ru.put("beta_icon_shape_square", "Форма: квадрат");
+        ru.put("beta_icon_size_default", "По умолчанию, как у Студии");
+        ru.put("beta_icon_label", "Подпись приложения под стеклом");
+        ru.put("beta_icon_label_d", "Название приложения под иконкой; плитка уменьшается, чтобы подпись влезла");
+        ru.put("beta_icon_add", "Добавить стеклянную иконку 1×1");
+        ru.put("beta_icon_enable_first", "Сначала включите «Живые стеклянные иконки 1×1»");
+        ru.put("beta_icon_pin_unsupported", "Лаунчер не поддерживает быстрое добавление: добавьте виджет с рабочего стола");
+        ru.put("beta_cards_title", "Виджеты-карточки на живом стекле");
+        ru.put("beta_cards_desc", "Добавляет виджеты «NeOrbit glass clock» (часы) и «NeOrbit glass battery» (батарея) 2×1 со стилем карточки. Добавьте его с рабочего стола");
+        ru.put("beta_card_style_hdr", "ОФОРМЛЕНИЕ КАРТОЧЕК ВИДЖЕТОВ");
+        ru.put("beta_card_glass", "Живое стекло");
+        ru.put("beta_card_plain", "Стекло (плотный тёмный фон)");
+        ru.put("beta_card_accent", "Акцент");
+        ru.put("beta_card_none", "Без фона");
+        ru.put("beta_clock_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «ЧАСЫ»");
+        ru.put("beta_clock_tap_clock", "Открыть приложение «Часы»");
+        ru.put("beta_clock_tap_neorbit", "Открыть NeOrbit");
+        ru.put("beta_icon_pin_requested", "Нажмите «Добавить» или перетащите виджет на рабочий стол");
+        ru.put("beta_icon_manual_title", "Добавьте виджет вручную");
+        ru.put("beta_icon_manual_body", "Виджет включён. Долгое нажатие на пустое место рабочего стола → Виджеты → найдите и перетащите на стол:");
+        ru.put("beta_icon_go_home", "Открыть рабочий стол");
+        ru.put("bat_charging", "Заряжается");
+        ru.put("bat_discharging", "Заряд батареи");
+        ru.put("beta_battery_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «БАТАРЕЯ»");
+        ru.put("beta_battery_tap_settings", "Открыть настройки батареи");
+        ru.put("beta_w_add", "Добавить на рабочий стол");
+        ru.put("beta_gallery_hdr", "ВИДЖЕТЫ: ВЫБЕРИТЕ И ДОБАВЬТЕ");
+        ru.put("beta_w_icon_title", "Стеклянная иконка 1×1");
+        ru.put("beta_w_icon_desc", "Иконка приложения на круглом живом стекле. Выберите приложение, настройки ниже");
+        ru.put("beta_w_clock_title", "Часы 2×1");
+        ru.put("beta_w_clock_desc", "Время и дата на карточке из живого стекла");
+        ru.put("beta_w_battery_title", "Батарея 2×1");
+        ru.put("beta_w_battery_desc", "Заряд батареи и состояние зарядки на карточке");
+        ru.put("beta_w_calendar_title", "Календарь 2×2");
+        ru.put("beta_w_calendar_desc", "Число, день недели и месяц на карточке из живого стекла");
+        ru.put("beta_calendar_tap_hdr", "ПРИ НАЖАТИИ НА ВИДЖЕТ «КАЛЕНДАРЬ»");
+        ru.put("beta_calendar_tap_app", "Открыть приложение «Календарь»");
+        ru.put("beta_w_stack_title", "Стек виджетов 2×2");
+        ru.put("beta_w_stack_desc", "Несколько виджетов в одной карточке: листайте стрелками или нажатием на страницу, состав выбирается кнопкой");
+        ru.put("beta_w_to_desktop", "На стол");
+        ru.put("beta_w_clockdate_title", "Часы и дата 4×2");
+        ru.put("week_short", "нед.");
+        ru.put("beta_w_clocksun_title", "Часы и восход 4×1");
+        ru.put("sun_rise", "Восход");
+        ru.put("sun_set", "Закат");
+        ru.put("beta_sun_hdr", "МЕСТО ДЛЯ ВОСХОДА И ЗАКАТА");
+        ru.put("beta_sun_desc", "Широта и долгота для виджета «Часы и восход». По умолчанию Ташкент. Без интернета и разрешения на геолокацию.");
+        ru.put("beta_sun_lat", "Широта, например 41.2995");
+        ru.put("beta_sun_lon", "Долгота, например 69.2401");
+        ru.put("beta_sun_save", "Сохранить место");
+        ru.put("beta_sun_saved", "Сохранено");
+        ru.put("beta_sun_bad", "Введите широту от -90 до 90 и долготу от -180 до 180");
+        ru.put("beta_w_monitor_title", "Монитор системы 4×2");
+        ru.put("beta_monitor_tap_hdr", "ПРИ НАЖАТИИ НА «МОНИТОР СИСТЕМЫ»");
+        ru.put("beta_monitor_tap_settings", "Открыть сведения об устройстве");
+        ru.put("mon_storage", "ПЗУ");
+        ru.put("mon_rom", "ПЗУ");
+        ru.put("mon_gb", "ГБ");
+        ru.put("mon_uptime", "Аптайм");
+        ru.put("mon_d", "д");
+        ru.put("mon_h", "ч");
+        ru.put("mon_m", "м");
+        ru.put("beta_w_weather_title", "Погода 4×2");
+        ru.put("beta_weather_tap_hdr", "ПРИ НАЖАТИИ НА «ПОГОДУ»");
+        ru.put("beta_weather_tap_refresh", "Обновить погоду");
+        ru.put("beta_sun_name", "Название места, например Ташкент");
+        ru.put("wx_today", "Сегодня");
+        ru.put("wx_feels", "Ощущается как");
+        ru.put("wx_nodata", "Нет данных");
+        ru.put("wx_clear", "Ясно");
+        ru.put("wx_partly", "Переменная облачность");
+        ru.put("wx_cloud", "Пасмурно");
+        ru.put("wx_fog", "Туман");
+        ru.put("wx_drizzle", "Морось");
+        ru.put("wx_rain", "Дождь");
+        ru.put("wx_snow", "Снег");
+        ru.put("wx_thunder", "Гроза");
+        ru.put("beta_w_note_title", "Быстрая заметка 4×2");
+        ru.put("note_title", "Заметка");
+        ru.put("note_hint", "Нажмите на виджет, чтобы записать дела или важную мысль");
+        ru.put("note_save", "Сохранить");
+        ru.put("note_clear", "Очистить");
+        ru.put("note_sample1", "Купить хлеб");
+        ru.put("note_sample2", "Позвонить в 15:00");
+        ru.put("beta_w_countdown_title", "Обратный отсчёт 2×2");
+        ru.put("cd_default_title", "Новый год");
+        ru.put("cd_day1", "день");
+        ru.put("cd_day2", "дня");
+        ru.put("cd_day5", "дней");
+        ru.put("cd_left", "осталось");
+        ru.put("cd_ago", "назад");
+        ru.put("cd_today", "сегодня");
+        ru.put("cd_edit", "Обратный отсчёт");
+        ru.put("cd_title_hint", "Название события");
+        ru.put("cd_date", "Дата");
+        ru.put("stack_comp", "Состав");
+        ru.put("stack_comp_min", "Оставьте хотя бы одну страницу");
+        ru.put("stack_p_clock", "Часы");
+        ru.put("stack_p_battery", "Батарея");
+        ru.put("stack_p_calendar", "Календарь");
+        ru.put("stack_p_monitor", "Монитор системы");
+        ru.put("stack_p_weather", "Погода");
+        ru.put("tap_hdr", "ЧТО ОТКРЫВАТЬ ПО НАЖАТИЮ НА ВИДЖЕТ");
+        ru.put("tap_default", "По умолчанию");
+        ru.put("tap_neorbit", "Открыть NeOrbit");
+        ru.put("tap_pick", "Выбрать приложение…");
+        ru.put("tap_choose", "При нажатии");
+        ru.put("mass_add", "Добавить несколько иконок…");
+        ru.put("mass_title", "Выберите приложения");
+        ru.put("mass_go", "Добавить");
+        ru.put("mass_none", "Выберите хотя бы одно приложение");
+        ru.put("mass_started", "Выбрано: %d. На каждой карточке нажмите «Добавить», остальное сделаю сам");
+        ru.put("mass_next", "Добавлено. Осталось: %s");
+        ru.put("settings_design_section", "ДИЗАЙН ИНТЕРФЕЙСА");
+        ru.put("design_glass", "Liquid Glass");
+        ru.put("design_glass_d", "Стеклянные кнопки, ползунки, переключатели и панель");
+        ru.put("design_material", "Material Design");
+        ru.put("design_material_d", "Обычные кнопки, ползунки, переключатели и плоские карточки без стекла");
+        ru.put("beta_glass_credit", "Механизм предоставлен OriginOS Studio");
         ru.put("about_based_on", "На базе");
         ru.put("about_github", "GitHub");
         ru.put("about_telegram", "Telegram");
+        ru.put("about_telegram_channel", "Telegram-канал");
         ru.put("about_core_status", "Статус в LSPosed");
-        ru.put("about_core_active_val", "Активен (v%s)");
+        ru.put("about_core_active_val", "Активен");
 
         // Tiles
         ru.put("tile_on_toast", "144 Hz активирован");
@@ -571,9 +773,9 @@ public class Localization {
 
         // System Font Module
         ru.put("mod_font_title", "Шрифт системы");
-        ru.put("mod_font_desc", "Замена шрифта во всей системе с историей · НЕСТАБИЛЬНО");
+        ru.put("mod_font_desc", "Замена шрифта во всей системе с историей");
         ru.put("mod_shade_title", "Размытие Центра управления");
-        ru.put("mod_shade_desc", "Регулировка радиуса размытия шторки и Центра управления · НЕСТАБИЛЬНО");
+        ru.put("mod_shade_desc", "Регулировка радиуса размытия шторки и Центра управления");
         ru.put("shade_title", "Размытие Центра управления");
         ru.put("shade_subtitle", "Чистая регулировка радиуса, без артефактов жидкого стекла");
         ru.put("shade_sec_general", "ПАРАМЕТРЫ РАЗМЫТИЯ");
@@ -621,7 +823,7 @@ public class Localization {
 
         // NeCustomization Module
         ru.put("mod_customization_title", "NeCustomization");
-        ru.put("mod_customization_desc", "Темы, кастомный фон приложений и оформление системы · BETA");
+        ru.put("mod_customization_desc", "Темы, кастомный фон приложений и оформление системы");
         ru.put("customization_title", "NeCustomization");
         ru.put("customization_subtitle", "Темы, кастомные фоны приложений и оформление OriginOS");
         ru.put("customization_unstable_title", "⚠️ СТАТУС: BETA");
@@ -630,7 +832,7 @@ public class Localization {
         ru.put("customization_tab_app_bg", "Фон приложений");
 
         ru.put("mod_themes_title", "NeCustomization");
-        ru.put("mod_themes_desc", "Темы, кастомный фон приложений и оформление системы · BETA");
+        ru.put("mod_themes_desc", "Темы, кастомный фон приложений и оформление системы");
         ru.put("themes_title", "NeCustomization");
         ru.put("themes_subtitle", "Управление темами OriginOS и импорт из .itz");
         ru.put("themes_sec_import", "ИМПОРТ И ПРИМЕНЕНИЕ ТЕМЫ");
@@ -734,8 +936,8 @@ public class Localization {
         en.put("cts_tile_subtitle", "Screen Search");
 
         // Status Cards (Home Screen)
-        en.put("core_active", "Active • v%s");
-        en.put("core_active_caps", "ACTIVE • v%s");
+        en.put("core_active", "Active");
+        en.put("core_active_caps", "ACTIVE");
         en.put("core_pending", "Inactive in LSPosed");
         en.put("core_pending_caps", "INACTIVE IN LSPOSED");
         en.put("core_not_installed", "Inactive");
@@ -797,6 +999,7 @@ public class Localization {
         en.put("theme_light", "Light Theme (White)");
         en.put("theme_system", "System Default");
         en.put("settings_lang_section", "INTERFACE LANGUAGE");
+        en.put("languages_title", "Languages");
         en.put("settings_appearance_section", "APPEARANCE");
         en.put("settings_nav_glass_title", "Liquid Glass navigation");
         en.put("settings_nav_glass_desc", "Glass bottom bar and toggles");
@@ -840,7 +1043,7 @@ public class Localization {
         en.put("island_cat_calls", "Phone & VoIP Calls");
         en.put("island_cat_calls_sub", "Telegram, WhatsApp & dialer status");
         en.put("island_cat_taxi", "Taxi & Food Delivery");
-        en.put("island_cat_taxi_sub", "Yandex Go, Uber, Food Delivery, Samokat");
+        en.put("island_cat_taxi_sub", "Yandex Go, Fasten, WB Taxi, Uklon, Uber, Food Delivery, Samokat");
         en.put("island_cat_bluetooth", "Bluetooth & Earphones");
         en.put("island_cat_bluetooth_sub", "TWS battery status popup on connect");
         en.put("island_cat_flashlight", "Flashlight");
@@ -849,6 +1052,10 @@ public class Localization {
         en.put("island_cat_charging_sub", "FlashCharge status & battery percentage");
         en.put("island_cat_sms", "SMS Verification Codes (OTP / 2FA)");
         en.put("island_cat_sms_sub", "Quick 1-tap clipboard copy from incoming SMS");
+        en.put("island_messages_title", "Telegram and WhatsApp messages");
+        en.put("island_messages_sub", "Last message in the island, tap to reply. Hidden on the lock screen");
+        en.put("island_lyrics_title", "Song lyrics (Yandex Music)");
+        en.put("island_lyrics_sub", "Lyric line in the expanded island. Track and artist names are sent to lrclib.net");
         en.put("island_lsposed_title", "LSPosed notifications");
         en.put("island_lsposed_sub", "Show island when a module is installed/updated");
         en.put("island_privacy_title", "Privacy indicator");
@@ -1034,7 +1241,7 @@ public class Localization {
         // Dynamic Island: Taxi
         en.put("taxi_sec_params", "TAXI & FOOD DELIVERY");
         en.put("taxi_enable", "Trip & Delivery Status");
-        en.put("taxi_enable_desc", "Live order capsule for Yandex Go, Uber, Food Delivery");
+        en.put("taxi_enable_desc", "Live order capsule for Yandex Go, Fasten, WB Taxi, Uklon, Uber, Food Delivery");
 
         // Dynamic Island: SMS OTP
         en.put("sms_sec_params", "SMS VERIFICATION CODES");
@@ -1048,6 +1255,8 @@ public class Localization {
         en.put("power_master_desc", "Display 4th quick reboot slider in power dialog");
         en.put("power_sec_params", "APPEARANCE & SETTINGS");
         en.put("power_spacing", "Symmetric Button Spacing");
+        en.put("power_hide_sos", "Hide SOS");
+        en.put("power_hide_sos_desc", "Removes the SOS slider from the power menu so it does not cover the others on small screens");
         en.put("power_spacing_desc", "Equal spacing between Soft Reboot, Power Off, and Reboot");
         en.put("power_slider_below_reboot", "Position: below Reboot button");
         en.put("power_slider_below_reboot_desc", "Places the Soft Reboot slider below Reboot instead of above Shutdown");
@@ -1127,6 +1336,8 @@ public class Localization {
         en.put("banner_label_storage", "Storage (ROM)");
         en.put("banner_hint_new_storage", "New storage value (e.g. 512 GB / 1 TB)");
         en.put("banner_label_battery", "Battery Capacity");
+        en.put("banner_label_health", "Maximum battery capacity (Battery health screen)");
+        en.put("banner_hint_new_health", "e.g. 100% (empty = unchanged)");
         en.put("banner_hint_new_battery", "New battery value (e.g. 6500 mAh)");
         en.put("banner_label_chip", "Graphic Chip / NPU");
         en.put("banner_hint_new_chip", "New chip name");
@@ -1140,13 +1351,184 @@ public class Localization {
         en.put("about_motto", "Expand the limits of OriginOS 7.");
         en.put("about_sec_info", "ABOUT APPLICATION");
         en.put("about_author_label", "Developer");
+        en.put("debug_log_title", "Record log");
+        en.put("debug_log_sub", "For the developer: writes to a file which notifications reach the system (app, channel, fields) and what the island did with them. Maps, taxi and delivery apps also log their text; message text is not logged. Turn on only to send a log.");
+        en.put("debug_log_send", "Send log to developer");
+        en.put("restart_confirm_title", "Restart?");
+        en.put("restart_confirm_btn", "Restart");
+        en.put("restart_systemui_confirm_msg", "Restart SystemUI? The shade, status bar and island disappear for a few seconds, app data is kept.");
+        en.put("restart_launcher_confirm_msg", "Restart the launcher? The screen blinks for a couple of seconds.");
+        en.put("restart_music_confirm_msg", "Restart the music widget? Playback may stop for a second.");
+        en.put("debug_log_warn_title", "Turn on the log?");
+        en.put("debug_log_warn_msg", "Recording the log puts extra load on the device: every notification in the system is written to a file, which uses more battery and memory. Turn it on only to reproduce a problem and send the log to the developer, then turn it off.");
+        en.put("debug_log_enable", "Turn on");
         en.put("about_sec_thanks", "SPECIAL THANKS");
         en.put("about_sec_testers", "TESTERS");
+        en.put("about_sec_glass", "LIVE GLASS");
+        en.put("about_holy_value", "Developer of OriginOS Studio · github.com/Holy3holy-dev");
+        en.put("beta_glass_credit_dev", "By holy3holy, the developer of OriginOS Studio. Live glass, icons and widgets follow his documentation.");
+        en.put("about_glass_value", "OriginOS 7 live glass mechanism");
+        en.put("settings_beta_section", "EXPERIMENTS");
+        en.put("mod_beta_title", "Beta features");
+        en.put("mod_beta_desc", "Experimental features: OriginOS 7 live glass");
+        en.put("beta_title", "Beta features");
+        en.put("beta_subtitle", "May be unstable");
+        en.put("tint_icons_title", "Tint app icons");
+        en.put("tint_icons_desc", "A colour is laid over home screen icons and folders. Restart the launcher after changing");
+        en.put("tint_widgets_title", "Tint widgets");
+        en.put("tint_widgets_desc", "A colour is laid over other apps\u2019 widgets (NeOrbit glass widgets stay as they are). Restart the launcher after changing");
+        en.put("tint_blue", "Blue");
+        en.put("tint_violet", "Violet");
+        en.put("tint_pink", "Pink");
+        en.put("tint_red", "Red");
+        en.put("tint_orange", "Orange");
+        en.put("tint_green", "Green");
+        en.put("tint_level", "Colour strength: %d%%");
+        en.put("real_icons_title", "Glass app icons");
+        en.put("real_icons_desc", "Repaints the home screen icons themselves: a translucent plate with a white glyph, no widgets needed. Restart the launcher after changing");
+        en.put("beta_glass_title", "OriginOS 7 live glass");
+        en.put("beta_glass_desc", "The home screen dock becomes real glass with blur and refraction. Restart the launcher after changing");
+        en.put("beta_glass_style_auto", "Follow system");
+        en.put("beta_glass_style_auto_d", "Taken from the OriginOS texture effects setting");
+        en.put("beta_glass_style_strong", "Clear glass");
+        en.put("beta_glass_style_strong_d", "Transparent with strong refraction");
+        en.put("beta_glass_style_medium", "Frosted glass");
+        en.put("beta_glass_style_medium_d", "More blur, softer edges");
+        en.put("beta_glass_style_pure", "Pure lens");
+        en.put("beta_glass_style_pure_d", "No tint, optics only");
+        en.put("beta_icons_title", "Live glass icons 1×1");
+        en.put("beta_icons_desc", "Adds the \"NeOrbit glass icon\" widget: an app icon on live glass. Add it from the home screen");
+        en.put("beta_icons_opts", "1×1 ICON OPTIONS");
+        en.put("beta_icon_color_asis", "Glyph colour: as in Studio");
+        en.put("beta_icon_color_white", "Glyph colour: white crystal");
+        en.put("beta_icon_color_wall", "Glyph colour: wallpaper colour");
+        en.put("beta_icon_shape_circle", "Shape: circle");
+        en.put("beta_icon_shape_squircle", "Shape: squircle");
+        en.put("beta_icon_shape_square", "Shape: square");
+        en.put("beta_icon_size_default", "Default, like Studio");
+        en.put("beta_icon_label", "App label under the glass");
+        en.put("beta_icon_label_d", "App name under the icon; the tile shrinks so the label fits");
+        en.put("beta_icon_add", "Add a glass icon 1×1");
+        en.put("beta_icon_enable_first", "Turn on \"Live glass icons 1×1\" first");
+        en.put("beta_icon_pin_unsupported", "The launcher can't pin widgets directly: add the widget from the home screen");
+        en.put("beta_cards_title", "Widget cards on live glass");
+        en.put("beta_cards_desc", "Adds the \"NeOrbit glass clock\" widget (clock 2×1) with a card style. Add it from the home screen");
+        en.put("beta_card_style_hdr", "WIDGET CARD STYLE");
+        en.put("beta_card_glass", "Live glass");
+        en.put("beta_card_plain", "Glass (solid dark background)");
+        en.put("beta_card_accent", "Accent");
+        en.put("beta_card_none", "No background");
+        en.put("beta_clock_tap_hdr", "WHEN TAPPING THE CLOCK WIDGET");
+        en.put("beta_clock_tap_clock", "Open the Clock app");
+        en.put("beta_clock_tap_neorbit", "Open NeOrbit");
+        en.put("beta_icon_pin_requested", "Tap Add or drag the widget onto the home screen");
+        en.put("beta_icon_manual_title", "Add the widget manually");
+        en.put("beta_icon_manual_body", "The widget is on. Long-press an empty spot on the home screen → Widgets → find it and drag it onto the screen:");
+        en.put("beta_icon_go_home", "Open home screen");
+        en.put("bat_charging", "Charging");
+        en.put("bat_discharging", "Battery");
+        en.put("beta_battery_tap_hdr", "WHEN TAPPING THE BATTERY WIDGET");
+        en.put("beta_battery_tap_settings", "Open battery settings");
+        en.put("beta_w_add", "Add to home screen");
+        en.put("beta_gallery_hdr", "WIDGETS: PICK AND ADD");
+        en.put("beta_w_icon_title", "Glass icon 1×1");
+        en.put("beta_w_icon_desc", "An app icon on round live glass. Pick the app, options below");
+        en.put("beta_w_clock_title", "Clock 2×1");
+        en.put("beta_w_clock_desc", "Time and date on a live glass card");
+        en.put("beta_w_battery_title", "Battery 2×1");
+        en.put("beta_w_battery_desc", "Battery level and charging state on a card");
+        en.put("beta_w_calendar_title", "Calendar 2×2");
+        en.put("beta_w_calendar_desc", "Day number, weekday and month on a live glass card");
+        en.put("beta_calendar_tap_hdr", "WHEN TAPPING THE CALENDAR WIDGET");
+        en.put("beta_calendar_tap_app", "Open the Calendar app");
+        en.put("beta_w_stack_title", "Widget stack 2×2");
+        en.put("beta_w_stack_desc", "Several widgets in one card: flip with the arrows or by tapping the page, pick the pages with the button");
+        en.put("beta_w_to_desktop", "To desktop");
+        en.put("beta_w_clockdate_title", "Clock and date 4×2");
+        en.put("week_short", "wk");
+        en.put("beta_w_clocksun_title", "Clock and sunrise 4×1");
+        en.put("sun_rise", "Sunrise");
+        en.put("sun_set", "Sunset");
+        en.put("beta_sun_hdr", "PLACE FOR SUNRISE AND SUNSET");
+        en.put("beta_sun_desc", "Latitude and longitude for the Clock and sunrise widget. Tashkent by default. No internet, no location permission.");
+        en.put("beta_sun_lat", "Latitude, for example 41.2995");
+        en.put("beta_sun_lon", "Longitude, for example 69.2401");
+        en.put("beta_sun_save", "Save the place");
+        en.put("beta_sun_saved", "Saved");
+        en.put("beta_sun_bad", "Enter a latitude from -90 to 90 and a longitude from -180 to 180");
+        en.put("beta_w_monitor_title", "System monitor 4×2");
+        en.put("beta_monitor_tap_hdr", "WHEN TAPPING THE SYSTEM MONITOR");
+        en.put("beta_monitor_tap_settings", "Open device information");
+        en.put("mon_storage", "Storage");
+        en.put("mon_rom", "ROM");
+        en.put("mon_gb", "GB");
+        en.put("mon_uptime", "Uptime");
+        en.put("mon_d", "d");
+        en.put("mon_h", "h");
+        en.put("mon_m", "m");
+        en.put("beta_w_weather_title", "Weather 4×2");
+        en.put("beta_weather_tap_hdr", "WHEN TAPPING THE WEATHER");
+        en.put("beta_weather_tap_refresh", "Refresh the weather");
+        en.put("beta_sun_name", "Place name, for example Tashkent");
+        en.put("wx_today", "Today");
+        en.put("wx_feels", "Feels like");
+        en.put("wx_nodata", "No data");
+        en.put("wx_clear", "Clear");
+        en.put("wx_partly", "Partly cloudy");
+        en.put("wx_cloud", "Overcast");
+        en.put("wx_fog", "Fog");
+        en.put("wx_drizzle", "Drizzle");
+        en.put("wx_rain", "Rain");
+        en.put("wx_snow", "Snow");
+        en.put("wx_thunder", "Thunderstorm");
+        en.put("beta_w_note_title", "Quick note 4×2");
+        en.put("note_title", "Note");
+        en.put("note_hint", "Tap the widget to jot down tasks or an important thought");
+        en.put("note_save", "Save");
+        en.put("note_clear", "Clear");
+        en.put("note_sample1", "Buy bread");
+        en.put("note_sample2", "Call at 15:00");
+        en.put("beta_w_countdown_title", "Countdown 2×2");
+        en.put("cd_default_title", "New Year");
+        en.put("cd_day1", "day");
+        en.put("cd_day2", "days");
+        en.put("cd_day5", "days");
+        en.put("cd_left", "left");
+        en.put("cd_ago", "ago");
+        en.put("cd_today", "today");
+        en.put("cd_edit", "Countdown");
+        en.put("cd_title_hint", "Event title");
+        en.put("cd_date", "Date");
+        en.put("stack_comp", "Composition");
+        en.put("stack_comp_min", "Keep at least one page");
+        en.put("stack_p_clock", "Clock");
+        en.put("stack_p_battery", "Battery");
+        en.put("stack_p_calendar", "Calendar");
+        en.put("stack_p_monitor", "System monitor");
+        en.put("stack_p_weather", "Weather");
+        en.put("tap_hdr", "WHAT A WIDGET OPENS ON A TAP");
+        en.put("tap_default", "Default");
+        en.put("tap_neorbit", "Open NeOrbit");
+        en.put("tap_pick", "Pick an app…");
+        en.put("tap_choose", "On tap");
+        en.put("mass_add", "Add several icons…");
+        en.put("mass_title", "Pick the apps");
+        en.put("mass_go", "Add");
+        en.put("mass_none", "Pick at least one app");
+        en.put("mass_started", "Picked: %d. Tap Add on each card, I do the rest");
+        en.put("mass_next", "Added. Left: %s");
+        en.put("settings_design_section", "INTERFACE DESIGN");
+        en.put("design_glass", "Liquid Glass");
+        en.put("design_glass_d", "Glass buttons, sliders, switches and bar");
+        en.put("design_material", "Material Design");
+        en.put("design_material_d", "Ordinary buttons, sliders, switches and flat cards, no glass");
+        en.put("beta_glass_credit", "Mechanism provided by OriginOS Studio");
         en.put("about_based_on", "Based on");
         en.put("about_github", "GitHub");
         en.put("about_telegram", "Telegram");
+        en.put("about_telegram_channel", "Telegram channel");
         en.put("about_core_status", "LSPosed Status");
-        en.put("about_core_active_val", "Active (v%s)");
+        en.put("about_core_active_val", "Active");
 
         // Tiles
         en.put("tile_on_toast", "144 Hz activated");
@@ -1176,9 +1558,9 @@ public class Localization {
 
         // System Font Module
         en.put("mod_font_title", "System Font");
-        en.put("mod_font_desc", "Replace system-wide font with custom TTF/OTF and history · UNSTABLE");
+        en.put("mod_font_desc", "Replace system-wide font with custom TTF/OTF and history");
         en.put("mod_shade_title", "Control Center Blur");
-        en.put("mod_shade_desc", "Adjust the blur radius of the shade & Control Center · UNSTABLE");
+        en.put("mod_shade_desc", "Adjust the blur radius of the shade & Control Center");
         en.put("shade_title", "Control Center Blur");
         en.put("shade_subtitle", "Clean radius control, no liquid-glass artifacts");
         en.put("shade_sec_general", "BLUR SETTINGS");
@@ -1226,7 +1608,7 @@ public class Localization {
 
         // NeCustomization Module
         en.put("mod_customization_title", "NeCustomization");
-        en.put("mod_customization_desc", "Themes, custom app backgrounds, and UI tweaks · BETA");
+        en.put("mod_customization_desc", "Themes, custom app backgrounds, and UI tweaks");
         en.put("customization_title", "NeCustomization");
         en.put("customization_subtitle", "Themes, custom app backgrounds, and OriginOS styling");
         en.put("customization_unstable_title", "⚠️ STATUS: BETA");
@@ -1235,7 +1617,7 @@ public class Localization {
         en.put("customization_tab_app_bg", "App Background");
 
         en.put("mod_themes_title", "NeCustomization");
-        en.put("mod_themes_desc", "Themes, custom app backgrounds, and UI tweaks · BETA");
+        en.put("mod_themes_desc", "Themes, custom app backgrounds, and UI tweaks");
         en.put("themes_title", "NeCustomization");
         en.put("themes_subtitle", "Manage OriginOS themes and import from .itz");
         en.put("themes_sec_import", "THEME IMPORT & APPLY");
@@ -1335,8 +1717,8 @@ public class Localization {
         vi.put("google_info_text", "• Yêu cầu đã cài đặt ứng dụng Google (Google App).\n• Trong cài đặt hệ thống, chọn Google hoặc Gemini làm ứng dụng trợ lý kỹ thuật số mặc định.\n• Trong LSPosed, ở mục Phạm vi (Scope) của mô-đun, hãy tích chọn:\n  1. Khung hệ thống (android)\n  2. System UI (com.android.systemui)\n  3. UpSlide (com.vivo.upslide)\n  4. Ứng dụng Google (com.google.android.googlequicksearchbox)\n• Sau khi bật lần đầu, hãy thực hiện Khởi động lại nhanh (Soft Reboot).");
         vi.put("cts_tile_label", "Circle to Search");
         vi.put("cts_tile_subtitle", "Tìm kiếm trên màn hình");
-        vi.put("core_active", "Đang hoạt động • v%s");
-        vi.put("core_active_caps", "ĐANG HOẠT ĐỘNG • v%s");
+        vi.put("core_active", "Đang hoạt động");
+        vi.put("core_active_caps", "ĐANG HOẠT ĐỘNG");
         vi.put("core_pending", "Chưa kích hoạt trong LSPosed");
         vi.put("core_pending_caps", "CHƯA KÍCH HOẠT TRONG LSPOSED");
         vi.put("core_not_installed", "Chưa kích hoạt");
@@ -1378,15 +1760,15 @@ public class Localization {
         vi.put("mod_actions_title", "Thao tác Root");
         vi.put("mod_actions_desc", "Thao tác nhanh và khởi động lại các tiến trình");
         vi.put("mod_font_title", "Phông chữ hệ thống");
-        vi.put("mod_font_desc", "Thay thế phông chữ toàn hệ thống bằng TTF/OTF · KHÔNG ỔN ĐỊNH");
+        vi.put("mod_font_desc", "Thay thế phông chữ toàn hệ thống bằng TTF/OTF");
         vi.put("mod_shade_title", "Làm mờ Trung tâm điều khiển");
-        vi.put("mod_shade_desc", "Điều chỉnh bán kính làm mờ bảng thông báo và Trung tâm điều khiển · KHÔNG ỔN ĐỊNH");
+        vi.put("mod_shade_desc", "Điều chỉnh bán kính làm mờ bảng thông báo và Trung tâm điều khiển");
         vi.put("mod_clock_title", "Đồng hồ hiển thị giây");
         vi.put("mod_clock_desc", "Hiển thị giây trên thanh trạng thái (23:50:23)");
         vi.put("mod_customization_title", "NeCustomization");
-        vi.put("mod_customization_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống · BETA");
+        vi.put("mod_customization_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống");
         vi.put("mod_themes_title", "NeCustomization");
-        vi.put("mod_themes_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống · BETA");
+        vi.put("mod_themes_desc", "Chủ đề, hình nền ứng dụng tùy chỉnh và giao diện hệ thống");
         vi.put("btn_restart_systemui", "Khởi động lại SystemUI");
         vi.put("btn_back", "Quay lại");
         vi.put("btn_cancel", "Hủy");
@@ -1443,6 +1825,10 @@ public class Localization {
         vi.put("island_cat_charging_sub", "Trạng thái sạc FlashCharge & phần trăm pin");
         vi.put("island_cat_sms", "Mã xác thực SMS (OTP / 2FA)");
         vi.put("island_cat_sms_sub", "Sao chép nhanh mã OTP từ SMS vào khay nhớ tạm");
+        vi.put("island_messages_title", "Tin nhắn Telegram và WhatsApp");
+        vi.put("island_messages_sub", "Hiện tin nhắn mới nhất trên đảo, nhấn để trả lời. Không hiện trên màn hình khóa");
+        vi.put("island_lyrics_title", "Lời bài hát (Yandex Music)");
+        vi.put("island_lyrics_sub", "Một dòng lời trong đảo mở rộng. Tên bài hát và ca sĩ được gửi đến lrclib.net");
         vi.put("island_lsposed_title", "Thông báo LSPosed");
         vi.put("island_lsposed_desc", "Bắt thông báo từ trình quản lý LSPosed vào đảo");
         vi.put("island_lsposed_sub", "Hiển thị thẻ đảo khi cài đặt hoặc cập nhật mô-đun");
@@ -1910,6 +2296,7 @@ public class Localization {
         vi.put("theme_light", "Giao diện sáng (Light Mode)");
         vi.put("theme_system", "Theo cài đặt hệ thống");
         vi.put("settings_lang_section", "NGÔN NGỮ HIỂN THỊ");
+        vi.put("languages_title", "Ngôn ngữ");
         vi.put("settings_appearance_section", "GIAO DIỆN");
         vi.put("settings_nav_glass_title", "Điều hướng Liquid Glass");
         vi.put("settings_nav_glass_desc", "Thanh dưới và công tắc kiểu kính");
@@ -1940,11 +2327,22 @@ public class Localization {
         vi.put("about_version_label", "Phiên bản ứng dụng");
         vi.put("about_core_label", "Trạng thái mô-đun Core");
         vi.put("about_author_label", "Tác giả phát triển");
+        vi.put("debug_log_title", "Ghi nhật ký");
+        vi.put("debug_log_sub", "Dành cho nhà phát triển: ghi vào tệp các thông báo đến hệ thống (ứng dụng, kênh, trường) và cách đảo xử lý chúng. Bản đồ, taxi, giao hàng ghi cả nội dung; nội dung tin nhắn không được ghi. Chỉ bật khi cần gửi nhật ký.");
+        vi.put("debug_log_send", "Gửi nhật ký cho nhà phát triển");
+        vi.put("restart_confirm_title", "Khởi động lại?");
+        vi.put("restart_confirm_btn", "Khởi động lại");
+        vi.put("restart_systemui_confirm_msg", "Khởi động lại SystemUI? Thanh thông báo, thanh trạng thái và đảo biến mất vài giây, dữ liệu ứng dụng được giữ nguyên.");
+        vi.put("restart_launcher_confirm_msg", "Khởi động lại màn hình chính? Màn hình sẽ nháy vài giây.");
+        vi.put("restart_music_confirm_msg", "Khởi động lại tiện ích nhạc? Phát nhạc có thể dừng một giây.");
+        vi.put("debug_log_warn_title", "Bật ghi nhật ký?");
+        vi.put("debug_log_warn_msg", "Ghi nhật ký làm máy tải thêm: mỗi thông báo trong hệ thống được ghi vào tệp, tốn thêm pin và bộ nhớ. Chỉ bật để tái hiện lỗi và gửi nhật ký cho nhà phát triển, sau đó tắt.");
+        vi.put("debug_log_enable", "Bật");
         vi.put("about_sec_thanks", "LỜI CẢM ƠN ĐẶC BIỆT");
         vi.put("about_sec_testers", "NGƯỜI THỬ NGHIỆM");
         vi.put("about_based_on", "Dựa trên");
         vi.put("about_tg_label", "Kênh Telegram chính thức");
-        vi.put("about_core_active_val", "Đang hoạt động (v%s)");
+        vi.put("about_core_active_val", "Đang hoạt động");
         vi.put("about_core_inactive_val", "Chưa kích hoạt");
         vi.put("about_sec_links", "LIÊN HỆ & CỘNG ĐỒNG");
         vi.put("about_sec_thanks", "LỜI CẢM ƠN");
@@ -1952,6 +2350,7 @@ public class Localization {
         vi.put("about_motto", "Mở rộng giới hạn trải nghiệm OriginOS 7.");
         vi.put("about_github", "GitHub");
         vi.put("about_telegram", "Telegram");
+        vi.put("about_telegram_channel", "Kênh Telegram");
         vi.put("about_core_status", "Trạng thái trong LSPosed");
         vi.put("tile_144hz_label", "Tần số quét 144 Hz");
         vi.put("tile_on_toast", "Đã kích hoạt 144 Hz");

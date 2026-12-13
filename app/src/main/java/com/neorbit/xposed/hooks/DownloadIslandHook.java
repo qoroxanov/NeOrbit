@@ -194,6 +194,8 @@ public class DownloadIslandHook {
 
             String pkg = sbn.getPackageName();
             if (pkg == null || pkg.isEmpty()) return;
+            // 2GIS route progress belongs to the navigation card, not to a download.
+            if (SuperXNotificationHook.isDgisNavigation(pkg, notif)) return;
 
             // Never treat media/music notifications as download progress
             if (isMediaNotification(notif, pkg)) {

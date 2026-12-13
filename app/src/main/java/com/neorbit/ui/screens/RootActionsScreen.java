@@ -1,15 +1,14 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
 import android.content.Context;
 import android.view.Gravity;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 
 import com.neorbit.R;
 import com.neorbit.SoftRebootExecutor;
@@ -63,17 +62,12 @@ public class RootActionsScreen {
         tvRebootDesc.setLineSpacing(0, 1.2f);
         cardReboot.addView(tvRebootDesc);
 
-        Button btnReboot = new Button(context);
-        btnReboot.setText(Localization.get("actions_reboot_btn"));
-        btnReboot.setTextSize(14);
-        btnReboot.setTypeface(null, android.graphics.Typeface.BOLD);
-        btnReboot.setTextColor(context.getResources().getColor(R.color.accent_mint_dark, null));
-        btnReboot.setBackgroundResource(R.drawable.bg_btn_primary);
-        LinearLayout.LayoutParams btnLp1 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46));
+        LiquidTextButton btnReboot = UiHelper.createPrimaryButton(context, Localization.get("actions_reboot_btn"));
+        LinearLayout.LayoutParams btnLp1 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         btnLp1.topMargin = UiHelper.dp(context, 14);
         btnReboot.setLayoutParams(btnLp1);
         btnReboot.setOnClickListener(v -> {
-            new AlertDialog.Builder(context)
+            new com.neorbit.ui.glass.GlassDialog(context)
                     .setTitle(Localization.get("actions_reboot_confirm_title"))
                     .setMessage(Localization.get("actions_reboot_confirm_msg"))
                     .setPositiveButton(Localization.get("actions_reboot_btn"), (dialog, which) -> SoftRebootExecutor.softReboot(context))
@@ -94,17 +88,15 @@ public class RootActionsScreen {
         tvSysDesc.setLineSpacing(0, 1.2f);
         cardSystemUI.addView(tvSysDesc);
 
-        Button btnSys = new Button(context);
-        btnSys.setText(Localization.get("actions_systemui_btn"));
-        btnSys.setTextSize(14);
-        btnSys.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-        btnSys.setBackgroundResource(R.drawable.bg_btn_secondary);
-        LinearLayout.LayoutParams btnLp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46));
+        LiquidTextButton btnSys = UiHelper.createGlassButton(context, Localization.get("actions_systemui_btn"));
+        LinearLayout.LayoutParams btnLp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         btnLp2.topMargin = UiHelper.dp(context, 14);
         btnSys.setLayoutParams(btnLp2);
         btnSys.setOnClickListener(v -> {
-            SoftRebootExecutor.restartSystemUI(context);
-            Toast.makeText(context, Localization.get("actions_systemui_toast"), Toast.LENGTH_SHORT).show();
+            UiHelper.confirmRestart(context, "restart_systemui_confirm_msg", () -> {
+                SoftRebootExecutor.restartSystemUI(context);
+                Toast.makeText(context, Localization.get("actions_systemui_toast"), Toast.LENGTH_SHORT).show();
+            });
         });
         cardSystemUI.addView(btnSys);
         container.addView(cardSystemUI);
@@ -120,17 +112,15 @@ public class RootActionsScreen {
         tvMusicDesc.setLineSpacing(0, 1.2f);
         cardMusic.addView(tvMusicDesc);
 
-        Button btnMusic = new Button(context);
-        btnMusic.setText(Localization.get("actions_music_btn"));
-        btnMusic.setTextSize(14);
-        btnMusic.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-        btnMusic.setBackgroundResource(R.drawable.bg_btn_secondary);
-        LinearLayout.LayoutParams btnLp3 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 46));
+        LiquidTextButton btnMusic = UiHelper.createGlassButton(context, Localization.get("actions_music_btn"));
+        LinearLayout.LayoutParams btnLp3 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         btnLp3.topMargin = UiHelper.dp(context, 14);
         btnMusic.setLayoutParams(btnLp3);
         btnMusic.setOnClickListener(v -> {
-            SoftRebootExecutor.restartProcess("com.vivo.musicwidgetmix", context);
-            Toast.makeText(context, Localization.get("actions_music_toast"), Toast.LENGTH_SHORT).show();
+            UiHelper.confirmRestart(context, "restart_music_confirm_msg", () -> {
+                SoftRebootExecutor.restartProcess("com.vivo.musicwidgetmix", context);
+                Toast.makeText(context, Localization.get("actions_music_toast"), Toast.LENGTH_SHORT).show();
+            });
         });
         cardMusic.addView(btnMusic);
         container.addView(cardMusic);

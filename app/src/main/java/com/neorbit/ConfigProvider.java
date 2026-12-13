@@ -26,7 +26,8 @@ public class ConfigProvider extends ContentProvider {
             "com.vivo.card", "com.bbk.launcher2", "com.vivo.musicwidgetmix", "com.vivo.aod",
             "com.android.settings", "com.google.android.googlequicksearchbox",
             "com.android.contacts", "com.vivo.contacts", "com.android.dialer", "com.vivo.dialer",
-            "com.android.incallui", "com.android.phone", "com.android.mms", "com.vivo.mms"));
+            "com.android.incallui", "com.android.phone", "com.android.mms", "com.vivo.mms",
+            "com.iqoo.powersaving"));
 
     private boolean isTrustedReader() {
         int uid = Binder.getCallingUid();
@@ -73,7 +74,7 @@ public class ConfigProvider extends ContentProvider {
 
         if ("get".equals(method)) {
             if ("core_ping".equals(arg) || (extras != null && extras.containsKey("core_version"))) {
-                String ver = extras != null ? extras.getString("core_version", "1.0.1 alpha") : "1.0.1 alpha";
+                String ver = extras != null ? extras.getString("core_version", BuildConfig.VERSION_NAME) : BuildConfig.VERSION_NAME;
                 prefs.edit()
                         .putBoolean("core_system_active", true)
                         .putLong("core_last_seen", System.currentTimeMillis())
@@ -216,6 +217,10 @@ public class ConfigProvider extends ContentProvider {
                 bundle.putBoolean(ConfigConstants.KEY_ISLAND_TAXI_ENABLED, true);
             if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED))
                 bundle.putBoolean(ConfigConstants.KEY_ISLAND_SMS_OTP_ENABLED, true);
+            if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED))
+                bundle.putBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true);
+            if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED))
+                bundle.putBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false);
             if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED))
                 bundle.putBoolean(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true);
             if (!bundle.containsKey(ConfigConstants.KEY_ISLAND_PRIVACY_ENABLED))
@@ -313,7 +318,7 @@ public class ConfigProvider extends ContentProvider {
             return Bundle.EMPTY;
         } else if ("ping_core".equals(method)) {
             String ver = (arg != null && !arg.isEmpty()) ? arg :
-                    (extras != null ? extras.getString("core_version", "1.0.1 alpha") : "1.0.1 alpha");
+                    (extras != null ? extras.getString("core_version", BuildConfig.VERSION_NAME) : BuildConfig.VERSION_NAME);
             prefs.edit()
                     .putBoolean("core_system_active", true)
                     .putLong("core_last_seen", System.currentTimeMillis())

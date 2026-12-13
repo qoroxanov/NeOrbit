@@ -193,16 +193,6 @@ public class LauncherIslandHook {
                         }
                     }
                 });
-
-                // Hook isIslandExist
-                XposedBridge.hookAllMethods(innerCls, "isIslandExist", new XC_MethodHook() {
-                    @Override
-                    protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                        if (isExitAnimEnabled() && !sActiveDownloadingPackages.isEmpty()) {
-                            param.setResult(true);
-                        }
-                    }
-                });
             }
 
             XposedBridge.log(TAG + ": Successfully hooked VivoIslandController!");
@@ -256,9 +246,6 @@ public class LauncherIslandHook {
                         }
                     }
                 }
-            } else {
-                // If any download is active, allow returning to island
-                XposedHelpers.setBooleanField(processor, "mIsReturnToIsland", true);
             }
         } catch (Throwable ignored) {}
     }

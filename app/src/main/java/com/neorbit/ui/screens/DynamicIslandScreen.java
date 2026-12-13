@@ -1,12 +1,12 @@
 package com.neorbit.ui.screens;
 
+import com.neorbit.ui.glass.LiquidTextButton;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -341,6 +341,26 @@ public class DynamicIslandScreen {
 
         UiHelper.addDivider(context, cardSystem);
 
+        UiHelper.createSwitchRow(context, cardSystem, Localization.get("island_messages_title"),
+                Localization.get("island_messages_sub"),
+                prefs.getBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, true),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_ISLAND_MESSAGES_ENABLED, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+
+        UiHelper.addDivider(context, cardSystem);
+
+        UiHelper.createSwitchRow(context, cardSystem, Localization.get("island_lyrics_title"),
+                Localization.get("island_lyrics_sub"),
+                prefs.getBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, false),
+                (btn, checked) -> {
+                    prefs.edit().putBoolean(ConfigConstants.KEY_ISLAND_LYRICS_ENABLED, checked).apply();
+                    if (onSettingsChanged != null) onSettingsChanged.run();
+                });
+
+        UiHelper.addDivider(context, cardSystem);
+
         boolean lsposedOn = prefs.getBoolean(ConfigConstants.KEY_ISLAND_LSPOSED_ENABLED, true);
         UiHelper.createSwitchRow(context, cardSystem, Localization.get("island_lsposed_title"),
                 Localization.get("island_lsposed_sub"), lsposedOn,
@@ -376,7 +396,8 @@ public class DynamicIslandScreen {
         tvReboot.setTextSize(15);
         rebootBtn.addView(tvReboot);
 
-        rebootBtn.setOnClickListener(v -> SoftRebootExecutor.restartSystemUI());
+        rebootBtn.setOnClickListener(v -> UiHelper.confirmRestart(context, "restart_systemui_confirm_msg",
+                SoftRebootExecutor::restartSystemUI));
 
         LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -432,6 +453,7 @@ public class DynamicIslandScreen {
                     prefs.edit().putBoolean(ConfigConstants.KEY_ISLAND_DOWNLOAD_EXIT_ANIM, isChecked).apply();
                     if (onSettingsChanged != null) onSettingsChanged.run();
                 });
+
 
         container.addView(card);
 
@@ -803,11 +825,7 @@ public class DynamicIslandScreen {
         etPackage.setBackground(null);
         inputRow.addView(etPackage, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        Button btnAdd = new Button(context);
-        btnAdd.setText("+");
-        btnAdd.setTextSize(18);
-        btnAdd.setTextColor(context.getResources().getColor(R.color.text_primary, null));
-        btnAdd.setBackgroundResource(R.drawable.bg_btn_secondary);
+        LiquidTextButton btnAdd = UiHelper.createGlassButton(context, "+");
         btnAdd.setOnClickListener(v -> {
             String input = etPackage.getText().toString().trim();
             if (!TextUtils.isEmpty(input)) {
@@ -823,7 +841,7 @@ public class DynamicIslandScreen {
                 build(context, container, prefs, onSettingsChanged);
             }
         });
-        inputRow.addView(btnAdd, new LinearLayout.LayoutParams(UiHelper.dp(context, 44), UiHelper.dp(context, 44)));
+        inputRow.addView(btnAdd, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         card.addView(inputRow);
 
         if (!customPackages.isEmpty()) {
@@ -1217,7 +1235,7 @@ public class DynamicIslandScreen {
         GradientDrawable artBg = new GradientDrawable();
         artBg.setShape(GradientDrawable.RECTANGLE);
         artBg.setCornerRadius(UiHelper.dp(context, 10));
-        artBg.setColor(Color.parseColor("#1E293B"));
+        artBg.setColor(Color.parseColor("#251D3C"));
         albumArt.setBackground(artBg);
 
         ImageView albumIcon = new ImageView(context);
@@ -1244,7 +1262,7 @@ public class DynamicIslandScreen {
         TextView tvArtist = new TextView(context);
         tvArtist.setText(Localization.get("island_bg_mock_artist"));
         tvArtist.setTextSize(11);
-        tvArtist.setTextColor(Color.parseColor("#90A4AE"));
+        tvArtist.setTextColor(Color.parseColor("#938DB1"));
         tvArtist.setSingleLine(true);
         tvArtist.setPadding(0, UiHelper.dp(context, 2), 0, 0);
         textCol.addView(tvArtist);
@@ -1292,7 +1310,7 @@ public class DynamicIslandScreen {
         GradientDrawable pbDraw = new GradientDrawable();
         pbDraw.setShape(GradientDrawable.RECTANGLE);
         pbDraw.setCornerRadius(UiHelper.dp(context, 2));
-        pbDraw.setColor(Color.parseColor("#455A64"));
+        pbDraw.setColor(Color.parseColor("#494267"));
         progressBg.setBackground(pbDraw);
         LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 3));
         pblp.topMargin = UiHelper.dp(context, 10);
@@ -1308,28 +1326,21 @@ public class DynamicIslandScreen {
         View spacer1 = new View(context);
         cardPreview.addView(spacer1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 14)));
 
-        Button btnPick = new Button(context);
-        btnPick.setText(Localization.get("island_bg_btn_pick"));
-        btnPick.setTextSize(14);
-        btnPick.setTextColor(0xFF000000);
-        btnPick.setBackgroundResource(R.drawable.bg_btn_primary);
+        LiquidTextButton btnPick = UiHelper.createPrimaryButton(context, Localization.get("island_bg_btn_pick"));
         btnPick.setOnClickListener(v -> {
             if (context instanceof MainActivity) {
                 ((MainActivity) context).pickImage(uri -> onBgImageSelected(context, uri, prefs, onSettingsChanged));
             }
         });
-        cardPreview.addView(btnPick, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 44)));
+        cardPreview.addView(btnPick, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         View spacer2 = new View(context);
         cardPreview.addView(spacer2, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 8)));
 
-        Button btnReset = new Button(context);
-        btnReset.setText(Localization.get("island_bg_btn_reset"));
-        btnReset.setTextSize(14);
+        LiquidTextButton btnReset = UiHelper.createGlassButton(context, Localization.get("island_bg_btn_reset"));
         btnReset.setTextColor(0xFFFF5252);
-        btnReset.setBackgroundResource(R.drawable.bg_btn_secondary);
         btnReset.setOnClickListener(v -> resetBgImage(context, prefs, onSettingsChanged));
-        cardPreview.addView(btnReset, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiHelper.dp(context, 44)));
+        cardPreview.addView(btnReset, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         container.addView(cardPreview);
 

@@ -1,5 +1,6 @@
 package com.neorbit.ui;
 
+import com.neorbit.ui.glass.GlassSlider;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -21,10 +22,50 @@ public class UiHelper {
         return (int) (value * density + 0.5f);
     }
 
+    /** Shows a system AlertDialog restyled to the app: a rounded dark surface, readable text and brand-coloured buttons. */
+    public static android.app.AlertDialog showStyled(android.app.AlertDialog.Builder builder) {
+        android.app.AlertDialog d = builder.create();
+        d.show();
+        styleDialog(d);
+        return d;
+    }
+
+    public static void styleDialog(android.app.AlertDialog d) {
+        try {
+            Context c = d.getContext();
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(c.getResources().getColor(R.color.bg_surface_card, null));
+            bg.setCornerRadius(dp(c, 28));
+            d.getWindow().setBackgroundDrawable(bg);
+            int primary = c.getResources().getColor(R.color.text_primary, null);
+            int accent = c.getResources().getColor(R.color.accent_mint, null);
+            TextView msg = d.findViewById(android.R.id.message);
+            if (msg != null) msg.setTextColor(c.getResources().getColor(R.color.text_secondary, null));
+            int titleId = c.getResources().getIdentifier("alertTitle", "id", "android");
+            TextView title = titleId != 0 ? (TextView) d.findViewById(titleId) : null;
+            if (title != null) title.setTextColor(primary);
+            for (int which : new int[]{android.app.AlertDialog.BUTTON_POSITIVE, android.app.AlertDialog.BUTTON_NEGATIVE, android.app.AlertDialog.BUTTON_NEUTRAL}) {
+                android.widget.Button b = d.getButton(which);
+                if (b != null) b.setTextColor(accent);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    /** The glass drawable, or its flat Material twin while Material Design is chosen. */
+    public static int glass(int glassRes, int materialRes) {
+        return com.neorbit.ui.glass.UiDesign.getMaterial() ? materialRes : glassRes;
+    }
+
+    public static int orb() { return glass(R.drawable.bg_glass_orb, R.drawable.bg_glass_orb_material); }
+
+    public static int hero() { return glass(R.drawable.bg_orbit_hero, R.drawable.bg_orbit_hero_material); }
+
+    public static int inset() { return glass(R.drawable.bg_card_inset, R.drawable.bg_card_inset_material); }
+
     public static LinearLayout createCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card);
+        card.setBackgroundResource(com.neorbit.ui.glass.UiDesign.getMaterial() ? R.drawable.bg_card_material : R.drawable.bg_card);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(context, 14));
@@ -35,7 +76,7 @@ public class UiHelper {
     public static LinearLayout createInsetCard(Context context) {
         LinearLayout card = new LinearLayout(context);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.bg_card_inset);
+        card.setBackgroundResource(com.neorbit.ui.glass.UiDesign.getMaterial() ? R.drawable.bg_card_inset_material : R.drawable.bg_card_inset);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         card.setLayoutParams(lp);
@@ -51,6 +92,17 @@ public class UiHelper {
         tv.setLetterSpacing(0.08f);
         tv.setPadding(dp(context, 4), dp(context, 12), 0, dp(context, 8));
         parent.addView(tv);
+    }
+
+    /** Glass confirmation before an action that restarts something; runs it at once without an Activity. */
+    public static void confirmRestart(Context context, String messageKey, Runnable action) {
+        if (!(context instanceof android.app.Activity)) { action.run(); return; }
+        new com.neorbit.ui.glass.GlassDialog(context)
+                .setTitle(Localization.get("restart_confirm_title"))
+                .setMessage(Localization.get(messageKey))
+                .setPositiveButton(Localization.get("restart_confirm_btn"), (d, w) -> action.run())
+                .setNegativeButton(Localization.get("btn_cancel"), null)
+                .show();
     }
 
     public static void addDivider(Context context, LinearLayout parent) {
@@ -109,7 +161,7 @@ public class UiHelper {
      */
     public static com.google.android.material.card.MaterialCardView createModuleCard(
             Context context, int iconRes, String title, String desc,
-            boolean showSwitch, boolean switchChecked, boolean switchEnabled,
+            boolean showSwitch, boolean switchChecked, boolean switchEnabled, boolean beta,
             View.OnClickListener onRowClick, CompoundButton.OnCheckedChangeListener onSwitchChange) {
 
         com.google.android.material.card.MaterialCardView card =
@@ -119,9 +171,10 @@ public class UiHelper {
         clp.setMargins(0, 0, 0, dp(context, 10));
         card.setLayoutParams(clp);
         card.setRadius(dp(context, 18));
-        card.setCardElevation(dp(context, 3));
-        card.setStrokeWidth(dp(context, 1));
-        card.setStrokeColor(Color.parseColor("#8A7CBED5"));
+        card.setCardElevation(dp(context, com.neorbit.ui.glass.UiDesign.getMaterial() ? 0 : 3));
+        final boolean flat = com.neorbit.ui.glass.UiDesign.getMaterial();
+        card.setStrokeWidth(flat ? 0 : dp(context, 1)); // Material Design: no glass edge
+        card.setStrokeColor(Color.parseColor("#8A8FA6F2"));
         card.setCardBackgroundColor(Color.TRANSPARENT);
         card.setClipToOutline(true);
         if (onRowClick != null) {
@@ -135,10 +188,10 @@ public class UiHelper {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setPadding(dp(context, 16), dp(context, 15), dp(context, 16), dp(context, 15));
-        row.setBackgroundResource(R.drawable.bg_glass_module);
+        row.setBackgroundResource(glass(R.drawable.bg_glass_module, R.drawable.bg_glass_module_material));
 
         android.widget.FrameLayout iconFrame = new android.widget.FrameLayout(context);
-        iconFrame.setBackgroundResource(R.drawable.bg_glass_orb);
+        iconFrame.setBackgroundResource(orb());
         android.widget.ImageView iv = new android.widget.ImageView(context);
         iv.setImageResource(iconRes);
         iv.setColorFilter(context.getResources().getColor(R.color.accent_mint, null));
@@ -193,12 +246,37 @@ public class UiHelper {
         }
 
         card.addView(row);
+        if (beta) {
+            // corner tag: next to the title it squeezed long names (NeCustomization) onto two lines
+            TextView tag = new TextView(context);
+            tag.setText("BETA");
+            tag.setTextSize(9);
+            tag.setTypeface(Typeface.DEFAULT_BOLD);
+            int amber = context.getResources().getColor(R.color.accent_amber, null);
+            tag.setTextColor(amber);
+            tag.setPadding(dp(context, 6), dp(context, 1), dp(context, 6), dp(context, 1));
+            android.graphics.drawable.GradientDrawable tagBg = new android.graphics.drawable.GradientDrawable();
+            tagBg.setCornerRadius(dp(context, 8));
+            tagBg.setStroke(dp(context, 1), amber);
+            tag.setBackground(tagBg);
+            android.widget.FrameLayout.LayoutParams tagLp = new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+            tagLp.setMargins(0, dp(context, 10), dp(context, 14), 0);
+            card.addView(tag, tagLp);
+        }
         return card;
     }
 
     public static LiquidTextButton createGlassButton(Context context, String label) {
         LiquidTextButton button = new LiquidTextButton(context);
         button.setText(label);
+        return button;
+    }
+
+    public static LiquidTextButton createPrimaryButton(Context context, String label) {
+        LiquidTextButton button = createGlassButton(context, label);
+        button.setTint(context.getColor(R.color.accent_mint));
+        button.setTextColor(0xFF000000);
         return button;
     }
 
@@ -278,11 +356,12 @@ public class UiHelper {
             iv.setImageResource(iconRes);
             iv.setColorFilter(context.getResources().getColor(R.color.text_primary, null));
             iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 24), dp(context, 24));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22));
             LinearLayout iconWrap = new LinearLayout(context);
             iconWrap.setGravity(Gravity.CENTER);
+            iconWrap.setBackgroundResource(orb());
             iconWrap.addView(iv, ilp);
-            row.addView(iconWrap, new LinearLayout.LayoutParams(dp(context, 34), dp(context, 34)));
+            row.addView(iconWrap, new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40)));
         }
 
         LinearLayout textLayout = new LinearLayout(context);
@@ -371,32 +450,17 @@ public class UiHelper {
         return row;
     }
 
-    public static LinearLayout createBackButton(Context context, String label, Runnable onClick) {
-        LinearLayout btn = new LinearLayout(context);
-        btn.setOrientation(LinearLayout.HORIZONTAL);
-        btn.setGravity(Gravity.CENTER_VERTICAL);
-        btn.setPadding(0, 0, 0, dp(context, 14));
-        btn.setClickable(true);
-        btn.setFocusable(true);
-
-        TextView tvArrow = new TextView(context);
-        tvArrow.setText("‹");
-        tvArrow.setTextSize(24);
-        tvArrow.setTypeface(Typeface.DEFAULT_BOLD);
-        tvArrow.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        btn.addView(tvArrow);
-
-        TextView tv = new TextView(context);
-        tv.setText(" " + label);
-        tv.setTextSize(15);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setTextColor(context.getResources().getColor(R.color.accent_mint, null));
-        btn.addView(tv);
-
+    public static View createBackButton(Context context, String label, Runnable onClick) {
+        LiquidTextButton button = createGlassButton(context, "‹  " + label);
+        button.setTextColor(context.getColor(R.color.accent_mint));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(context, 8);
+        button.setLayoutParams(lp);
         if (onClick != null) {
-            btn.setOnClickListener(v -> onClick.run());
+            button.setOnClickListener(v -> onClick.run());
         }
-        return btn;
+        return button;
     }
 
     public interface OnSliderChangeListener {
@@ -443,20 +507,13 @@ public class UiHelper {
 
         row.addView(topLayout);
 
-        com.google.android.material.slider.Slider slider = new com.google.android.material.slider.Slider(context);
-        slider.setValueFrom(min);
-        slider.setValueTo(max);
-        slider.setStepSize(1f);
-        int clamped = Math.max(min, Math.min(max, value));
-        slider.setValue(clamped);
-        slider.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 4));
-
-        slider.addOnChangeListener((s, val, fromUser) -> {
-            int actual = Math.round(val);
+        GlassSlider slider = new GlassSlider(context);
+        slider.setRange(min, max);
+        slider.setProgress(value);
+        slider.setContentDescription(title);
+        slider.setOnSlide(actual -> {
             tvVal.setText(actual + unit);
-            if (fromUser && listener != null) {
-                listener.onProgressChanged(actual);
-            }
+            if (listener != null) listener.onProgressChanged(actual);
         });
 
         row.addView(slider);

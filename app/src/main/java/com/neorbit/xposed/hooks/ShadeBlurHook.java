@@ -33,7 +33,9 @@ public class ShadeBlurHook {
                             float scale = radiusPct / 100f;
                             if (param.args.length > 0 && param.args[0] instanceof Number) {
                                 float orig = ((Number) param.args[0]).floatValue();
-                                param.args[0] = orig * scale;
+                                // radius 0 crashes the vivo blur backend: keep at least 1px for a non-zero original
+                                float v = orig > 0f ? Math.max(1f, orig * scale) : orig;
+                                param.args[0] = param.args[0] instanceof Integer ? (Object) Math.round(v) : (Object) v;
                             }
                         } catch (Throwable ignored) {}
                     }
