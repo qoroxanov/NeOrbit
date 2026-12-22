@@ -1,13 +1,10 @@
-NeOrbit - licensed under the Apache License, Version 2.0 (see LICENSE)
-Copyright (c) 2026 NeFaniZzz (NeOrigin) - original project.
+NeOrbit
 Copyright (c) 2026 qoroxanov (Murodbek) — modifications and additions.
 
 NeOrbit is a derivative work of NeOrigin
   https://github.com/NeFaniZzz/NeOrigin
   Copyright (c) 2026 NeFaniZzz
-  Original license: NeOrigin Non-Commercial License. The author, NeFaniZzz,
-  agreed to relicense NeOrbit, which contains the author's work, under Apache-2.0 on
-  condition that the author's credit is preserved in this notice.
+  License: NeOrigin Non-Commercial License (see LICENSE)
 
 Attribution
 -----------
@@ -17,9 +14,7 @@ Any use, redistribution or derivative work of NeOrbit must credit:
     https://github.com/qoroxanov/NeOrbit;
   - the third-party components below and the contributors, helpers and
     testers listed in README (Acknowledgements).
-This NOTICE file must be kept with every copy (Apache-2.0, section 4(d)).
-In a redistributed application the attribution above must also be shown to
-the user where third-party notices normally appear (for example the About screen).
+This NOTICE file must be kept with every copy. See LICENSE.
 
 Third-party components
 ----------------------

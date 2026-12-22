@@ -112,7 +112,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Third-party components are listed in [NO
 
 ## License
 
-Apache License 2.0, see [LICENSE](LICENSE). Fully open source: use, modify and redistribute, commercially too, provided the [NOTICE](NOTICE) file crediting **NeFaniZzz (NeOrigin)** and **qoroxanov (NeOrbit)** is kept. The original NeOrigin was previously under the NeOrigin Non-Commercial License; NeFaniZzz agreed to relicensing on condition that the author's credit is preserved. vivo, OriginOS, Yandex, 2GIS and other names and trademarks belong to their owners; the project is unofficial.
+NeOrigin Non-Commercial License with an additional mandatory NeOrbit attribution clause, see [LICENSE](LICENSE). The source is open: you may read, build, modify and redistribute it, but not use it commercially (so it is source-available, not OSI "open source"). Derivative works must credit NeOrigin and NeFaniZzz and may not be used commercially. vivo, OriginOS, Yandex, 2GIS and other names and trademarks belong to their owners; the project is unofficial.
 
 ---
 
