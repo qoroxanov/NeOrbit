@@ -1,7 +1,7 @@
 NeOrigin Non-Commercial License
 
 Copyright (c) 2026 NeFaniZzz
-Copyright (c) 2026 qoroxanov (NeOrbit modifications)
+Copyright (c) 2026 qoroxanov (Murodbek) (NeOrbit modifications and additions)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to use,
@@ -9,8 +9,14 @@ copy, modify, and distribute the Software, subject to the following conditions:
 
 1. Attribution: Any use, redistribution, or derivative work based on the
    Software must clearly credit the original project (NeOrigin) and the
-   original author (NeFaniZzz), and include this license notice in all copies
-   or substantial portions of the Software.
+   original author (NeFaniZzz), AND must also clearly credit the NeOrbit
+   project and its author (qoroxanov / Murodbek, https://t.me/qoroxanov,
+   https://github.com/qoroxanov/NeOrbit) for the modifications and additions,
+   AND must preserve the NOTICE file (third-party components and
+   acknowledgements) and include this license notice in all copies or
+   substantial portions of the Software. In a redistributed application the
+   credit must be visible to the user (for example on an "About" screen), and
+   in source form in the README and in this license file.
 
 2. Non-Commercial Use Only: The Software and any derivative works may NOT be
    used for commercial purposes, including but not limited to selling the

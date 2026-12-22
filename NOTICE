@@ -6,8 +6,42 @@ NeOrbit is a derivative work of NeOrigin
   Copyright (c) 2026 NeFaniZzz
   License: NeOrigin Non-Commercial License (see LICENSE)
 
+Attribution
+-----------
+Any use, redistribution or derivative work of NeOrbit must credit:
+  - NeOrigin and its author NeFaniZzz (original project);
+  - NeOrbit and its author qoroxanov (Murodbek) - https://t.me/qoroxanov,
+    https://github.com/qoroxanov/NeOrbit;
+  - the third-party components below and the contributors, helpers and
+    testers listed in README (Acknowledgements).
+This NOTICE file must be kept with every copy. See LICENSE.
+
 Third-party components
 ----------------------
+AndroidX AppCompat 1.7.0, Material Components for Android 1.12.0,
+Jetpack Compose Foundation 1.11.0 (and their transitive AndroidX libraries)
+  Copyright (c) The Android Open Source Project / Google LLC
+  License: Apache License 2.0 - https://www.apache.org/licenses/LICENSE-2.0
+
+Xposed API (de.robv.android.xposed:api:82) - rovo89 and the Xposed contributors.
+  Compile-time only (compileOnly), not shipped in the APK. Runs on top of an
+  Xposed-compatible framework: Vector (JingMatrix/Vector, former LSPosed) /
+  LSPosed - GPLv3, a separate program, not bundled.
+
+Fonts (app/src/main/res/font)
+  Archivo - The Archivo Project Authors, SIL Open Font License 1.1
+  JetBrains Mono - JetBrains s.r.o. and contributors, SIL Open Font License 1.1
+
+Build tooling (not shipped): Android Gradle Plugin 8.13.2, Kotlin 2.3.21 and
+Compose compiler plugin 2.3.21 (Apache 2.0), Gradle Wrapper (Apache 2.0).
+
+Acknowledgements (no code included)
+-----------------------------------
+Kyant0 - AndroidLiquidGlass / Backdrop (Apache 2.0),
+  https://github.com/Kyant0/AndroidLiquidGlass. Used in earlier NeOrbit
+  builds as the reference for the in-app liquid glass look; its code and
+  dependencies are no longer part of this repository.
+
 OriginOS Live Glass (OriginOS 7 "live glass" widgets/dock) — implemented from
 the specification published by the author of OriginOS Studio. Only the
 specification was used; no OriginOS Studio code is included.

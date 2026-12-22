@@ -97,17 +97,22 @@ Root также нужен для части функций: темы, 144 Гц,
 ## Благодарности
 
 - **NeFaniZzz** — NeOrigin.
+- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0): эталон стекла в ранних сборках, код в репозитории больше не используется.
 - **Автор OriginOS Studio** — спецификация «живого стекла» OriginOS 7 (виджеты и док). Использована только спецификация, код Студии не использовался.
 - overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — помощь и идеи.
 - Тестировщики: ChihHreka, Aromat4chai.
 
+## Указание авторов
+
+При использовании, форке или распространении NeOrbit обязательно указывайте: **NeOrigin (NeFaniZzz)** как оригинальный проект, **NeOrbit (qoroxanov, Murodbek)** как автора доработок, сторонние компоненты из [NOTICE](NOTICE) и всех из раздела «Благодарности». Файлы LICENSE и NOTICE сохраняются в каждой копии; в собранном приложении указание должно быть видно пользователю (например, на экране «О программе»).
+
 ## Участие
 
-См. [CONTRIBUTING.md](CONTRIBUTING.md). Сторонние компоненты — в [NOTICE](NOTICE).
+См. [CONTRIBUTING.md](CONTRIBUTING.md). Сторонние компоненты — в [NOTICE](NOTICE). Об уязвимостях — [SECURITY.md](SECURITY.md), правила общения — [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## Лицензия
 
-NeOrigin Non-Commercial License, см. [LICENSE](LICENSE). Производная работа обязана указывать NeOrigin и NeFaniZzz и не может использоваться в коммерческих целях. Название, товарные знаки vivo, OriginOS, Яндекс, 2ГИС и др. принадлежат их владельцам; проект неофициальный.
+NeOrigin Non-Commercial License с дополнительным обязательным указанием NeOrbit, см. [LICENSE](LICENSE). Исходный код открыт: читать, собирать, изменять и распространять можно, коммерческое использование запрещено (по этой причине лицензия не относится к OSI-«open source»). Производная работа обязана указывать NeOrigin и NeFaniZzz и не может использоваться в коммерческих целях. Название, товарные знаки vivo, OriginOS, Яндекс, 2ГИС и др. принадлежат их владельцам; проект неофициальный.
 
 ---
 

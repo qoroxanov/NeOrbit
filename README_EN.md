@@ -97,17 +97,22 @@ You need the Android SDK (platform 37, build-tools 35) and JDK 17. Set the SDK p
 ## Acknowledgements
 
 - **NeFaniZzz** — NeOrigin.
+- **Kyant0** — [AndroidLiquidGlass](https://github.com/Kyant0/AndroidLiquidGlass) (Apache-2.0): the reference for the glass look in early builds; its code is no longer used in this repository.
 - **The author of OriginOS Studio** — the OriginOS 7 "live glass" specification (widgets and dock). Only the specification was used; no Studio code was used.
 - overrtech, NeFaniZzz, ProjectEVA02, ChihHreka, oosthemes, iqoofurry, a3xagon — help and ideas.
 - Testers: ChihHreka, Aromat4chai.
 
+## Attribution
+
+When you use, fork or redistribute NeOrbit you must credit **NeOrigin (NeFaniZzz)** as the original project, **NeOrbit (qoroxanov, Murodbek)** as the author of the modifications, the third-party components listed in [NOTICE](NOTICE) and everyone in the Acknowledgements. Keep LICENSE and NOTICE with every copy; in a built app the credit must be visible to the user (for example on an About screen).
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Third-party components are listed in [NOTICE](NOTICE).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Third-party components are listed in [NOTICE](NOTICE). Vulnerabilities: [SECURITY.md](SECURITY.md); community rules: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 ## License
 
-NeOrigin Non-Commercial License, see [LICENSE](LICENSE). Derivative works must credit NeOrigin and NeFaniZzz and may not be used commercially. vivo, OriginOS, Yandex, 2GIS and other names and trademarks belong to their owners; the project is unofficial.
+NeOrigin Non-Commercial License with an additional mandatory NeOrbit attribution clause, see [LICENSE](LICENSE). The source is open: you may read, build, modify and redistribute it, but not use it commercially (so it is source-available, not OSI "open source"). Derivative works must credit NeOrigin and NeFaniZzz and may not be used commercially. vivo, OriginOS, Yandex, 2GIS and other names and trademarks belong to their owners; the project is unofficial.
 
 ---
 
