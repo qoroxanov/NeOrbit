@@ -5,7 +5,7 @@
 ## 1. Контекст
 
 - **Проект:** NeOrbit, LSPosed/Xposed-модуль на Java для Android (vivo/iQOO, OriginOS 6/7).
-- **Основа:** форк NeOrigin, автор NeFaniZzz. Лицензия — NeOrigin Non-Commercial License.
+- **Основа:** форк NeOrigin, автор NeFaniZzz. Лицензия — Apache-2.0 (исходный NeOrigin был под NeOrigin Non-Commercial License; перелицензирование согласовано с автором).
 - **Версия:** `versionName 1.0.0 alpha`, `versionCode 67`, `applicationId com.neorbit`, `minSdk 28`, `targetSdk 34`.
 - **Базовый коммит:** `ff74cea` (NeOrigin 0.6.6). В рабочем дереве много незакоммиченных изменений: они относятся к переименованию пакета в `com.neorbit`, и их не нужно разбирать как «новые баги», если нет признаков проблемы.
 - **Сборка:** `./gradlew --offline :app:assembleDebug` — проходит на текущем коде.

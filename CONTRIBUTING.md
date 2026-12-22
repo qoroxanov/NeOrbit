@@ -3,7 +3,7 @@
 Спасибо, что хотите помочь! Thanks for helping.
 
 ## Лицензия
-NeOrbit распространяется под NeOrigin Non-Commercial License (см. [LICENSE](LICENSE)). Отправляя pull request, вы соглашаетесь, что ваш вклад распространяется на тех же условиях (в т.ч. запрет коммерческого использования и обязательное указание NeOrigin / NeFaniZzz и NeOrbit / qoroxanov).
+NeOrbit распространяется под Apache License 2.0 (см. [LICENSE](LICENSE)). Отправляя pull request, вы соглашаетесь, что ваш вклад распространяется на тех же условиях, а авторство NeOrigin / NeFaniZzz и NeOrbit / qoroxanov в [NOTICE](NOTICE) сохраняется.
 Нельзя добавлять код без совместимой лицензии, декомпилированный код чужих приложений целиком, ресурсы vivo/OriginOS и любые ключи, токены, пароли.
 
 ## Как сообщить об ошибке
